@@ -658,6 +658,16 @@ def validate_package_layout(language_package: Path, language: str, require_all_r
     with zipfile.ZipFile(language_package) as zf:
         names = set(zf.namelist())
         descriptor = json.loads(zf.read(introspection_name)) if introspection_name in names else None
+        if language == "cl":
+            manifest_name = "contentFiles/any/any/fastparse/languages/cl/manifest.json"
+            if manifest_name in names:
+                platforms = set(json.loads(zf.read(manifest_name))["platforms"])
+                assets = {
+                    entry.split("/")[1] for entry in names
+                    if entry.startswith("runtimes/") and "/native/" in entry
+                }
+                if platforms != assets:
+                    raise AssertionError("CL manifest platforms do not match the packaged native assets")
     missing = sorted(required - names)
     if missing:
         raise AssertionError(f"language NuGet package missing entries: {', '.join(missing)}")
