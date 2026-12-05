@@ -1,0 +1,182 @@
+==================
+Named declaration parameters may be reordered
+==================
+
+DCL TYPE(*CHAR) LEN(4) VAR(&A)
+DCLF RCDFMT(R) OPNID(ID) FILE(LIB/INPUT)
+
+---
+
+(source_file
+  (command
+    (variable_declaration (name) (special_value) (declaration_length (number)) (variable)))
+  (command
+    (file_declaration (name) (group (name)) (name) (qualified_name (name) (name)))))
+
+==================
+Procedure return and arguments precede the target
+==================
+
+CALLPRC RTNVAL(&RC) PARM((&A+2 *BYVAL)) PRC(PROC)
+
+---
+
+(source_file
+  (command
+    (procedure_call (name)
+      (variable)
+      (procedure_arguments (procedure_argument
+        (binary_expression (variable) (operator) (number)) (special_value)))
+      (name))))
+
+==================
+MONMSG owns a SELECT handler and ENDSELECT
+==================
+
+CALL PGM(APP)
+MONMSG CPF0000 EXEC(SELECT)
+WHEN (&READY) THEN(CALL PGM(FALLBACK))
+ENDSELECT
+
+---
+
+(source_file
+  (monitored_statement
+    (command (program_call (name) (name)))
+    (command (message_monitor (name) (name)
+      (select_group
+        (when_clause (parenthesized_expression (variable)) (command (program_call (name) (name))))
+        (end_select))))))
+
+==================
+Procedure and command monitors have different scopes
+==================
+
+PGM
+DCL &A *CHAR 1
+MONMSG CPF0000 EXEC(GOTO DONE)
+CALL APP
+/* Both monitors belong to CALL. */
+MONMSG CPF1000
+MONMSG CPF2000
+DONE: ENDPGM
+
+---
+
+(source_file
+  (program
+    (program_start)
+    (command (variable_declaration (name) (variable) (special_value) (number)))
+    (procedure_monitors
+      (command (message_monitor (name) (name) (command (goto_statement (name) (name))))))
+    (monitored_statement
+      (command (program_call (name) (name)))
+      (comment)
+      (command (message_monitor (name) (name)))
+      (command (message_monitor (name) (name))))
+    (program_end (label))))
+
+==================
+Reordered WHEN block keeps its body and close
+==================
+
+SELECT
+WHEN THEN(DO) COND(&OK)
+CALL APP
+ENDDO
+ENDSELECT
+
+---
+
+(source_file
+  (select_group
+    (when_clause
+      (do_group
+        (reordered_then_header
+          (wrapped_do_header (do_header (name)))
+          (parenthesized_expression (variable)))
+        (command (program_call (name) (name)))
+        (end_do (name))))
+    (end_select)))
+
+==================
+Positional MONMSG handler owns the DO group
+==================
+
+CALL APP
+MONMSG CPF0000 *NONE (DO)
+RETURN
+ENDDO
+
+---
+
+(source_file
+  (monitored_statement
+    (command (program_call (name) (name)))
+    (command (message_monitor (name) (name) (special_value)
+      (do_group
+        (wrapped_do_header (do_header (name)))
+        (command (name))
+        (end_do (name)))))))
+
+==================
+Reordered DO requires its closing ENDDO
+:error
+==================
+
+IF THEN(DO) COND(&OK)
+CALL APP
+
+---
+
+(ERROR)
+
+==================
+Compact operators preserve operand boundaries and precedence
+==================
+
+IF COND(&A&&B!^&C) THEN(RETURN)
+CHGVAR VAR(&WORD) VALUE('!'!!'&')
+
+---
+
+(source_file
+  (command (if_statement (name)
+    (parenthesized_expression
+      (binary_expression
+        (binary_expression (variable) (operator) (variable))
+        (operator)
+        (unary_expression (operator) (variable))))
+    (command (name))))
+  (command (assignment (name) (variable)
+    (parenthesized_expression (binary_expression (string) (operator) (string))))))
+
+==================
+Override position distinguishes mode, key and relative record
+==================
+
+OVRDBF F POSITION(*KEY 1 *N &KEY)
+OVRDBF POSITION(*RRN &RECORD) FILE(F)
+MYLIB/OVRDBF POSITION(*RRN 1)
+
+---
+
+(source_file
+  (command (name) (name)
+    (keyword_parameter (name) (record_position (special_value) (number) (special_value) (variable))))
+  (command (name)
+    (keyword_parameter (name) (record_position (special_value) (variable)))
+    (keyword_parameter (name) (group (name))))
+  (command (qualified_name (name) (name))
+    (keyword_parameter (name) (group (special_value) (number)))))
+
+==================
+Relative record mode requires a record number
+:error
+==================
+
+OVRDBF FILE(F) POSITION(*RRN)
+
+---
+
+(ERROR)

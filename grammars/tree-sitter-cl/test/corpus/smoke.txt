@@ -1,0 +1,98 @@
+==================
+Program with continuation and label
+==================
+
+pgm
+START: dcl VAR(&NAME) +
+  TYPE(*CHAR) LEN(10)
+endpgm
+
+---
+
+(source_file
+  (program
+    (program_start)
+    (command
+      (label)
+      (variable_declaration (name) (variable) (continuation) (special_value) (declaration_length (number))))
+    (program_end)))
+
+==================
+Standalone command and nested values
+==================
+
+QSYS/EXAMPLE OBJ(MYLIB/DEMO) VALUES((1 'it''s') (*NONE X'FF'))
+
+---
+
+(source_file
+  (command
+    (qualified_name (name) (name))
+    (keyword_parameter (name) (group (qualified_name (name) (name))))
+    (keyword_parameter (name)
+      (group
+        (group (number) (string))
+        (group (special_value) (hex_string))))))
+
+==================
+Reject an unbalanced group
+==================
+
+EXAMPLE VALUE((ONE)
+
+---
+
+(source_file
+  (command
+    (name)
+    (keyword_parameter (name) (group (group (name)) (MISSING ")")))))
+
+==================
+Optional program end and prompt syntax
+==================
+
+PGM
+START: ?EXAMPLE ?-MODE(*NO)
+EXAMPLE ??CHOICE FLAGS(&X ¬= 1)
+
+---
+
+(source_file
+  (program
+    (program_start)
+    (command (label) (command_prompt) (name)
+      (keyword_parameter (parameter_prompt) (name) (group (special_value))))
+    (command (name)
+      (keyword_parameter (parameter_prompt) (name))
+      (keyword_parameter (name) (group (variable) (operator) (number))))))
+
+==================
+Labeled end with implied program start
+==================
+
+RETURN
+DONE: ENDPGM
+
+---
+
+(source_file
+  (command (name))
+  (program_end (label)))
+
+==================
+Program keywords used as labels
+==================
+
+PGM
+PGM:
+ENDPGM: RETURN
+ENDPGM: ENDPGM
+
+---
+
+(source_file
+  (program
+    (program_start)
+    (label)
+    (command (label) (name))
+    (program_end (label))))

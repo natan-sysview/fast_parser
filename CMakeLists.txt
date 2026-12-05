@@ -9,6 +9,7 @@ include(CTest)
 
 option(TSMP_BUILD_SHARED "Build TSMP as a shared library" ON)
 option(TSMP_USE_VENDORED_TREE_SITTER "Compile the vendored Tree-sitter runtime" ON)
+set(FASTPARSE_CL_GRAMMAR_DIR "" CACHE PATH "Optional vendored IBM i CL grammar directory")
 set(FASTPARSE_COBOL_GRAMMAR_DIR "" CACHE PATH "Optional tree-sitter-cobol grammar directory for the experimental COBOL language extension")
 set(FASTPARSE_JAVA_FRAMEWORKS_GRAMMAR_DIR "" CACHE PATH "Optional tree-sitter-java-frameworks grammar directory for the experimental Java Frameworks language extension")
 set(FASTPARSE_JAVA_FACES_FRONTEND_GRAMMAR_DIR "" CACHE PATH "Optional tree-sitter-java-faces-frontend grammar directory for the Java Faces Frontend language extension")
@@ -153,6 +154,20 @@ function(fastparse_configure_language_extension target_name output_name)
             RUNTIME_OUTPUT_DIRECTORY_${config} "${CMAKE_CURRENT_SOURCE_DIR}/bin")
     endforeach()
 endfunction()
+
+if(FASTPARSE_CL_GRAMMAR_DIR)
+    if(NOT EXISTS "${FASTPARSE_CL_GRAMMAR_DIR}/src/parser.c")
+        message(FATAL_ERROR "FASTPARSE_CL_GRAMMAR_DIR must point to a tree-sitter-cl checkout with src/parser.c")
+    endif()
+    add_library(fastparse_language_cl SHARED
+        "${CMAKE_CURRENT_SOURCE_DIR}/extensions/cl/fastparse_language_cl.c"
+        "${FASTPARSE_CL_GRAMMAR_DIR}/src/parser.c")
+    if(MSVC)
+        target_compile_options(fastparse_language_cl PRIVATE /bigobj)
+    endif()
+    target_include_directories(fastparse_language_cl PRIVATE "${FASTPARSE_CL_GRAMMAR_DIR}/src")
+    fastparse_configure_language_extension(fastparse_language_cl "fastparse_language_cl")
+endif()
 
 if(FASTPARSE_COBOL_GRAMMAR_DIR)
     if(NOT EXISTS "${FASTPARSE_COBOL_GRAMMAR_DIR}/src/parser.c")

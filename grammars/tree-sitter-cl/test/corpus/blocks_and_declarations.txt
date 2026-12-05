@@ -1,0 +1,159 @@
+==================
+Conditional do group owns its body and terminator
+==================
+
+IF (&A) THEN(DO)
+  CALL PGM(MYLIB/APP) PARM(&A)
+ENDDO
+
+---
+
+(source_file
+  (command
+    (if_statement (name) (parenthesized_expression (variable))
+      (do_group
+        (wrapped_do_header (do_header (name)))
+        (command (program_call (name) (qualified_name (name) (name)) (call_arguments (variable))))
+        (end_do (name))))))
+
+==================
+Reject a do group without its terminator
+:error
+==================
+
+PGM
+DO
+  RETURN
+ENDPGM
+
+---
+
+(ERROR)
+
+==================
+Variable and file declarations
+==================
+
+DCL &N *DEC (7 2) 0
+DCL VAR(&TITLE) TYPE(*CHAR) LEN(40) VALUE('test')
+DCLF FILE(MYLIB/INPUT) RCDFMT(HEADER DETAIL)
+
+---
+
+(source_file
+  (command (variable_declaration (name) (variable) (special_value) (declaration_length (number) (number)) (number)))
+  (command (variable_declaration (name) (variable) (special_value) (declaration_length (number)) (string)))
+  (command
+    (file_declaration (name)
+      (qualified_name (name) (name)) (group (name) (name)))))
+
+==================
+ILE procedure call and job command
+==================
+
+CALLPRC PRC('PROC') PARM((&TEXT *BYREF) (1 *BYVAL (*INT 4))) RTNVAL(&RC)
+SBMJOB CMD(CALL PGM(MYLIB/APP)) JOB(EXAMPLE)
+
+---
+
+(source_file
+  (command
+    (procedure_call (name) (string)
+      (procedure_arguments
+        (procedure_argument (variable) (special_value))
+        (procedure_argument (number) (special_value) (argument_type (special_value) (number))))
+      (variable)))
+  (command
+    (submit_job (name)
+      (command (program_call (name) (qualified_name (name) (name))))
+      (keyword_parameter (name) (group (name))))))
+
+==================
+IF owns the ELSE branch and a SELECT owns its cases
+==================
+
+IF (&FLAG) THEN(RETURN)
+ELSE CMD(GOTO DONE)
+SELECT
+  WHEN (&N *EQ 1) THEN(RETURN)
+  OTHERWISE CMD(GOTO DONE)
+ENDSELECT
+
+---
+
+(source_file
+  (command
+    (if_statement (name) (parenthesized_expression (variable)) (command (name))
+      (else_statement (name) (command (goto_statement (name) (name))))))
+  (select_group
+    (when_clause (parenthesized_expression (binary_expression (variable) (operator) (number))) (command (name)))
+    (otherwise_clause (command (goto_statement (name) (name))))
+    (end_select)))
+
+==================
+Formal parameters and subroutine
+==================
+
+PGM PARM(&A &B)
+CALLSUBR SUBR(CALC) RTNVAL(&RC)
+SUBR CALC
+  RTNSUBR RTNVAL(5)
+ENDSUBR
+ENDPGM
+
+---
+
+(source_file
+  (program
+    (program_start (program_parameters (variable) (variable)))
+    (command (subroutine_call (name) (name) (variable)))
+    (subroutine (name) (command (subroutine_return (name) (number))) (end_subroutine))
+    (program_end)))
+
+==================
+Labeled program header across a continuation
+==================
+
+ENTRY: +
+  PGM PARM(&INPUT)
+ENDPGM
+
+---
+
+(source_file
+  (program
+    (program_start (label) (continuation) (program_parameters (variable)))
+    (program_end)))
+
+==================
+Late PGM syntax preserves surrounding source and keyword prefixes
+==================
+
+PGMHELP
+PGM PARM(&INPUT)
+ENDPGM2
+ENDPGM
+
+---
+
+(source_file
+  (command (name))
+  (late_program_start (program_start (program_parameters (variable))))
+  (command (name))
+  (program_end))
+
+==================
+Typed CALL expression and scientific literal
+==================
+
+CALL PGM(MYLIB/APP) PARM(((&A+1) (*DEC 5 2)) -3.1E-2 1E3)
+
+---
+
+(source_file
+  (command
+    (program_call (name) (qualified_name (name) (name))
+      (call_arguments
+        (program_argument (parenthesized_expression (binary_expression (variable) (operator) (number)))
+          (argument_type (special_value) (number) (number)))
+        (number) (number)))))

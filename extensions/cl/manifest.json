@@ -1,0 +1,20 @@
+{
+  "extensionKind": "fastparse-language",
+  "language": "cl",
+  "displayName": "IBM i Control Language",
+  "version": "0.1.0-preview.1",
+  "extensionAbi": 1,
+  "coreAbi": "fastparse-c-api/0.5.0",
+  "binarySchemaVersion": 1,
+  "grammar": {
+    "name": "tree-sitter-cl",
+    "source": "grammars/tree-sitter-cl",
+    "revision": "sha256:8420533952bb7ef374bed8b46822ca7f2deeec863d976504478831b820d8810b"
+  },
+  "symbols": {
+    "descriptor": "fastparse_language_extension_descriptor",
+    "treeSitterLanguage": "tree_sitter_cl"
+  },
+  "fileExtensions": [".cl", ".clp", ".clle"],
+  "status": "preview"
+}

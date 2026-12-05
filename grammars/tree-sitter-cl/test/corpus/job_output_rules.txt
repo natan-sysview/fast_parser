@@ -1,0 +1,163 @@
+==================
+Spool job reference preserves all three qualifiers
+==================
+DLTSPLF FILE(REPORT) JOB(000146/&USER/&JOB)
+---
+
+(source_file
+  (command
+    (name)
+    (keyword_parameter
+      (name)
+      (group
+        (name)))
+    (keyword_parameter
+      (name)
+      (job_reference
+        (number)
+        (variable)
+        (variable)))))
+
+==================
+User message separates concatenation from interaction parameters
+==================
+SNDUSRMSG MSG('Hello ' || &USER |> 'continue?') VALUES(Y N) DFT(N) MSGRPY(&REPLY)
+---
+
+(source_file
+  (command
+    (name)
+    (keyword_parameter
+      (name)
+      (parenthesized_expression
+        (binary_expression
+          (binary_expression
+            (string)
+            (operator)
+            (variable))
+          (operator)
+          (string))))
+    (keyword_parameter
+      (name)
+      (message_reply_values
+        (name)
+        (name)))
+    (keyword_parameter
+      (name)
+      (message_reply_default
+        (name)))
+    (keyword_parameter
+      (name)
+      (message_receiver
+        (variable)))))
+
+==================
+Report output member and action are distinct
+==================
+DSPFD FILE(QTEMP/INPUT) OUTPUT(*OUTFILE) OUTFILE(QTEMP/OUT) OUTMBR(*FIRST *ADD)
+---
+
+(source_file
+  (command
+    (name)
+    (keyword_parameter
+      (name)
+      (group
+        (qualified_name
+          (name)
+          (name))))
+    (keyword_parameter
+      (name)
+      (group
+        (special_value)))
+    (keyword_parameter
+      (name)
+      (report_output_file
+        (qualified_name
+          (name)
+          (name))))
+    (keyword_parameter
+      (name)
+      (report_output_member
+        (special_value)
+        (special_value)))))
+
+==================
+Network recipients keep each user and address together
+==================
+SNDNETF FILE(QTEMP/DEMO) TOUSRID((&USER &NODE) (NEXT NODE2))
+---
+
+(source_file
+  (command
+    (name)
+    (keyword_parameter
+      (name)
+      (group
+        (qualified_name
+          (name)
+          (name))))
+    (keyword_parameter
+      (name)
+      (network_recipient_list
+        (network_recipient
+          (variable)
+          (variable))
+        (network_recipient
+          (name)
+          (name))))))
+
+==================
+Record mapping flags are not standalone modes
+==================
+CPYF FROMFILE(IN) TOFILE(OUT) FMTOPT(*MAP *DROP)
+CPYF FROMFILE(IN) TOFILE(OUT) FMTOPT(*NOCHK)
+---
+
+(source_file
+  (command
+    (name)
+    (keyword_parameter
+      (name)
+      (group
+        (name)))
+    (keyword_parameter
+      (name)
+      (group
+        (name)))
+    (keyword_parameter
+      (name)
+      (copy_format_options
+        (special_value)
+        (special_value))))
+  (command
+    (name)
+    (keyword_parameter
+      (name)
+      (group
+        (name)))
+    (keyword_parameter
+      (name)
+      (group
+        (name)))
+    (keyword_parameter
+      (name)
+      (copy_format_options
+        (special_value)))))
+
+==================
+Transfer of control forwards variables without a returning call
+==================
+TFRCTL PARM(&NAME &NBR) PGM(QTEMP/NEXT)
+---
+
+(source_file
+  (command
+    (program_transfer
+      (name)
+      (transfer_arguments
+        (variable)
+        (variable))
+      (qualified_name
+        (name)
+        (name)))))

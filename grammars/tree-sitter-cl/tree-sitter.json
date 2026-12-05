@@ -1,0 +1,17 @@
+{
+  "grammars": [
+    {
+      "name": "cl",
+      "camelcase": "Cl",
+      "scope": "source.cl",
+      "path": ".",
+      "file-types": ["cl", "clp", "clle"],
+      "injection-regex": "^cl$"
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "description": "Tree-sitter grammar for IBM i Control Language"
+  },
+  "bindings": {}
+}

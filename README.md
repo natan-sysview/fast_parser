@@ -50,6 +50,10 @@ extensions/rust
 grammars/tree-sitter-rust
 ```
 
+IBM i Control Language is available as a CI-built optional extension candidate.
+See [CL for FastParse](extensions/cl/README.md) for the supported platforms and
+instructions for testing the candidate package.
+
 ## Quick Start
 
 Build the native library:

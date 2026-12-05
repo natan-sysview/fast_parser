@@ -1,0 +1,110 @@
+==================
+Nested IF chain preserves alternatives and call bodies
+==================
+
+IF (&OUTER) THEN(IF (&INNER) THEN(CALL BOTH))
+ELSE CALL INNERFAIL
+ELSE CALL OUTERFAIL
+
+---
+
+(source_file
+  (command
+    (conditional_chain
+      (if_statement (name) (parenthesized_expression (variable))
+        (command (if_statement (name) (parenthesized_expression (variable))
+          (command (program_call (name) (name))))))
+      (else_statement (name) (command (program_call (name) (name))))
+      (else_statement (name) (command (program_call (name) (name)))))))
+
+==================
+Binary and substring operands including continued input
+==================
+
+CHGVAR &N %BIN(&TEXT)
+CHGVAR &S %SUBSTRING(&TE-
+XT 1 4)
+
+---
+
+(source_file
+  (command (assignment (name) (variable)
+    (builtin_function (builtin_name) (binary_arguments (variable)))))
+  (command (assignment (name) (variable)
+    (builtin_function (builtin_name) (substring_arguments (continued_variable) (number) (number))))))
+
+==================
+Read and write data area segments
+==================
+
+RTVDTAARA RTNVAR(&OUT) DTAARA((MYLIB/AREA) (2 3))
+CHGDTAARA (*LDA *ALL) 'XY'
+MYLIB/CHGDTAARA DTAARA(*LDA (2 3)) VALUE('XY')
+
+---
+
+(source_file
+  (command (retrieve_data_area (name) (variable)
+    (data_area_reference (qualified_name (name) (name)) (data_area_segment (number) (number)))))
+  (command (change_data_area (name) (data_area_reference (special_value) (special_value)) (string)))
+  (command (qualified_name (name) (name))
+    (keyword_parameter (name) (group (special_value) (group (number) (number))))
+    (keyword_parameter (name) (group (string)))))
+
+==================
+Otherwise is allowed without an action
+==================
+
+SELECT
+WHEN (&A) THEN(RETURN)
+OTHERWISE
+ENDSELECT
+
+---
+
+(source_file
+  (select_group
+    (when_clause (parenthesized_expression (variable)) (command (name)))
+    (otherwise_clause)
+    (end_select)))
+
+==================
+Job command is typed only in the documented position
+==================
+
+ADDJOBSCDE JOB1 (CALL APP) FRQ(*ONCE)
+ADDJOBSCDE JOB(JOB2) CMD(CALL APP) FRQ(*ONCE)
+CHGJOBSCDE JOB2 CMD(CALL APP)
+
+---
+
+(source_file
+  (command (schedule_job (name) (name) (command (program_call (name) (name)))
+    (keyword_parameter (name) (group (special_value)))))
+  (command (schedule_job (name) (keyword_parameter (name) (group (name)))
+    (command (program_call (name) (name))) (keyword_parameter (name) (group (special_value)))))
+  (command (schedule_job (name) (name) (command (program_call (name) (name))))))
+
+==================
+A standalone legacy terminator cannot own a monitor
+==================
+
+ENDDO
+MONMSG CPF0000
+
+---
+
+(source_file
+  (legacy_terminator (name))
+  (command (message_monitor (name) (name))))
+
+==================
+Substring requires its length operand
+:error
+==================
+
+CHGVAR &S %SST(&TEXT 1)
+
+---
+
+(ERROR)
