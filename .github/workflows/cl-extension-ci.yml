@@ -2,6 +2,11 @@ name: CL Extension CI
 
 on:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish CL 0.1.0-preview.1 to NuGet.org (main only)
+        type: boolean
+        default: false
   push:
     branches: [main, "feature/cl-*"]
     paths:
@@ -29,7 +34,7 @@ permissions:
   contents: read
 
 env:
-  CL_VERSION: 0.1.0-ci.${{ github.run_number }}
+  CL_VERSION: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish && '0.1.0-preview.1' || format('0.1.0-ci.{0}', github.run_number) }}
   CORE_VERSION: "0.1.4"
 
 jobs:
@@ -150,3 +155,61 @@ jobs:
           --version ${{ env.CL_VERSION }} --core-version ${{ env.CORE_VERSION }}
           --core-package candidate/FastParser.${{ env.CORE_VERSION }}.nupkg
           --language-package candidate/FastParser.Language.Cl.${{ env.CL_VERSION }}.nupkg
+
+  publish:
+    name: Publish the tested CL preview to NuGet.org
+    needs: consumer
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: nuget-fastparser-language-cl
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "9.0.x"
+      - uses: actions/download-artifact@v4
+        with:
+          name: cl-nuget-candidate
+          path: candidate
+      - name: NuGet Trusted Publishing
+        id: nuget
+        uses: NuGet/login@v1
+        with:
+          user: NATANBARRON
+      - name: Push only the CL extension
+        env:
+          NUGET_API_KEY: ${{ steps.nuget.outputs.NUGET_API_KEY }}
+        shell: bash
+        run: |
+          dotnet nuget push "candidate/FastParser.Language.Cl.$CL_VERSION.nupkg" \
+            --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY"
+
+  registry-smoke:
+    name: Verify published CL on ${{ matrix.target.rid }}
+    needs: publish
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - {rid: linux-x64, runner: ubuntu-24.04}
+          - {rid: win-x64, runner: windows-2025}
+          - {rid: osx-x64, runner: macos-15-intel}
+          - {rid: osx-arm64, runner: macos-15}
+    runs-on: ${{ matrix.target.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "9.0.x"
+      - name: Install CL and FastParser directly from nuget.org
+        run: >-
+          python scripts/validate_published_nuget_language.py
+          --language cl --version ${{ env.CL_VERSION }} --core-version ${{ env.CORE_VERSION }}
