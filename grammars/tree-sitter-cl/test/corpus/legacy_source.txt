@@ -1,0 +1,44 @@
+==================
+Computed object and arithmetic division
+==================
+
+CHKOBJ OBJ(&LIB/(&OBJ *TCAT 'SUFFIX')) OBJTYPE(*FILE)
+CHGVAR VAR(&N) VALUE(&N / (2 + 1))
+
+---
+
+(source_file
+  (command
+    (name)
+    (keyword_parameter (name)
+      (group (computed_qualified_name (variable) (group (variable) (special_value) (string)))))
+    (keyword_parameter (name) (group (special_value))))
+  (command
+    (assignment (name)
+      (variable)
+      (parenthesized_expression
+        (binary_expression (variable) (operator)
+          (parenthesized_expression (binary_expression (number) (operator) (number))))))))
+
+==================
+Additional source after the program terminator
+==================
+
+PGM
+RETURN
+ENDPGM
+/* Legacy source after the terminator. */
+CHECK: CHGVAR VAR(&N) VALUE(0)
+DONE: ENDPGM
+
+---
+
+(source_file
+  (program
+    (program_start)
+    (command (name))
+    (program_end)
+    (comment)
+    (post_program_source
+      (command (label) (assignment (name) (variable) (parenthesized_expression (number))))
+      (program_end (label)))))

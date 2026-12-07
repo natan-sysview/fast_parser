@@ -1,0 +1,178 @@
+==================
+Computed file references and record position stay separate
+==================
+OVRDBF FILE(INPUT) TOFILE(%SST(&BOTH 11 10)/%SST(&BOTH 1 10)) POSITION(*RRN 12)
+---
+
+(source_file
+  (command
+    (name)
+    (keyword_parameter
+      (name)
+      (group
+        (name)))
+    (keyword_parameter
+      (name)
+      (override_file_target
+        (computed_file_reference
+          (builtin_function
+            (builtin_name)
+            (substring_arguments
+              (variable)
+              (number)
+              (number)))
+          (builtin_function
+            (builtin_name)
+            (substring_arguments
+              (variable)
+              (number)
+              (number))))))
+    (keyword_parameter
+      (name)
+      (record_position
+        (special_value)
+        (number)))))
+
+==================
+Date conversion identifies a punctuation separator and variable output
+==================
+CVTDAT TOSEP(-) TOVAR(&OUT) DATE(&DATE)
+---
+
+(source_file
+  (command
+    (name)
+    (keyword_parameter
+      (name)
+      (date_separator
+        (date_separator_character)))
+    (keyword_parameter
+      (name)
+      (date_conversion_receiver
+        (variable)))
+    (keyword_parameter
+      (name)
+      (date_conversion_input
+        (variable)))))
+
+==================
+Ordered library lists and relative library positions
+==================
+CHGLIBL LIBL(QGPL &LIB) CURLIB(*SAME)
+ADDLIBLE DEMO (*AFTER QTEMP)
+---
+
+(source_file
+  (command
+    (name)
+    (keyword_parameter
+      (name)
+      (library_list
+        (name)
+        (variable)))
+    (keyword_parameter
+      (name)
+      (group
+        (special_value))))
+  (command
+    (name)
+    (name)
+    (library_position
+      (special_value)
+      (name))))
+
+==================
+Override removal distinguishes the file list and level
+==================
+DLTOVR FILE(INPUT *PRTF) LVL(*)
+DLTOVR *ALL
+---
+
+(source_file
+  (command
+    (name)
+    (keyword_parameter
+      (name)
+      (override_removal_targets
+        (name)
+        (special_value)))
+    (keyword_parameter
+      (name)
+      (override_level
+        (special_value))))
+  (command
+    (name)
+    (override_removal_targets
+      (special_value))))
+
+==================
+Observed PC document concatenation has both operands
+==================
+CPYTOPCD FROMFILE(QTEMP/INPUT) TOFLR('FOLDER') TODOC(REPORT || &SUFFIX)
+---
+
+(source_file
+  (command
+    (name)
+    (keyword_parameter
+      (name)
+      (group
+        (qualified_name
+          (name)
+          (name))))
+    (keyword_parameter
+      (name)
+      (group
+        (string)))
+    (keyword_parameter
+      (name)
+      (pc_document_destination
+        (binary_expression
+          (name)
+          (operator)
+          (variable))))))
+
+==================
+Physical file member size distinguishes limits from its placeholders
+==================
+CRTPF FILE(QTEMP/INPUT) RCDLEN(80) SIZE(100 10 3)
+CRTPF FILE(QTEMP/INPUT) RCDLEN(80) SIZE(*NOMAX *N *N)
+---
+
+(source_file
+  (command
+    (name)
+    (keyword_parameter
+      (name)
+      (group
+        (qualified_name
+          (name)
+          (name))))
+    (keyword_parameter
+      (name)
+      (group
+        (number)))
+    (keyword_parameter
+      (name)
+      (physical_member_size
+        (number)
+        (number)
+        (number))))
+  (command
+    (name)
+    (keyword_parameter
+      (name)
+      (group
+        (qualified_name
+          (name)
+          (name))))
+    (keyword_parameter
+      (name)
+      (group
+        (number)))
+    (keyword_parameter
+      (name)
+      (physical_member_size
+        (special_value)
+        (special_value)
+        (special_value)))))

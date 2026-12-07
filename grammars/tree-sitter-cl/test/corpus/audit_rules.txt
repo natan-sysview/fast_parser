@@ -1,0 +1,74 @@
+==================
+Defined storage and pointer address keep their distinct roles
+==================
+
+DCL &FIELD *CHAR 4 STG(*DEFINED) DEFVAR(&BASE 12)
+DCL &PTR *PTR ADDRESS(&BASE 11)
+
+---
+
+(source_file
+  (command (variable_declaration (name) (variable) (special_value) (number) (special_value)
+    (defined_variable (variable) (number))))
+  (command (variable_declaration (name) (variable) (special_value)
+    (pointer_address (variable) (number)))))
+
+==================
+DEFVAR needs a base variable
+:error
+==================
+
+DCL &FIELD *CHAR 4 STG(*DEFINED) DEFVAR(12)
+
+---
+
+(ERROR)
+
+==================
+Message expression and call stack qualifiers
+==================
+
+SNDPGMMSG MSG('Hello' *BCAT &USER) TOPGMQ(*PRV (PROC MOD PGM))
+
+---
+
+(source_file
+  (command (name)
+    (keyword_parameter (name) (parenthesized_expression (binary_expression (string) (operator) (variable))))
+    (keyword_parameter (name) (program_message_queue (special_value) (call_stack_entry (name) (name) (name))))))
+
+==================
+Object locks accept a keyword list and a positional list
+==================
+
+ALCOBJ OBJ((LIB/F *FILE *EXCL M) (AREA *DTAARA *SHRRD))
+DLCOBJ ((LIB/F *FILE *EXCL M))
+
+---
+
+(source_file
+  (command (name)
+    (keyword_parameter (name) (object_lock_list
+      (locked_object (qualified_name (name) (name)) (special_value) (special_value) (name))
+      (locked_object (name) (special_value) (special_value)))))
+  (command (name) (object_lock_list
+    (locked_object (qualified_name (name) (name)) (special_value) (special_value) (name)))))
+
+==================
+Query files, key tuples and opaque mapping strings
+==================
+
+OPNQRYF FILE((LIB/F M R)) KEYFLD(A (2/B *DESCEND))
+OPNQRYF FILE(F) MAPFLD((OUT '%SST(F1 1 2)' *CHAR 2))
+
+---
+
+(source_file
+  (command (name)
+    (keyword_parameter (name) (query_file_list (query_file (qualified_name (name) (name)) (name) (name))))
+    (keyword_parameter (name) (query_key_list (query_key (name))
+      (query_key (query_field_reference (number) (name)) (special_value)))))
+  (command (name)
+    (keyword_parameter (name) (query_file_list (query_file (name))))
+    (keyword_parameter (name) (query_mapping_list
+      (query_mapping (name) (string) (special_value) (number))))))

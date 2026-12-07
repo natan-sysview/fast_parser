@@ -1,0 +1,215 @@
+name: CL Extension CI
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish CL 0.1.0-preview.1 to NuGet.org (main only)
+        type: boolean
+        default: false
+  push:
+    branches: [main, "feature/cl-*"]
+    paths:
+      - ".github/workflows/cl-extension-ci.yml"
+      - "extensions/cl/**"
+      - "grammars/tree-sitter-cl/**"
+      - "scripts/*language*.py"
+      - "scripts/generate_grammar_introspection.py"
+      - "include/**"
+      - "vendor/tree-sitter/**"
+      - "CMakeLists.txt"
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/cl-extension-ci.yml"
+      - "extensions/cl/**"
+      - "grammars/tree-sitter-cl/**"
+      - "scripts/*language*.py"
+      - "scripts/generate_grammar_introspection.py"
+      - "include/**"
+      - "vendor/tree-sitter/**"
+      - "CMakeLists.txt"
+
+permissions:
+  contents: read
+
+env:
+  CL_VERSION: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish && '0.1.0-preview.1' || format('0.1.0-ci.{0}', github.run_number) }}
+  CORE_VERSION: "0.1.4"
+
+jobs:
+  grammar:
+    name: Reproduce CL parser and run corpus
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify generated parser and corpus
+        working-directory: grammars/tree-sitter-cl
+        run: |
+          diff -r queries ../../extensions/cl/queries
+          npm exec --yes --package tree-sitter-cli@0.25.4 -- tree-sitter generate
+          git diff --exit-code -- src
+          npm exec --yes --package tree-sitter-cli@0.25.4 -- tree-sitter test
+
+  native:
+    name: Build CL ${{ matrix.target.rid }}
+    needs: grammar
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - {rid: linux-x64, runner: ubuntu-24.04, platform: linux, arch: x64, suffix: tar.gz}
+          - {rid: win-x64, runner: windows-2025, platform: windows, arch: x64, suffix: zip}
+          - {rid: osx-x64, runner: macos-15-intel, platform: macos, arch: x64, suffix: tar.gz}
+          - {rid: osx-arm64, runner: macos-15, platform: macos, arch: arm64, suffix: tar.gz}
+    runs-on: ${{ matrix.target.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Build and package CL extension
+        run: >-
+          python scripts/package_language_extension.py
+          --language cl
+          --version ${{ env.CL_VERSION }}
+          --platform ${{ matrix.target.platform }}
+          --arch ${{ matrix.target.arch }}
+          --build-dir build-cl
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cl-native-${{ matrix.target.rid }}
+          path: dist/languages/*.${{ matrix.target.suffix }}
+          if-no-files-found: error
+          overwrite: true
+
+  package:
+    name: Assemble one four-platform CL NuGet candidate
+    needs: native
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "9.0.x"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: cl-native-*
+          path: archives
+          merge-multiple: true
+      - name: Package all four native assets
+        shell: bash
+        run: |
+          args=()
+          for archive in archives/*; do args+=(--archive "$archive"); done
+          python scripts/package_nuget_language_extension.py --language cl \
+            --version "$CL_VERSION" --core-version "$CORE_VERSION" --require-all-rids "${args[@]}"
+      - name: Download the published core used by every smoke runner
+        shell: bash
+        run: |
+          mkdir -p dist/nuget-languages
+          curl --fail --silent --show-error --location --retry 3 \
+            "https://api.nuget.org/v3-flatcontainer/fastparser/$CORE_VERSION/fastparser.$CORE_VERSION.nupkg" \
+            --output "dist/nuget-languages/FastParser.$CORE_VERSION.nupkg"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cl-nuget-candidate
+          path: dist/nuget-languages/*.nupkg
+          if-no-files-found: error
+          overwrite: true
+
+  consumer:
+    name: Install and test CL on ${{ matrix.target.rid }}
+    needs: package
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - {rid: linux-x64, runner: ubuntu-24.04}
+          - {rid: win-x64, runner: windows-2025}
+          - {rid: osx-x64, runner: macos-15-intel}
+          - {rid: osx-arm64, runner: macos-15}
+    runs-on: ${{ matrix.target.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "9.0.x"
+      - uses: actions/download-artifact@v4
+        with:
+          name: cl-nuget-candidate
+          path: candidate
+      - name: Test an isolated consumer from the packaged binaries
+        run: >-
+          python scripts/validate_nuget_language_package.py
+          --language cl --require-all-rids
+          --version ${{ env.CL_VERSION }} --core-version ${{ env.CORE_VERSION }}
+          --core-package candidate/FastParser.${{ env.CORE_VERSION }}.nupkg
+          --language-package candidate/FastParser.Language.Cl.${{ env.CL_VERSION }}.nupkg
+
+  publish:
+    name: Publish the tested CL preview to NuGet.org
+    needs: consumer
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: nuget-fastparser-language-cl
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "9.0.x"
+      - uses: actions/download-artifact@v4
+        with:
+          name: cl-nuget-candidate
+          path: candidate
+      - name: NuGet Trusted Publishing
+        id: nuget
+        uses: NuGet/login@v1
+        with:
+          user: NATANBARRON
+      - name: Push only the CL extension
+        env:
+          NUGET_API_KEY: ${{ steps.nuget.outputs.NUGET_API_KEY }}
+        shell: bash
+        run: |
+          dotnet nuget push "candidate/FastParser.Language.Cl.$CL_VERSION.nupkg" \
+            --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY"
+
+  registry-smoke:
+    name: Verify published CL on ${{ matrix.target.rid }}
+    needs: publish
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - {rid: linux-x64, runner: ubuntu-24.04}
+          - {rid: win-x64, runner: windows-2025}
+          - {rid: osx-x64, runner: macos-15-intel}
+          - {rid: osx-arm64, runner: macos-15}
+    runs-on: ${{ matrix.target.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "9.0.x"
+      - name: Install CL and FastParser directly from nuget.org
+        run: >-
+          python scripts/validate_published_nuget_language.py
+          --language cl --version ${{ env.CL_VERSION }} --core-version ${{ env.CORE_VERSION }}

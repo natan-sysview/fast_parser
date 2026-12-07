@@ -327,6 +327,10 @@ def main() -> int:
         missing = sorted(required - seen)
         if args.require_all_rids and missing:
             raise AssertionError(f"missing required RID assets: {', '.join(missing)}")
+        manifest_path = staging / "contentFiles" / "any" / "any" / "fastparse" / "languages" / args.language / "manifest.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        manifest["platforms"] = sorted(seen)
+        manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
         write_targets(args.language, staging)
         nuspec = write_nuspec(args.language, args.version, args.core_version or args.version, staging)
         package = make_package(staging, nuspec, args.output_dir.resolve(), package_id(args.language), args.version)

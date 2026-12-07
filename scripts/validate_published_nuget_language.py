@@ -14,6 +14,8 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+from validate_nuget_language_package import CL_PROGRAM, prepend_introspection_check
+
 
 CORE_PACKAGE = "FastParser"
 SOURCE = "https://api.nuget.org/v3/index.json"
@@ -532,6 +534,10 @@ def package_index_url(language: str) -> str:
 
 
 def smoke_program(language: str) -> str:
+    if language == "cl":
+        return prepend_introspection_check(CL_PROGRAM, language).replace(
+            "FastParser language NuGet smoke OK", "FastParser published language NuGet smoke OK"
+        )
     if language == "java-frameworks":
         return JAVA_FRAMEWORKS_PROGRAM
     if language == "javaswing":

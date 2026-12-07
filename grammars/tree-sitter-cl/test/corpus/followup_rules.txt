@@ -1,0 +1,93 @@
+==================
+Receiving variables and substitution input have different roles
+==================
+
+RCVMSG PGMQ(*PRV (PROC)) MSG(&TEXT) MSGDTA(&DATA)
+RTVMSG MSGID(CPF9898) MSGF(QCPFMSG) MSGDTA('Value') MSG(&TEXT)
+
+---
+
+(source_file
+  (command (name)
+    (keyword_parameter (name) (program_message_queue (special_value) (call_stack_entry (name))))
+    (keyword_parameter (name) (message_receiver (variable)))
+    (keyword_parameter (name) (message_receiver (variable))))
+  (command (name)
+    (keyword_parameter (name) (group (name)))
+    (keyword_parameter (name) (group (name)))
+    (keyword_parameter (name) (message_substitution (string)))
+    (keyword_parameter (name) (message_receiver (variable)))))
+
+==================
+A message receiver must be a variable
+:error
+==================
+
+RCVMSG MSG('TEXT')
+
+---
+
+(ERROR)
+
+==================
+Copy filters distinguish position, logical operators and record keys
+==================
+
+CPYF IN OUT INCCHAR(*RCD 1 *EQ 'X') INCREL((*IF STATUS *EQ 'A') (*OR STATUS *EQ 'B'))
+CPYF IN OUT FROMKEY(*NONE) TOKEY(*BLDKEY ('A' 50))
+
+---
+
+(source_file
+  (command (name) (name) (name)
+    (keyword_parameter (name) (copy_character_filter (special_value) (number) (operator) (string)))
+    (keyword_parameter (name) (copy_field_filter
+      (copy_field_test (operator) (name) (operator) (string))
+      (copy_field_test (operator) (name) (operator) (string)))))
+  (command (name) (name) (name)
+    (keyword_parameter (name) (copy_record_key (special_value)))
+    (keyword_parameter (name) (copy_record_key (special_value) (copy_key_values (string) (number))))))
+
+==================
+A character filter requires its position
+:error
+==================
+
+CPYF IN OUT INCCHAR(*RCD *EQ 'X')
+
+---
+
+(ERROR)
+
+==================
+Query overrides are not physical backing members
+==================
+
+RUNQRY *NONE ((LIB/F *FIRST) (*SAME *RUNOPT)) *DISPLAY
+ADDLFM LIB/LF M1 DTAMBRS((LIB/PF (M1 M2)) (LIB/OTHER *NONE))
+
+---
+
+(source_file
+  (command (name) (special_value) (query_override_list
+    (query_file_override (qualified_name (name) (name)) (special_value))
+    (query_file_override (special_value) (special_value))) (special_value))
+  (command (name) (logical_file_reference (qualified_name (name) (name))) (logical_member_reference (name))
+    (keyword_parameter (name) (logical_backing_files
+      (physical_file_members (qualified_name (name) (name)) (physical_members (name) (name)))
+      (physical_file_members (qualified_name (name) (name)) (special_value))))))
+
+==================
+Query substitutions keep each name and value together
+==================
+
+STRQMQRY QMQRY(LIB/Q) SETVAR(('REGION' &R) ('YEAR' '2026'))
+
+---
+
+(source_file
+  (command (name)
+    (keyword_parameter (name) (group (qualified_name (name) (name))))
+    (keyword_parameter (name) (query_substitutions
+      (query_substitution (string) (variable))
+      (query_substitution (string) (string))))))

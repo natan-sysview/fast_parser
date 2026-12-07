@@ -1,0 +1,120 @@
+==================
+Conditional program call with keyword parameters
+==================
+
+IF COND(&A *EQ 1) THEN(CALL PGM(MYLIB/APP) PARM(&A))
+
+---
+
+(source_file
+  (command
+    (if_statement (name)
+      (parenthesized_expression (binary_expression (variable) (operator) (number)))
+      (command (program_call (name) (qualified_name (name) (name)) (call_arguments (variable)))))))
+
+==================
+Positional condition and parenthesized jump target
+==================
+
+IF &FLAG GOTO (DONE)
+
+---
+
+(source_file
+  (command (if_statement (name) (variable) (command (goto_statement (name) (name))))))
+
+==================
+Message monitoring with a jump handler
+==================
+
+MONMSG MSGID(CPF0000 CPF1234) EXEC(GOTO CMDLBL(DONE))
+
+---
+
+(source_file
+  (command
+    (message_monitor (name)
+      (message_list (name) (name))
+      (command (goto_statement (name) (name))))))
+
+==================
+Positional monitor and scheduled command
+==================
+
+MONMSG CPF0000 'TEXT' (GOTO DONE)
+ADDJOBSCDE JOB(EXAMPLE) CMD(CALL PGM(MYLIB/APP))
+
+---
+
+(source_file
+  (command (message_monitor (name) (name) (string) (command (goto_statement (name) (name)))))
+  (command (schedule_job (name) (keyword_parameter (name) (group (name)))
+    (command (program_call (name) (qualified_name (name) (name)))))))
+
+==================
+Compact arithmetic and assignment target
+==================
+
+CHGVAR VAR(&N) VALUE(&N+2*3)
+CHGVAR (%SST(&LABEL 1 3)) 'ABC'
+
+---
+
+(source_file
+  (command (assignment (name) (variable)
+    (parenthesized_expression
+      (binary_expression (variable) (operator) (binary_expression (number) (operator) (number))))))
+  (command (assignment (name)
+    (builtin_function (builtin_name) (substring_arguments (variable) (number) (number))) (string))))
+
+==================
+Custom keywords stay generic
+==================
+
+MYLIB/MYCMD THEN(THING) EXEC(STUFF)
+MYLIB/IF THEN(THING)
+CALLER PGM(THING)
+
+---
+
+(source_file
+  (command (qualified_name (name) (name))
+    (keyword_parameter (name) (group (name)))
+    (keyword_parameter (name) (group (name))))
+  (command (qualified_name (name) (name)) (keyword_parameter (name) (group (name))))
+  (command (name) (keyword_parameter (name) (group (name)))))
+
+==================
+Malformed IF lacks a condition
+:error
+==================
+
+IF
+
+---
+
+(ERROR)
+
+==================
+Keyword order does not change argument roles
+==================
+
+CHGVAR VALUE(&N+1) VAR(&N)
+CALL PARM(&N) PGM(MYLIB/APP)
+
+---
+
+(source_file
+  (command (assignment (name) (parenthesized_expression (binary_expression (variable) (operator) (number))) (variable)))
+  (command (program_call (name) (call_arguments (variable)) (qualified_name (name) (name)))))
+
+==================
+Malformed comparison lacks a right operand
+:error
+==================
+
+IF COND(&A *EQ) THEN(RETURN)
+
+---
+
+(ERROR)

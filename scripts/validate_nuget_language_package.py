@@ -16,6 +16,63 @@ from pathlib import Path
 
 SOURCE = "https://api.nuget.org/v3/index.json"
 
+CL_PROGRAM = r'''using FastParse;
+
+using var parser = new FastParseClient();
+if (parser.LanguageAvailable("cl") || parser.LoadBundledLanguage("cl").Language != "cl" ||
+    !parser.LanguageAvailable("cl"))
+{
+    throw new InvalidOperationException("CL must load from its extension package");
+}
+
+var source = System.Text.Encoding.UTF8.GetBytes(
+    "PGM PARM(&RUN)\r\nIF (&RUN) THEN(TFRCTL PGM(QTEMP/NEXT) PARM(&RUN))\r\nENDPGM\r\n");
+var options = new ParseOptions
+{
+    Language = "cl",
+    Format = FastParseFormat.Binary,
+    Normalization = FastParseNormalization.AutoSafe,
+    Fields = FastParseField.Rule | FastParseField.Diagnostics
+};
+var document = FastParseMessagePack.Decode(parser.ParseBytes(source, options).Data);
+if (document.HasErrors != false || document.ErrorNodeCount != 0 || document.MissingNodeCount != 0 ||
+    !document.Nodes.Any(node => node.Rule == "program_transfer"))
+{
+    throw new InvalidOperationException("CL MessagePack diagnostics or AST differed from the expected tree");
+}
+
+var queryPath = Path.Combine(AppContext.BaseDirectory, "fastparse", "languages", "cl", "queries", "control-flow.scm");
+var captureResult = parser.QueryBytes(source, File.ReadAllText(queryPath), new QueryOptions
+{
+    Language = "cl",
+    Format = FastParseFormat.Json,
+    Fields = FastParseField.CaptureName | FastParseField.Text
+});
+using var queryResult = captureResult.JsonDocument();
+bool linked = queryResult.RootElement.GetProperty("matches").EnumerateArray().Any(match =>
+{
+    var captures = match.GetProperty("captures").EnumerateArray()
+        .ToDictionary(capture => capture.GetProperty("name").GetString()!, capture => capture.GetProperty("text").GetString());
+    return captures.GetValueOrDefault("if.condition") == "(&RUN)" &&
+        captures.GetValueOrDefault("transfer.target") == "QTEMP/NEXT";
+});
+if (!linked || captureResult.Text.Contains("call.target", StringComparison.Ordinal))
+{
+    throw new InvalidOperationException("CL query did not link the conditional transfer correctly");
+}
+
+var invalid = System.Text.Encoding.UTF8.GetBytes("SNDUSRMSG MSG('Continue?') MSGRPY('Y')");
+var bad = FastParseMessagePack.Decode(parser.ParseBytes(invalid, options).Data);
+if (bad.HasErrors != true || (bad.ErrorNodeCount ?? 0) + (bad.MissingNodeCount ?? 0) == 0)
+{
+    throw new InvalidOperationException("CL failed to diagnose a literal reply receiver");
+}
+
+Console.WriteLine("FastParser language NuGet smoke OK");
+Console.WriteLine(parser.Version);
+Console.WriteLine(parser.LibraryPath);
+'''
+
 PYTHON_PROGRAM = r'''using FastParse;
 
 using var parser = new FastParseClient();
@@ -594,10 +651,23 @@ def validate_package_layout(language_package: Path, language: str, require_all_r
         required.add(f"contentFiles/any/any/fastparse/languages/{language}/queries/frameworks.scm")
     if language == "javaswing":
         required.add(f"contentFiles/any/any/fastparse/languages/{language}/queries/swing.scm")
+    if language == "cl":
+        for query in ("control-flow.scm", "branch-ownership.scm"):
+            required.add(f"contentFiles/any/any/fastparse/languages/cl/queries/{query}")
     introspection_name = f"contentFiles/any/any/fastparse/languages/{language}/grammar/introspection.json"
     with zipfile.ZipFile(language_package) as zf:
         names = set(zf.namelist())
         descriptor = json.loads(zf.read(introspection_name)) if introspection_name in names else None
+        if language == "cl":
+            manifest_name = "contentFiles/any/any/fastparse/languages/cl/manifest.json"
+            if manifest_name in names:
+                platforms = set(json.loads(zf.read(manifest_name))["platforms"])
+                assets = {
+                    entry.split("/")[1] for entry in names
+                    if entry.startswith("runtimes/") and "/native/" in entry
+                }
+                if platforms != assets:
+                    raise AssertionError("CL manifest platforms do not match the packaged native assets")
     missing = sorted(required - names)
     if missing:
         raise AssertionError(f"language NuGet package missing entries: {', '.join(missing)}")
@@ -661,7 +731,9 @@ def main() -> int:
             ],
             env=env,
         )
-        if args.language == "java-frameworks":
+        if args.language == "cl":
+            program = CL_PROGRAM
+        elif args.language == "java-frameworks":
             program = JAVA_FRAMEWORKS_PROGRAM
         elif args.language == "javaswing":
             program = JAVASWING_PROGRAM
