@@ -1,0 +1,356 @@
+================================================================================
+Trim direction variants retain source, characters and optional character mode
+================================================================================
+**FREE
+shortName = %TrIm(rawName);
+leftName = %triml(rawName : ' -');
+rightName = %trimr(rawName : *natural);
+newName = %trim(rawName : '-' : *stdcharsize);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (trim_arguments
+        source: (identifier))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (trim_arguments
+        source: (identifier)
+        characters: (string_literal))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (trim_arguments
+        source: (identifier)
+        mode: (builtin_character_mode))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (trim_arguments
+        source: (identifier)
+        characters: (string_literal)
+        mode: (builtin_character_mode)))))
+
+================================================================================
+Substring reads and writes use distinct argument roles
+================================================================================
+**FREE
+resultText = %subst(input:first);
+resultText = %subst(input:first:count:*natural);
+resultText = %subst(input:first:*stdcharsize);
+%subst(buffer(i):first:count) = resultText;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (substring_arguments
+        source: (identifier)
+        start: (identifier))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (substring_arguments
+        source: (identifier)
+        start: (identifier)
+        length: (identifier)
+        mode: (builtin_character_mode))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (substring_arguments
+        source: (identifier)
+        start: (identifier)
+        mode: (builtin_character_mode))))
+  (free_assignment
+    target: (substring_target
+      storage: (indexed_assignment_target
+        array: (identifier)
+        index: (identifier))
+      start: (identifier)
+      length: (identifier))
+    value: (identifier)))
+
+================================================================================
+Forward and reverse searches retain needle, source, bounds and character mode
+================================================================================
+**FREE
+p = %scan(needle:hay);
+p = %scan(needle:hay:*natural);
+p = %scan(needle:hay:start);
+p = %scanr(needle:hay:start:*stdcharsize);
+p = %scan(needle:hay:start:length);
+p = %scanr(needle:hay:start:length:*natural);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (scan_arguments
+        search: (identifier)
+        source: (identifier))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (scan_arguments
+        search: (identifier)
+        source: (identifier)
+        mode: (builtin_character_mode))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (scan_arguments
+        search: (identifier)
+        source: (identifier)
+        start: (identifier))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (scan_arguments
+        search: (identifier)
+        source: (identifier)
+        start: (identifier)
+        mode: (builtin_character_mode))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (scan_arguments
+        search: (identifier)
+        source: (identifier)
+        start: (identifier)
+        length: (identifier))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (scan_arguments
+        search: (identifier)
+        source: (identifier)
+        start: (identifier)
+        length: (identifier)
+        mode: (builtin_character_mode)))))
+
+================================================================================
+Edit code, edit word, fill and both currency forms stay separate
+================================================================================
+**FREE
+resultText = %editc(amount:code);
+resultText = %editc(amount:'J':*astfill);
+resultText = %editc(amount:'A':*cursym);
+resultText = %editc(amount:'A':'$');
+resultText = %editw(amount*12:mask);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (edit_code_arguments
+        number: (identifier)
+        edit_code: (identifier))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (edit_code_arguments
+        number: (identifier)
+        edit_code: (string_literal)
+        fill: (edit_asterisk_fill))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (edit_code_arguments
+        number: (identifier)
+        edit_code: (string_literal)
+        currency_mode: (edit_default_currency))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (edit_code_arguments
+        number: (identifier)
+        edit_code: (string_literal)
+        currency_symbol: (string_literal))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (edit_word_arguments
+        number: (binary_expression
+          left: (identifier)
+          right: (number_literal))
+        edit_word: (identifier)))))
+
+================================================================================
+Specialized arguments remain nested across fixed Extended Factor 2 lines
+================================================================================
+     C                   EVAL      LABEL = %TRIM(
+     C                             %EDITC(AMOUNT:'A':
+     C                             *CURSYM))
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_assignment
+      opcode: (assignment_opcode)
+      target: (identifier)
+      value: (invocation
+        target: (builtin_name)
+        arguments: (trim_arguments
+          source: (invocation
+            target: (builtin_name)
+            arguments: (edit_code_arguments
+              number: (identifier)
+              edit_code: (string_literal)
+              currency_mode: (edit_default_currency))))))))
+
+================================================================================
+A longer builtin name cannot be reclassified by its prefix
+================================================================================
+**FREE
+resultText = %scanrpl('a':'b':input);
+resultText = %trimmed(input:mode);
+resultText = render(input:mode);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (scan_replace_arguments
+        search: (string_literal)
+        replacement: (string_literal)
+        source: (identifier))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (argument_list
+        (identifier)
+        (identifier))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (identifier)
+      arguments: (argument_list
+        (identifier)
+        (identifier)))))
+
+================================================================================
+Trim needs a source
+:error
+================================================================================
+**FREE
+resultText = %trim();
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Trim rejects an additional non-mode argument
+:error
+================================================================================
+**FREE
+resultText = %trim(input:'x':'y');
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Trim cannot accept a character-mode override before trim characters
+:error
+================================================================================
+**FREE
+resultText = %trim(input:*NATURAL:'x');
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Substring needs a starting position
+:error
+================================================================================
+**FREE
+resultText = %subst(input);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Substring does not allow a length after its explicit mode
+:error
+================================================================================
+**FREE
+resultText = %subst(input:1:*NATURAL:5);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Scan needs the searched string
+:error
+================================================================================
+**FREE
+whereFound = %scan(needle);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Scan cannot use a mode before a starting position
+:error
+================================================================================
+**FREE
+whereFound = %scan(needle:source:*NATURAL:2);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Edit code needs the editing code argument
+:error
+================================================================================
+**FREE
+resultText = %editc(value);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Edit word has no currency argument
+:error
+================================================================================
+**FREE
+resultText = %editw(value:mask:*CURSYM);
+--------------------------------------------------------------------------------

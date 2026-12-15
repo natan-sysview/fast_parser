@@ -1,0 +1,201 @@
+================================================================================
+Fixed COPY and INCLUDE distinguish keywords and source member qualifiers
+================================================================================
+00100D/CoPy QRPGLESRC,RECORDS
+     C/INCLUDE UTILS/QRPGLESRC,VALIDATE
+      /copy "SQL Tools"/"Header/File","Data Record"
+      /include "A/b",DECLS
+--------------------------------------------------------------------------------
+
+(source_file
+  (compiler_directive
+    sequence: (sequence_area)
+    (include_directive
+      kind: (include_directive_kind)
+      target: (include_member
+        source_file: (object_name)
+        member: (object_name))))
+  (compiler_directive
+    (include_directive
+      kind: (include_directive_kind)
+      target: (include_member
+        library: (object_name)
+        source_file: (object_name)
+        member: (object_name))))
+  (compiler_directive
+    (include_directive
+      kind: (include_directive_kind)
+      target: (include_member
+        library: (include_double_quoted_name)
+        source_file: (include_double_quoted_name)
+        member: (include_double_quoted_name))))
+  (compiler_directive
+    (include_directive
+      kind: (include_directive_kind)
+      target: (include_member
+        source_file: (include_double_quoted_name)
+        member: (object_name)))))
+
+================================================================================
+Bare and fully double-quoted names retain their unresolved lookup form
+================================================================================
+**FREE
+/copy common
+/include "A/B"
+/include format.rpgleinc
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (compiler_directive
+    (include_directive
+      kind: (include_directive_kind)
+      target: (include_unqualified_name
+        name: (object_name))))
+  (compiler_directive
+    (include_directive
+      kind: (include_directive_kind)
+      target: (include_unqualified_name
+        name: (include_double_quoted_name))))
+  (compiler_directive
+    (include_directive
+      kind: (include_directive_kind)
+      target: (include_unqualified_name
+        name: (object_name)))))
+
+================================================================================
+Absolute and relative IFS paths distinguish directory segments and quoting
+================================================================================
+**FREE
+/copy /QSYS.LIB/APP.LIB/QRPGLESRC.FILE/DEMO.MBR
+/include shared/types.rpgleinc
+/copy ../.shared/company+local/entry.rpgleinc
+/copy 'shared/global types.rpgleinc'
+/include '/shared/types,with,commas.rpgleinc'
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (compiler_directive
+    (include_directive
+      kind: (include_directive_kind)
+      target: (include_path
+        path: (include_absolute_path))))
+  (compiler_directive
+    (include_directive
+      kind: (include_directive_kind)
+      target: (include_path
+        path: (include_relative_path
+          segment: (object_name)
+          segment: (object_name)))))
+  (compiler_directive
+    (include_directive
+      kind: (include_directive_kind)
+      target: (include_path
+        path: (include_relative_path
+          segment: (include_dot_segment)
+          segment: (include_dot_segment)
+          segment: (include_ifs_segment)
+          segment: (object_name)))))
+  (compiler_directive
+    (include_directive
+      kind: (include_directive_kind)
+      target: (include_path
+        path: (include_single_quoted_path))))
+  (compiler_directive
+    (include_directive
+      kind: (include_directive_kind)
+      target: (include_path
+        path: (include_single_quoted_path)))))
+
+================================================================================
+Trailing directive comments and adjacent statements remain separate
+================================================================================
+**FREE
+/copy DEFN,ORDERHDR record layout
+/include definitions/types.rpgleinc imports // note
+dcl-s result char(5);
+/include "global data" comments here
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (compiler_directive
+    (include_directive
+      kind: (include_directive_kind)
+      target: (include_member
+        source_file: (object_name)
+        member: (object_name))
+      comment: (include_trailing_comment)))
+  (compiler_directive
+    (include_directive
+      kind: (include_directive_kind)
+      target: (include_path
+        path: (include_relative_path
+          segment: (object_name)
+          segment: (object_name)))
+      comment: (include_trailing_comment)))
+  (free_variable_declaration
+    name: (identifier)
+    type: (free_data_type
+      kind: (data_type_name)
+      length: (number_literal)))
+  (compiler_directive
+    (include_directive
+      kind: (include_directive_kind)
+      target: (include_unqualified_name
+        name: (include_double_quoted_name))
+      comment: (include_trailing_comment))))
+
+================================================================================
+COPY without a target does not absorb the next declaration
+:error
+================================================================================
+**FREE
+/copy
+dcl-s result char(5);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A comma after a source file requires a member
+:error
+================================================================================
+**FREE
+/copy SOURCES,
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Partially quoted qualifier needs a source member
+:error
+================================================================================
+**FREE
+/include "LIB"/QRPGLESRC,
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+An unclosed quoted path cannot use a following line
+:error
+================================================================================
+**FREE
+/include '/shared/common.rpgleinc
+dcl-s result char(5);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A trailing slash is not a complete relative source path
+:error
+================================================================================
+**FREE
+/include objects/local/
+--------------------------------------------------------------------------------

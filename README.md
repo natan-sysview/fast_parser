@@ -54,6 +54,10 @@ IBM i Control Language is available as a CI-built optional extension candidate.
 See [CL for FastParse](extensions/cl/README.md) for the supported platforms and
 instructions for testing the candidate package.
 
+IBM i ILE RPG is packaged as an independent extension. See
+[RPG for FastParse](extensions/rpg/README.md) for RPGLE and COPYILE support,
+NuGet installation, and the supported platforms.
+
 ## Quick Start
 
 Build the native library:

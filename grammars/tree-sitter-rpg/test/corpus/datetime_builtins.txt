@@ -1,0 +1,510 @@
+================================================================================
+Temporal conversions distinguish clock calls, format inputs, and timestamp precision
+================================================================================
+**FREE
+day = %DATE;
+localTime = %time();
+stamp = %timestamp();
+day = %date(*DATE);
+day = %date(rawDate:*DMYY0);
+localTime = %time(rawTime:*HMS:);
+localTime = %TIME('5:30 PM':*USA);
+stamp = %timestamp(rawStamp:*ISO0:9);
+stamp = %timestamp(*sys:12);
+stamp = %timestamp(*unique);
+stamp = %timestamp(day:Digits.Scale);
+stamp = %timestamp(20261215123456:*ISO);
+other = %dateLong(0) + %timeZone(1) + %timestampKey(2);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (date_conversion_builtin)))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (time_conversion_builtin)))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (timestamp_conversion_builtin)))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (date_conversion_builtin)
+      arguments: (date_conversion_arguments
+        source: (special_value))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (date_conversion_builtin)
+      arguments: (date_conversion_arguments
+        source: (identifier)
+        format: (datetime_input_format
+          name: (datetime_input_format_name)
+          separator: (definition_datetime_separator)))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (time_conversion_builtin)
+      arguments: (time_conversion_arguments
+        source: (identifier)
+        format: (datetime_input_format
+          name: (datetime_input_format_name)
+          separator: (definition_datetime_separator)))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (time_conversion_builtin)
+      arguments: (time_conversion_arguments
+        source: (string_literal)
+        format: (datetime_input_format
+          name: (datetime_input_format_name)))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (timestamp_conversion_builtin)
+      arguments: (timestamp_conversion_arguments
+        source: (identifier)
+        format: (timestamp_input_format
+          name: (datetime_input_format_name)
+          separator: (definition_datetime_separator))
+        fractional_digits: (number_literal))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (timestamp_conversion_builtin)
+      arguments: (timestamp_conversion_arguments
+        mode: (timestamp_system_mode)
+        fractional_digits: (number_literal))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (timestamp_conversion_builtin)
+      arguments: (timestamp_conversion_arguments
+        mode: (timestamp_unique_mode))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (timestamp_conversion_builtin)
+      arguments: (timestamp_conversion_arguments
+        source: (identifier)
+        fractional_digits: (qualified_reference
+          object: (identifier)
+          member: (identifier)))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (timestamp_conversion_builtin)
+      arguments: (timestamp_conversion_arguments
+        source: (number_literal)
+        format: (timestamp_input_format
+          name: (datetime_input_format_name)))))
+  (free_assignment
+    target: (identifier)
+    value: (binary_expression
+      left: (binary_expression
+        left: (invocation
+          target: (builtin_name)
+          arguments: (argument_list
+            (number_literal)))
+        right: (invocation
+          target: (builtin_name)
+          arguments: (argument_list
+            (number_literal))))
+      right: (invocation
+        target: (builtin_name)
+        arguments: (argument_list
+          (number_literal))))))
+
+================================================================================
+Date and time arithmetic keeps the unit, amount, and additive owner
+================================================================================
+**FREE
+day = (%date() + %years(1) - %months(2)) + %days(%int(lag));
+stamp = %timestamp(*sys) + %seconds(1.25) - %mseconds(delta);
+localTime = %time(stamp) + %hours(1);
+localTime -= %minutes(30);
+compare = %diff(stamp:earlier:*S:6) > limit;
+daysElapsed = %DIFF(day:prior:*DAYS);
+part = %subdt(stamp:*SECONDS:11:9);
+year = %SUBDT(day:*Y:4);
+other = %diffTotal(0) + %daysExtra(1) + %subdtOther(4);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_assignment
+    target: (identifier)
+    value: (binary_expression
+      left: (grouped_expression
+        expression: (binary_expression
+          left: (binary_expression
+            left: (invocation
+              target: (date_conversion_builtin))
+            right: (duration_constructor
+              unit: (duration_constructor_unit)
+              amount: (number_literal)))
+          right: (duration_constructor
+            unit: (duration_constructor_unit)
+            amount: (number_literal))))
+      right: (duration_constructor
+        unit: (duration_constructor_unit)
+        amount: (invocation
+          target: (builtin_name)
+          arguments: (numeric_conversion_arguments
+            source: (identifier))))))
+  (free_assignment
+    target: (identifier)
+    value: (binary_expression
+      left: (binary_expression
+        left: (invocation
+          target: (timestamp_conversion_builtin)
+          arguments: (timestamp_conversion_arguments
+            mode: (timestamp_system_mode)))
+        right: (duration_constructor
+          unit: (duration_constructor_unit)
+          amount: (number_literal)))
+      right: (duration_constructor
+        unit: (duration_constructor_unit)
+        amount: (identifier))))
+  (free_assignment
+    target: (identifier)
+    value: (binary_expression
+      left: (invocation
+        target: (time_conversion_builtin)
+        arguments: (time_conversion_arguments
+          source: (identifier)))
+      right: (duration_constructor
+        unit: (duration_constructor_unit)
+        amount: (number_literal))))
+  (free_assignment
+    target: (identifier)
+    value: (duration_constructor
+      unit: (duration_constructor_unit)
+      amount: (number_literal)))
+  (free_assignment
+    target: (identifier)
+    value: (binary_expression
+      left: (invocation
+        target: (builtin_name)
+        arguments: (duration_difference_arguments
+          minuend: (identifier)
+          subtrahend: (identifier)
+          unit: (second_duration_unit)
+          fractional_digits: (number_literal)))
+      right: (identifier)))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (duration_difference_arguments
+        minuend: (identifier)
+        subtrahend: (identifier)
+        unit: (nonsecond_duration_unit))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (datetime_component_arguments
+        source: (identifier)
+        unit: (second_duration_unit)
+        digits: (number_literal)
+        fractional_digits: (number_literal))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (datetime_component_arguments
+        source: (identifier)
+        unit: (nonsecond_duration_unit)
+        digits: (number_literal))))
+  (free_assignment
+    target: (identifier)
+    value: (binary_expression
+      left: (binary_expression
+        left: (invocation
+          target: (builtin_name)
+          arguments: (argument_list
+            (number_literal)))
+        right: (invocation
+          target: (builtin_name)
+          arguments: (argument_list
+            (number_literal))))
+      right: (invocation
+        target: (builtin_name)
+        arguments: (argument_list
+          (number_literal))))))
+
+================================================================================
+Fixed extended factors keep temporal continuations and compound duration assignment
+================================================================================
+     C                   EVAL      DAY = %DATE(RAW :
+     C                             *LONGJOBRUN0)
+     C                   EVAL      STAMP = %TIMESTAMP(*SYS :
+     C                             3)
+     C                   EVAL      ELAPSED = %DIFF(STAMP : START :
+     C                             *SECONDS : 3)
+     C                   EVAL      SECONDS = %SUBDT(STAMP : *S :
+     C                             8 : 6)
+     C                   EVAL      DAY = %DATE - %DAYS(2)
+     C                   EVAL      STAMP += %MSECONDS(50)
+     C                   EVAL      CLOCK = %TIME
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_assignment
+      opcode: (assignment_opcode)
+      target: (identifier)
+      value: (invocation
+        target: (date_conversion_builtin)
+        arguments: (date_conversion_arguments
+          source: (identifier)
+          format: (datetime_input_format
+            name: (datetime_input_format_name)
+            separator: (definition_datetime_separator))))))
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_assignment
+      opcode: (assignment_opcode)
+      target: (identifier)
+      value: (invocation
+        target: (timestamp_conversion_builtin)
+        arguments: (timestamp_conversion_arguments
+          mode: (timestamp_system_mode)
+          fractional_digits: (number_literal)))))
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_assignment
+      opcode: (assignment_opcode)
+      target: (identifier)
+      value: (invocation
+        target: (builtin_name)
+        arguments: (duration_difference_arguments
+          minuend: (identifier)
+          subtrahend: (identifier)
+          unit: (second_duration_unit)
+          fractional_digits: (number_literal)))))
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_assignment
+      opcode: (assignment_opcode)
+      target: (identifier)
+      value: (invocation
+        target: (builtin_name)
+        arguments: (datetime_component_arguments
+          source: (identifier)
+          unit: (second_duration_unit)
+          digits: (number_literal)
+          fractional_digits: (number_literal)))))
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_assignment
+      opcode: (assignment_opcode)
+      target: (identifier)
+      value: (binary_expression
+        left: (invocation
+          target: (date_conversion_builtin))
+        right: (duration_constructor
+          unit: (duration_constructor_unit)
+          amount: (number_literal)))))
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_assignment
+      opcode: (assignment_opcode)
+      target: (identifier)
+      value: (duration_constructor
+        unit: (duration_constructor_unit)
+        amount: (number_literal))))
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_assignment
+      opcode: (assignment_opcode)
+      target: (identifier)
+      value: (invocation
+        target: (time_conversion_builtin)))))
+
+================================================================================
+DATE cannot accept a time-only format
+:error
+================================================================================
+**FREE
+result = %date(source:*HMS0);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+TIME cannot accept a date-only format
+:error
+================================================================================
+**FREE
+result = %time(source:*YMD0);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+DATE format needs a source
+:error
+================================================================================
+**FREE
+result = %date(:*DMYY);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+DATE is not an ordinary declaration constant
+:error
+================================================================================
+**FREE
+dcl-c Midnight %date();
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+TIMESTAMP cannot take a precision after UNIQUE
+:error
+================================================================================
+**FREE
+result = %timestamp(*unique:2);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+TIMESTAMP system clock does not take an input format
+:error
+================================================================================
+**FREE
+result = %timestamp(*sys:*iso);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+TIMESTAMP text input needs ISO or ISO0 before a third operand
+:error
+================================================================================
+**FREE
+result = %timestamp(source:*hms:3);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Timestamp fractional seconds cannot exceed twelve digits
+:error
+================================================================================
+**FREE
+result = %timestamp(*sys:13);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+DIFF requires a duration unit
+:error
+================================================================================
+**FREE
+result = %diff(finish:start);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+DIFF fractional output is available for seconds only
+:error
+================================================================================
+**FREE
+result = %diff(finish:start:*minutes:2);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+DIFF distinguishes minutes from a fabricated abbreviation
+:error
+================================================================================
+**FREE
+result = %diff(finish:start:*MIN);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+SUBDT cannot take a decimal position for microseconds
+:error
+================================================================================
+**FREE
+result = %subdt(stamp:*MS:9:2);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+SUBDT requires digits when specifying a fractional width
+:error
+================================================================================
+**FREE
+result = %subdt(stamp:*S::2);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A duration constructor cannot be assigned by itself
+:error
+================================================================================
+**FREE
+result = %days(2);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A duration constructor cannot be multiplied
+:error
+================================================================================
+**FREE
+result = stamp * %mseconds(120);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A duration constructor cannot replace a compound multiplication operand
+:error
+================================================================================
+**FREE
+result *= %hours(3);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A duration constructor cannot precede its base expression
+:error
+================================================================================
+**FREE
+result = %years(2) + day;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A duration constructor requires exactly one amount
+:error
+================================================================================
+**FREE
+result = stamp + %seconds(1:3);
+--------------------------------------------------------------------------------

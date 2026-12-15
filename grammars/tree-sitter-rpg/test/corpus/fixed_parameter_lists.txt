@@ -1,0 +1,300 @@
+================================================================================
+Traditional lists expose the entry marker, omitted arguments and ordered storage
+================================================================================
+     CL1   *eNtRy        PLIST
+     C* A comment before the entry parameters
+     C     RECEIVE       PARM      FINISH        BUFFER            8
+     C                   PARM                    @STATUS           2 0
+     C     OPTIONS       PLIST
+     C                   PARM                    *oMiT
+
+     C* The second option remains part of the named list
+     C                   PARM      'seed'        VALUES(2)
+     C                   CALLB     'Bound'       OPTIONS
+     C                   CALLB(D)  state.ptr
+     C                   PARM      INPUT         DETAIL.VALUE
+     C* The scanner must keep the CALLB context over the comment
+
+     C                   PARM                    *oMiT
+     C                   CALL      'LOAD'
+     C     NEXTVAL       PARM      'data'        ARGS(1)
+     C     NEXTTAG       TAG
+     C     ENTRY         PLIST
+     C                   PARM                    ITEM
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_parameter_list
+    form: (calculation_form)
+    control: (control_level)
+    name: (factor_1
+      value: (entry_parameter_marker))
+    opcode: (plist_opcode)
+    (parameter_gap)
+    (parameter_gap)
+    parameter: (fixed_parameter_line
+      form: (calculation_form)
+      from_parameter: (factor_1
+        value: (fixed_operand_name))
+      opcode: (parm_opcode)
+      to_parameter: (factor_2
+        value: (fixed_operand_name))
+      parameter: (result_field
+        value: (fixed_operand_name))
+      length: (field_length))
+    parameter: (fixed_parameter_line
+      form: (calculation_form)
+      opcode: (parm_opcode)
+      parameter: (result_field
+        value: (fixed_operand_name))
+      length: (field_length)
+      decimals: (decimal_positions)))
+  (fixed_parameter_list
+    form: (calculation_form)
+    name: (factor_1
+      value: (fixed_operand_name))
+    opcode: (plist_opcode)
+    parameter: (fixed_parameter_line
+      form: (calculation_form)
+      opcode: (parm_opcode)
+      omitted: (fixed_omitted_argument
+        (fixed_operand_special)))
+    (parameter_gap)
+    (parameter_gap)
+    (parameter_gap)
+    parameter: (fixed_parameter_line
+      form: (calculation_form)
+      opcode: (parm_opcode)
+      to_parameter: (factor_2
+        value: (fixed_operand_string))
+      parameter: (result_field
+        value: (fixed_indexed_operand
+          array: (fixed_operand_name)
+          index: (fixed_operand_number)))))
+  (fixed_call_statement
+    form: (calculation_form)
+    operation: (fixed_call
+      opcode: (bound_call_opcode)
+      target: (factor_2
+        value: (fixed_operand_string))
+      parameter_list: (result_field
+        value: (fixed_operand_name))))
+  (fixed_call_statement
+    form: (calculation_form)
+    operation: (fixed_call
+      opcode: (bound_call_opcode)
+      (operation_extender
+        flags: (extender_flags))
+      target: (factor_2
+        value: (fixed_qualified_operand
+          object: (fixed_operand_name)
+          member: (fixed_operand_name))))
+    argument: (fixed_parameter_line
+      form: (calculation_form)
+      opcode: (parm_opcode)
+      to_parameter: (factor_2
+        value: (fixed_operand_name))
+      parameter: (result_field
+        value: (fixed_qualified_operand
+          object: (fixed_operand_name)
+          member: (fixed_operand_name))))
+    (parameter_gap)
+    (parameter_gap)
+    (parameter_gap)
+    argument: (fixed_parameter_line
+      form: (calculation_form)
+      opcode: (parm_opcode)
+      omitted: (fixed_omitted_argument
+        (fixed_operand_special))))
+  (fixed_call_statement
+    form: (calculation_form)
+    operation: (fixed_call
+      opcode: (program_call_opcode)
+      target: (factor_2
+        value: (fixed_operand_string)))
+    argument: (fixed_parameter_line
+      form: (calculation_form)
+      from_parameter: (factor_1
+        value: (fixed_operand_name))
+      opcode: (parm_opcode)
+      to_parameter: (factor_2
+        value: (fixed_operand_string))
+      parameter: (result_field
+        value: (fixed_indexed_operand
+          array: (fixed_operand_name)
+          index: (fixed_operand_number)))))
+  (fixed_calculation
+    form: (calculation_form)
+    factor_1: (factor_1
+      value: (fixed_operand_name))
+    operation: (fixed_branch
+      opcode: (branch_opcode)))
+  (fixed_parameter_list
+    form: (calculation_form)
+    name: (factor_1
+      value: (fixed_operand_name))
+    opcode: (plist_opcode)
+    parameter: (fixed_parameter_line
+      form: (calculation_form)
+      opcode: (parm_opcode)
+      parameter: (result_field
+        value: (fixed_operand_name)))))
+
+================================================================================
+An unbound program call cannot omit an inline parameter
+:error
+================================================================================
+     C                   CALL      'LOAD'
+     C                   PARM                    *oMiT
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+An entry list cannot omit a parameter
+:error
+================================================================================
+     CL1   *eNtRy        PLIST
+     C                   PARM                    *oMiT
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+An omitted parameter cannot take a copy-back receiver
+:error
+================================================================================
+     C                   CALLB(D)  state.ptr
+     C     RECEIVER      PARM                    *OMIT
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+An omitted parameter cannot take a copy-in source
+:error
+================================================================================
+     C     OPTIONS       PLIST
+     C                   PARM      SOURCE        *OMIT
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+An omitted parameter cannot define a length
+:error
+================================================================================
+     C     OPTIONS       PLIST
+     C                   PARM                    *OMIT             8
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+An entry parameter cannot be an array element
+:error
+================================================================================
+     CL1   *eNtRy        PLIST
+     C                   PARM                    ARR(1)
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+An entry parameter cannot be a data structure member
+:error
+================================================================================
+     CL1   *eNtRy        PLIST
+     C                   PARM                    DS.FIELD
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+An ordinary parameter requires storage rather than a literal
+:error
+================================================================================
+     C                   CALL      'LOAD'
+     C                   PARM                    'value'
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+An indicator cannot serve as parameter result storage
+:error
+================================================================================
+     C                   CALL      'LOAD'
+     C                   PARM                    *IN08
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Parameter copy-back requires a receiver rather than a literal
+:error
+================================================================================
+     C                   CALL      'LOAD'
+     C     'bad'         PARM                    ARG
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A parameter cannot carry result indicators
+:error
+================================================================================
+     C                   CALL      'LOAD'
+     C                   PARM                    ARG                  11
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+PLIST name must be an identifier or the exact entry marker
+:error
+================================================================================
+     C     *ENTRYMORE    PLIST
+     C                   PARM                    ARG
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A named parameter list cannot be empty
+:error
+================================================================================
+     C     OPTIONS       PLIST
+     C     BEFORE        TAG
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+An omitted parameter cannot attach across a new executable record
+:error
+================================================================================
+     C                   CALLB(D)  state.ptr
+     C     DIVIDER       TAG
+     C                   PARM                    *oMiT
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+The omission marker must match in full
+:error
+================================================================================
+     C                   CALLB(D)  state.ptr
+     C                   PARM                    *OMITTED
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A parameter row must not take a conditioning indicator
+:error
+================================================================================
+     C                   CALLB(D)  state.ptr
+     C  N07              PARM                    VALUE
+--------------------------------------------------------------------------------

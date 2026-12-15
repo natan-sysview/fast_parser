@@ -1,0 +1,418 @@
+================================================================================
+A continued fixed overload owns ordered candidates and leaves the next prototype alone
+================================================================================
+     Ddescribe         PR            32A
+     D                                     OVeRLOAD(fromDate:
+     * explanation
+
+00100D                                     fromTime
+     D                                     :fromText
+     D                                     )
+     DfromDate         PR            32A
+     Dvalue                            D   CONST
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_overloaded_prototype
+    name: (definition_name)
+    kind: (definition_type)
+    return_type: (fixed_signature_type
+      length: (to_position_or_length)
+      code: (data_type_code))
+    overloads: (prototype_overloads
+      candidate: (identifier)
+      (fixed_keyword_gap)
+      (fixed_keyword_gap)
+      (fixed_keyword_gap)
+      sequence: (sequence_area)
+      candidate: (identifier)
+      candidate: (identifier)))
+  (fixed_prototype
+    header: (fixed_prototype_header
+      name: (definition_name)
+      kind: (definition_type)
+      return_type: (fixed_signature_type
+        length: (to_position_or_length)
+        code: (data_type_code)))
+    parameter: (fixed_signature_parameter
+      name: (definition_name)
+      type: (fixed_signature_type
+        code: (data_type_code))
+      passing_mode: (parameter_passing_mode))))
+
+================================================================================
+A fixed overload may split before the opening parenthesis
+================================================================================
+     Ddispatch         PR                  OVERLOAD
+     D                                     (chooseOne)
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_overloaded_prototype
+    name: (definition_name)
+    kind: (definition_type)
+    overloads: (prototype_overloads
+      candidate: (identifier))))
+
+================================================================================
+A fixed overload may start in an annotated continued name
+================================================================================
+     DchooseLongOne...
+     D                 PR
+02000D                                     OVERLOAD(impl)
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_named_declaration
+    name_parts: (continued_definition_name
+      part: (fixed_definition_name_line
+        name: (name_fragment)))
+    definition: (fixed_overloaded_prototype
+      kind: (definition_type)
+      sequence: (sequence_area)
+      overloads: (prototype_overloads
+        candidate: (identifier)))))
+
+================================================================================
+A literal containing OVERLOAD does not change prototype kind
+================================================================================
+     Dquoted           PR                  EXTPGM('OVERLOAD')
+     Dparm                            2A
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_prototype
+    header: (fixed_prototype_header
+      name: (definition_name)
+      kind: (definition_type)
+      binding: (prototype_program_binding
+        program: (string_literal)))
+    parameter: (fixed_signature_parameter
+      name: (definition_name)
+      type: (fixed_signature_type
+        length: (fixed_member_length)
+        code: (data_type_code)))))
+
+================================================================================
+An incomplete continued overload requires a close
+:error
+================================================================================
+     Dbroken           PR
+     D                                     OVERLOAD(first:
+     Dafter            PR
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A standalone D row is not an overloaded prototype parameter
+================================================================================
+     Dbroken           PR
+     D                                     OVERLOAD(first)
+     Dparm                            2A
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_overloaded_prototype
+    name: (definition_name)
+    kind: (definition_type)
+    overloads: (prototype_overloads
+      candidate: (identifier)))
+  (fixed_definition_spec
+    name: (definition_name)
+    length_or_end: (to_position_or_length)
+    type: (data_type_code)))
+
+================================================================================
+An overload cannot take a fixed external binding
+:error
+================================================================================
+     Dbroken           PR                  EXTPGM('OTHER')
+     D                                     OVERLOAD(first)
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+An overload cannot have an END-PR
+:error
+================================================================================
+     Dbroken           PR
+     D                                     OVERLOAD(first)
+       end-pr;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+An overload candidate must be a prototype name
+:error
+================================================================================
+     Dbroken           PR
+     D                                     OVERLOAD('first')
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A qualified return template precedes a continued overload
+================================================================================
+     DselectOne        PR                  LIKEDS(models.customer)
+     D                                     OVERLOAD(fromA:fromB)
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_overloaded_prototype
+    name: (definition_name)
+    kind: (definition_type)
+    return_attributes: (fixed_overload_return_attributes
+      return_type: (definition_like_structure
+        structure: (qualified_reference
+          object: (identifier)
+          member: (identifier))))
+    overloads: (prototype_overloads
+      candidate: (identifier)
+      candidate: (identifier))))
+
+================================================================================
+A varying return modifier can precede an overload on continuation rows
+================================================================================
+     Dconvert          PR            32A
+     D                                     VARYING(4)
+     D                                     OVERLOAD(fromText)
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_overloaded_prototype
+    name: (definition_name)
+    kind: (definition_type)
+    return_type: (fixed_signature_type
+      length: (to_position_or_length)
+      code: (data_type_code))
+    return_attributes: (fixed_overload_return_attributes
+      attribute: (fixed_definition_varying
+        prefix_size: (varying_prefix_size)))
+    overloads: (prototype_overloads
+      candidate: (identifier))))
+
+================================================================================
+OVERLOAD as a regular identifier does not change a prototype
+================================================================================
+     Dkeep             PR                  LIKE(output.OVERLOAD)
+     Dvalue                           2A
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_prototype
+    header: (fixed_prototype_header
+      name: (definition_name)
+      kind: (definition_type)
+      return_type: (fixed_definition_like
+        source: (qualified_reference
+          object: (identifier)
+          member: (identifier))))
+    parameter: (fixed_signature_parameter
+      name: (definition_name)
+      type: (fixed_signature_type
+        length: (fixed_member_length)
+        code: (data_type_code)))))
+
+================================================================================
+An overload is not a typed keyword on a standalone variable
+================================================================================
+     Dother            S              5A   OVERLOAD(helper)
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_definition_spec
+    name: (definition_name)
+    kind: (definition_type)
+    length_or_end: (to_position_or_length)
+    type: (data_type_code)
+    attribute: (spec_keyword
+      name: (identifier)
+      arguments: (argument_list
+        (identifier)))))
+
+================================================================================
+An overload with an empty candidate list is invalid
+:error
+================================================================================
+     Dbroken           PR
+     D                                     OVERLOAD()
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A fixed overload keeps CCSID and dimension on separate rows
+================================================================================
+     DmakeNames        PR            32A   CCSID(*UTF8)
+     D                                     OVERLOAD(makeById:makeByKey)
+     D                                     DIM(%ELEM(names))
+     DnextValue        S              8A
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_overloaded_prototype
+    name: (definition_name)
+    kind: (definition_type)
+    return_type: (fixed_signature_type
+      length: (to_position_or_length)
+      code: (data_type_code))
+    return_attributes: (fixed_overload_return_attributes
+      attribute: (definition_ccsid
+        value: (special_value)))
+    overloads: (prototype_overloads
+      candidate: (identifier)
+      candidate: (identifier))
+    return_attributes: (fixed_overload_return_attributes
+      attribute: (definition_dimension
+        elements: (constant_builtin
+          function: (builtin_name)
+          arguments: (element_count_arguments
+            collection: (identifier))))))
+  (fixed_definition_spec
+    name: (definition_name)
+    kind: (definition_type)
+    length_or_end: (to_position_or_length)
+    type: (data_type_code)))
+
+================================================================================
+A fixed overload can keep a same-row return dimension
+================================================================================
+     DmakeIds          PR            10I   OVERLOAD(makeByKey) DIM(capacity)
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_overloaded_prototype
+    name: (definition_name)
+    kind: (definition_type)
+    return_type: (fixed_signature_type
+      length: (to_position_or_length)
+      code: (data_type_code))
+    overloads: (prototype_overloads
+      candidate: (identifier))
+    return_attributes: (fixed_overload_return_attributes
+      attribute: (definition_dimension
+        elements: (identifier)))))
+
+================================================================================
+Fixed overload return aliases only the procedure pointer modifier
+================================================================================
+     DgetHandle        PR              *   OVERLOAD(byToken) PROCPTR
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_overloaded_prototype
+    name: (definition_name)
+    kind: (definition_type)
+    return_type: (fixed_signature_type
+      code: (data_type_code))
+    overloads: (prototype_overloads
+      candidate: (identifier))
+    return_attributes: (fixed_overload_return_attributes
+      attribute: (fixed_definition_legacy_type))))
+
+================================================================================
+Fixed overloaded returns cannot take a PACKEVEN modifier
+:error
+================================================================================
+     Dbroken           PR             7P   OVERLOAD(makeByKey) PACKEVEN
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Fixed overloaded returns cannot take a dynamic dimension
+:error
+================================================================================
+     Dbroken           PR            10I   OVERLOAD(makeByKey) DIM(*AUTO:10)
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Free overloaded returns keep type and modifiers across the candidate list
+================================================================================
+**FREE
+dcl-pr names varchar(32) dim(capacity)
+       overload(byId:byKey) ccsid(*UTF8);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_overloaded_prototype
+    name: (identifier)
+    return_type: (free_data_type
+      kind: (data_type_name)
+      length: (number_literal))
+    return_attribute: (definition_dimension
+      elements: (identifier))
+    overloads: (prototype_overloads
+      candidate: (identifier)
+      candidate: (identifier))
+    return_attribute: (definition_ccsid
+      value: (special_value))))
+
+================================================================================
+A free overload separates a derived return template from its dimension
+================================================================================
+**FREE
+dcl-pr makeArray dim(capacity) overload(fromList) likeds(model.arrayEntry);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_overloaded_prototype
+    name: (identifier)
+    return_attribute: (definition_dimension
+      elements: (identifier))
+    overloads: (prototype_overloads
+      candidate: (identifier))
+    return_type: (definition_like_structure
+      structure: (qualified_reference
+        object: (identifier)
+        member: (identifier)))))
+
+================================================================================
+An ordinary prototype retains the same CCSID and DIM fields
+================================================================================
+**FREE
+dcl-pr names varchar(32) ccsid(*UTF8) dim(capacity);
+end-pr names;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_prototype
+    name: (identifier)
+    return_type: (free_data_type
+      kind: (data_type_name)
+      length: (number_literal))
+    attribute: (definition_ccsid
+      value: (special_value))
+    attribute: (definition_dimension
+      elements: (identifier))
+    end_name: (identifier)))
+
+================================================================================
+Free overloaded returns cannot take a dynamic dimension
+:error
+================================================================================
+**FREE
+dcl-pr broken int(10) dim(*VAR:10) overload(choose);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+An overload cannot masquerade as a bound free prototype
+:error
+================================================================================
+**FREE
+dcl-pr broken int(10) extproc('WRONG') overload(choose);
+--------------------------------------------------------------------------------

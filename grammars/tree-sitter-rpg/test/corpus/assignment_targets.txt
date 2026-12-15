@@ -1,0 +1,435 @@
+================================================================================
+Parenthesized assignment indexes are not procedure calls
+================================================================================
+**FREE
+items(i + 1) += getTotal(i);
+items(i);
+callp getTotal(i);
+stock(*) = 3;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_assignment
+    target: (indexed_assignment_target
+      array: (identifier)
+      index: (binary_expression
+        left: (identifier)
+        right: (number_literal)))
+    value: (invocation
+      target: (identifier)
+      arguments: (argument_list
+        (identifier))))
+  (free_call
+    invocation: (invocation
+      target: (identifier)
+      arguments: (argument_list
+        (identifier))))
+  (free_call
+    opcode: (free_procedure_call_opcode)
+    invocation: (invocation
+      target: (identifier)
+      arguments: (argument_list
+        (identifier))))
+  (free_assignment
+    target: (indexed_assignment_target
+      array: (identifier)
+      index: (all_array_elements))
+    value: (number_literal)))
+
+================================================================================
+Nested writable references retain the index at each named member
+================================================================================
+**FREE
+orders(i).lines(j).amount = calculate(j);
+orders[i].status = code;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_assignment
+    target: (qualified_reference
+      object: (qualified_reference
+        object: (indexed_assignment_target
+          array: (identifier)
+          index: (identifier))
+        member: (indexed_assignment_target
+          array: (identifier)
+          index: (identifier)))
+      member: (identifier))
+    value: (invocation
+      target: (identifier)
+      arguments: (argument_list
+        (identifier))))
+  (free_assignment
+    target: (qualified_reference
+      object: (indexed_reference
+        object: (identifier)
+        index: (identifier))
+      member: (identifier))
+    value: (identifier)))
+
+================================================================================
+A substring destination separates writable storage, position, length and mode
+================================================================================
+**FREE
+%subst(labels(i).body: pos: count) = newText;
+%subst(message: 1: *NATURAL) = '-';
+%subst(message: 1: 3: *STDCHARSIZE) = 'abc';
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_assignment
+    target: (substring_target
+      storage: (qualified_reference
+        object: (indexed_assignment_target
+          array: (identifier)
+          index: (identifier))
+        member: (identifier))
+      start: (identifier)
+      length: (identifier))
+    value: (identifier))
+  (free_assignment
+    target: (substring_target
+      storage: (identifier)
+      start: (number_literal)
+      mode: (substring_character_mode))
+    value: (string_literal))
+  (free_assignment
+    target: (substring_target
+      storage: (identifier)
+      start: (number_literal)
+      length: (number_literal)
+      mode: (standard_character_size))
+    value: (string_literal)))
+
+================================================================================
+Array mutations distinguish slice length and varying array resize modes
+================================================================================
+**FREE
+%subarr(values: start: qty) = source;
+%subarr(values: start) = source;
+%elem(values:*KEEP) = newSize;
+%elem(values:*ALLOC) = capacity;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_assignment
+    target: (subarray_target
+      array: (identifier)
+      start: (identifier)
+      count: (identifier))
+    value: (identifier))
+  (free_assignment
+    target: (subarray_target
+      array: (identifier)
+      start: (identifier))
+    value: (identifier))
+  (free_assignment
+    target: (array_elements_target
+      array: (identifier)
+      mode: (array_resize_mode))
+    value: (identifier))
+  (free_assignment
+    target: (array_elements_target
+      array: (identifier)
+      mode: (array_resize_mode))
+    value: (identifier)))
+
+================================================================================
+Writable length, occurrence, null indicators and C string storage are distinct
+================================================================================
+**FREE
+%len(record.note) = 5;
+%nullind(table(i).tag) = *ON;
+%occur(version) = 2;
+%str(%addr(buf) + 2: 14) = message;
+*IN(21) = *OFF;
+*INLR = *ON;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_assignment
+    target: (length_target
+      storage: (qualified_reference
+        object: (identifier)
+        member: (identifier)))
+    value: (number_literal))
+  (free_assignment
+    target: (null_indicator_target
+      storage: (qualified_reference
+        object: (indexed_assignment_target
+          array: (identifier)
+          index: (identifier))
+        member: (identifier)))
+    value: (special_value))
+  (free_assignment
+    target: (occurrence_target
+      structure: (identifier))
+    value: (number_literal))
+  (free_assignment
+    target: (c_string_target
+      pointer: (binary_expression
+        left: (invocation
+          target: (builtin_name)
+          arguments: (address_arguments
+            storage: (identifier)))
+        right: (number_literal))
+      max_length: (number_literal))
+    value: (identifier))
+  (free_assignment
+    target: (indicator_reference
+      index: (number_literal))
+    value: (special_value))
+  (free_assignment
+    target: (indicator_target
+      name: (indicator_target_name))
+    value: (special_value)))
+
+================================================================================
+Fixed EVAL and EVALR keep ranked flags and writable target fields
+================================================================================
+     C                   EVAL(H)   items(i) = getTotal(i)
+     C                   EVALR(R)  %subst(label:1:2) = raw
+     C                   EVAL      *INLR = *ON
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_assignment
+      opcode: (assignment_opcode)
+      (operation_extender
+        flags: (extender_flags))
+      target: (indexed_assignment_target
+        array: (identifier)
+        index: (identifier))
+      value: (invocation
+        target: (identifier)
+        arguments: (argument_list
+          (identifier)))))
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_assignment
+      opcode: (assignment_opcode)
+      (operation_extender
+        flags: (extender_flags))
+      target: (substring_target
+        storage: (identifier)
+        start: (number_literal)
+        length: (number_literal))
+      value: (identifier)))
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_assignment
+      opcode: (assignment_opcode)
+      target: (indicator_target
+        name: (indicator_target_name))
+      value: (special_value))))
+
+================================================================================
+A procedure call with no index cannot be a destination
+:error
+================================================================================
+**FREE
+readTotal() = 4;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A two argument invocation is not a writable array element
+:error
+================================================================================
+**FREE
+calculate(x:y) = 4;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A procedure result is not the writable parent of a member
+:error
+================================================================================
+**FREE
+lookup().value = 4;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A conversion builtin cannot be an assignment destination
+:error
+================================================================================
+**FREE
+%abs(n) = 1;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+The substring written to must be a storage location
+:error
+================================================================================
+**FREE
+%subst('TEXT':1:2) = 'ok';
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Substring length cannot cooccur with explicit natural mode on a write
+:error
+================================================================================
+**FREE
+%subst(label:1:2:*NATURAL) = 'ok';
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A length query with MAX cannot be assigned
+:error
+================================================================================
+**FREE
+%len(value:*MAX) = 2;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+An array maximum query cannot resize the array
+:error
+================================================================================
+**FREE
+%elem(numbers:*MAX) = 3;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Writing a C string requires an explicit storage length
+:error
+================================================================================
+**FREE
+%str(ptr) = label;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A figurative constant is not storage
+:error
+================================================================================
+**FREE
+*ZERO = 1;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Fixed EVALR cannot use a compound operator
+:error
+================================================================================
+     C                   EVALR     amount += value
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Fixed EVALR rejects those extenders reserved for ordinary assignment
+:error
+================================================================================
+     C                   EVALR(H)  amount = value
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Fixed EVAL does not take the error extender
+:error
+================================================================================
+     C                   EVAL(E)   amount = value
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Whole-array selectors are explicit on both sides
+================================================================================
+**FREE
+stock(*) = source(*);
+groups(i).items(*) = source.items(*);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_assignment
+    target: (indexed_assignment_target
+      array: (identifier)
+      index: (all_array_elements))
+    value: (whole_array_reference
+      array: (identifier)
+      index: (all_array_elements)))
+  (free_assignment
+    target: (qualified_reference
+      object: (indexed_assignment_target
+        array: (identifier)
+        index: (identifier))
+      member: (indexed_assignment_target
+        array: (identifier)
+        index: (all_array_elements)))
+    value: (whole_array_reference
+      array: (qualified_reference
+        object: (identifier)
+        member: (identifier))
+      index: (all_array_elements))))
+
+================================================================================
+A whole-array selector cannot qualify a following destination member
+:error
+================================================================================
+**FREE
+groups(*).items = source;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A whole-array value cannot qualify a following member
+:error
+================================================================================
+**FREE
+result = groups(*).items;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A fixed assignment destination can cross an Extended Factor 2 continuation
+================================================================================
+     C                   EVAL      %SUBST(FIELD(I):1:
+     C                             WIDTH) = VALUE
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_assignment
+      opcode: (assignment_opcode)
+      target: (substring_target
+        storage: (indexed_assignment_target
+          array: (identifier)
+          index: (identifier))
+        start: (number_literal)
+        length: (identifier))
+      value: (identifier))))

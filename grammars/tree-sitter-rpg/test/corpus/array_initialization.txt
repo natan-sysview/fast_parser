@@ -1,0 +1,301 @@
+================================================================================
+Array INZ owns ordered constants and preserves inferred, fixed and varying dimensions
+================================================================================
+**FREE
+dcl-enum Boundaries int(10) qualified;
+  low -10;
+  high 20;
+end-enum;
+dcl-c middle 5;
+dcl-s inferred packed(5:2)
+  inz(*list : -2.25 : middle : Boundaries.high : %len('X'))
+  dim(*inz);
+dcl-s colors varchar(10) dim(7) inz(*list : 'one');
+dcl-s supplied int(10) dim(*inz) inz(Boundaries);
+dcl-s autoData int(10) dim(*auto:20) inz(*list : 1 : 2);
+dcl-s varData int(10) dim(*var:30) inz(*list : 3 : 4);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_enumeration
+    name: (identifier)
+    type: (enumeration_type
+      kind: (data_type_name)
+      digits: (number_literal))
+    qualification: (enumeration_qualification)
+    member: (free_enumeration_constant
+      name: (identifier)
+      value: (signed_definition_number
+        number: (number_literal)))
+    member: (free_enumeration_constant
+      name: (identifier)
+      value: (number_literal))
+    end: (enumeration_end))
+  (free_constant_declaration
+    name: (identifier)
+    value: (number_literal))
+  (free_variable_declaration
+    name: (identifier)
+    type: (free_data_type
+      kind: (data_type_name)
+      digits: (number_literal)
+      decimals: (number_literal))
+    attribute: (definition_list_initialization
+      mode: (initialization_list_marker)
+      item: (signed_definition_number
+        number: (number_literal))
+      item: (identifier)
+      item: (qualified_reference
+        object: (identifier)
+        member: (identifier))
+      item: (constant_builtin
+        function: (builtin_name)
+        arguments: (length_query_arguments
+          source: (string_literal))))
+    attribute: (definition_initialization_dimension
+      count_from: (initialization_dimension_source)))
+  (free_variable_declaration
+    name: (identifier)
+    type: (free_data_type
+      kind: (data_type_name)
+      length: (number_literal))
+    attribute: (definition_dimension
+      elements: (number_literal))
+    attribute: (definition_list_initialization
+      mode: (initialization_list_marker)
+      item: (string_literal)))
+  (free_variable_declaration
+    name: (identifier)
+    type: (free_data_type
+      kind: (data_type_name)
+      digits: (number_literal))
+    attribute: (definition_initialization_dimension
+      count_from: (initialization_dimension_source))
+    attribute: (definition_initialization
+      value: (identifier)))
+  (free_variable_declaration
+    name: (identifier)
+    type: (free_data_type
+      kind: (data_type_name)
+      digits: (number_literal))
+    attribute: (definition_dimension
+      allocation: (definition_array_allocation)
+      capacity: (number_literal))
+    attribute: (definition_list_initialization
+      mode: (initialization_list_marker)
+      item: (number_literal)
+      item: (number_literal)))
+  (free_variable_declaration
+    name: (identifier)
+    type: (free_data_type
+      kind: (data_type_name)
+      digits: (number_literal))
+    attribute: (definition_dimension
+      allocation: (definition_array_allocation)
+      capacity: (number_literal))
+    attribute: (definition_list_initialization
+      mode: (initialization_list_marker)
+      item: (number_literal)
+      item: (number_literal))))
+
+================================================================================
+Array initialization belongs to a subfield and can be selected by compiler directives
+================================================================================
+**FREE
+dcl-ds model qualified;
+  measure packed(5:2) dim(*inz)
+  /if defined(EXTENDED)
+    inz(*list : 1.25 : -2.5)
+  /else
+    inz(*list : 9.75)
+  /endif
+  ;
+end-ds;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_data_structure
+    name: (identifier)
+    attribute: (structure_flag)
+    member: (free_subfield
+      name: (identifier)
+      type: (free_data_type
+        kind: (data_type_name)
+        digits: (number_literal)
+        decimals: (number_literal))
+      attribute: (definition_initialization_dimension
+        count_from: (initialization_dimension_source))
+      attribute: (subfield_option_conditional
+        branch: (declaration_if_branch
+          condition: (compiler_defined_condition
+            symbol: (identifier))
+          attribute: (definition_list_initialization
+            mode: (initialization_list_marker)
+            item: (number_literal)
+            item: (signed_definition_number
+              number: (number_literal))))
+        branch: (declaration_else_branch
+          attribute: (definition_list_initialization
+            mode: (initialization_list_marker)
+            item: (number_literal)))))))
+
+================================================================================
+Fixed COPYILE array owns colon continuations, keywords and next declaration
+================================================================================
+     Dcolors           S              8A   DIM(*INZ)
+     D                                     INZ(*LIST : 'B:R'
+     D* keep the list with colors
+     D                                     : 'G' :
+     D                                     'B'
+     D                                     )
+     Dplain            S              4A   INZ('OK')
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_definition_spec
+    name: (definition_name)
+    kind: (definition_type)
+    length_or_end: (to_position_or_length)
+    type: (data_type_code)
+    attribute: (definition_initialization_dimension
+      count_from: (initialization_dimension_source))
+    continuation: (fixed_definition_keyword_line
+      attribute: (definition_list_initialization
+        mode: (initialization_list_marker)
+        item: (string_literal)
+        (fixed_keyword_gap)
+        (fixed_keyword_gap)
+        item: (string_literal)
+        item: (string_literal))))
+  (fixed_definition_spec
+    name: (definition_name)
+    kind: (definition_type)
+    length_or_end: (to_position_or_length)
+    type: (data_type_code)
+    attribute: (definition_initialization
+      value: (string_literal))))
+
+================================================================================
+Array initialization leaves ordinary defaults, compile-time data and runtime LIST distinct
+================================================================================
+**FREE
+dcl-s blanks char(3) inz;
+dcl-s filled char(3) dim(3) inz(*blanks);
+dcl-s legacy int(10) dim(*ctdata);
+values = %list(1 : 2);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_variable_declaration
+    name: (identifier)
+    type: (free_data_type
+      kind: (data_type_name)
+      length: (number_literal))
+    attribute: (definition_initialization))
+  (free_variable_declaration
+    name: (identifier)
+    type: (free_data_type
+      kind: (data_type_name)
+      length: (number_literal))
+    attribute: (definition_dimension
+      elements: (number_literal))
+    attribute: (definition_initialization
+      value: (special_value)))
+  (free_variable_declaration
+    name: (identifier)
+    type: (free_data_type
+      kind: (data_type_name)
+      digits: (number_literal))
+    attribute: (definition_compile_time_dimension
+      count_from: (compile_time_dimension_source)))
+  (free_assignment
+    target: (identifier)
+    value: (membership_list
+      item: (number_literal)
+      item: (number_literal))))
+
+================================================================================
+Definition initializer list cannot be empty
+:error
+================================================================================
+**FREE
+dcl-s broken int(10) dim(*inz) inz(*list);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Definition initializer list cannot end with a separator
+:error
+================================================================================
+**FREE
+dcl-s broken int(10) dim(*inz) inz(*list : 1 :);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Definition initializer list does not accept a runtime procedure call
+:error
+================================================================================
+**FREE
+dcl-s broken int(10) dim(*inz) inz(*list : fetchValue());
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Definition initializer cannot use a nested temporary LIST as an item
+:error
+================================================================================
+**FREE
+dcl-s broken int(10) dim(*inz) inz(*list : %list(1 : 2));
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Definition initializer marker is not a runtime value
+:error
+================================================================================
+**FREE
+values = *list;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Inferred initialization count does not take another DIM operand
+:error
+================================================================================
+**FREE
+dcl-s broken int(10) dim(*inz : 25) inz(*list : 1);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Inferred initialization count is not a prototyped parameter size
+:error
+================================================================================
+**FREE
+dcl-pr useArray;
+  operand int(10) dim(*inz);
+end-pr;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Fixed array list must not borrow a value from another declaration
+:error
+================================================================================
+     Dbroken           S              8A   DIM(*INZ) INZ(*LIST :
+     Dnext             S              8A   INZ('X')
+--------------------------------------------------------------------------------

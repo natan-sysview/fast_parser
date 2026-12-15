@@ -1,0 +1,379 @@
+================================================================================
+DCL-DS keeps the size of each conditioned branch separate
+================================================================================
+**FREE
+dcl-ds payload qualified
+ /if defined(WIDE)
+   len(32)
+ /elseif defined(MEDIUM)
+   len(16)
+ /else
+   len(8)
+ /endif
+ ;
+ byteFlag char(1);
+end-ds payload;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_data_structure
+    name: (identifier)
+    attribute: (structure_flag)
+    attribute: (structure_conditional
+      branch: (structure_if_branch
+        condition: (compiler_defined_condition
+          symbol: (identifier))
+        attribute: (structure_length
+          length: (number_literal)))
+      branch: (structure_elseif_branch
+        condition: (compiler_defined_condition
+          symbol: (identifier))
+        attribute: (structure_length
+          length: (number_literal)))
+      branch: (structure_else_branch
+        attribute: (structure_length
+          length: (number_literal))))
+    member: (free_subfield
+      name: (identifier)
+      type: (free_data_type
+        kind: (data_type_name)
+        length: (number_literal)))
+    end_name: (identifier)))
+
+================================================================================
+An inline anonymous structure can have a nested compile-time branch
+================================================================================
+**FREE
+dcl-ds *n
+ /if not defined(DISABLED)
+   // A blank and a comment are not layout attributes.
+
+   /if defined(FULL)
+     align(*full)
+   /endif
+   len(16)
+ /endif
+ end-ds;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_data_structure
+    name: (anonymous_definition_name)
+    attribute: (structure_conditional
+      branch: (structure_if_branch
+        condition: (compiler_defined_condition
+          negation: (compiler_condition_not)
+          symbol: (identifier))
+        (line_comment)
+        attribute: (structure_conditional
+          branch: (structure_if_branch
+            condition: (compiler_defined_condition
+              symbol: (identifier))
+            attribute: (structure_alignment
+              mode: (full_alignment))))
+        attribute: (structure_length
+          length: (number_literal))))))
+
+================================================================================
+A derived structure owns its conditional dimensions
+================================================================================
+**FREE
+dcl-ds result likeds(model.header)
+ /if defined(*V7R5M0)
+   dim(8)
+ /else
+   dim(1)
+ /endif
+ ;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_data_structure
+    name: (identifier)
+    template: (definition_like_structure
+      structure: (qualified_reference
+        object: (identifier)
+        member: (identifier)))
+    attribute: (structure_conditional
+      branch: (structure_if_branch
+        condition: (compiler_defined_condition
+          symbol: (compile_target_release))
+        attribute: (definition_dimension
+          elements: (number_literal)))
+      branch: (structure_else_branch
+        attribute: (definition_dimension
+          elements: (number_literal))))))
+
+================================================================================
+An external structure chooses the file and format under EXT
+================================================================================
+**FREE
+dcl-ds record ext
+ /if defined(*ILERPG)
+   extname('ARCH/ORDERS':'HEAD':*input)
+ /else
+   extname('LIVE/ORDERS':'DETAIL':*all)
+ /endif
+ qualified;
+ orderId extfld('ORDNO');
+end-ds record;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_data_structure
+    name: (identifier)
+    external: (structure_external)
+    attribute: (structure_external_conditional
+      branch: (structure_external_if_branch
+        condition: (compiler_defined_condition
+          symbol: (predefined_compile_condition))
+        external: (structure_external_name
+          file: (string_literal)
+          format: (string_literal)
+          extraction: (record_extraction)))
+      branch: (structure_external_else_branch
+        external: (structure_external_name
+          file: (string_literal)
+          format: (string_literal)
+          extraction: (record_extraction))))
+    attribute: (structure_flag)
+    member: (free_subfield
+      name: (identifier)
+      type: (external_subfield
+        external_name: (string_literal)))
+    end_name: (identifier)))
+
+================================================================================
+Branches can supply the first external keyword for a structure
+================================================================================
+**FREE
+dcl-ds record
+ /if defined(ARCHIVE)
+   extname('ARCH/ORDERS') prefix('A')
+ /elseif defined(TEST)
+   extname('TEST/ORDERS')
+ /else
+   ext extname('LIVE/ORDERS')
+ /endif
+ end-ds;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_data_structure
+    name: (identifier)
+    external: (structure_origin_conditional
+      branch: (structure_origin_if_branch
+        condition: (compiler_defined_condition
+          symbol: (identifier))
+        external: (structure_external_name
+          file: (string_literal))
+        attribute: (structure_prefix
+          prefix: (string_literal)))
+      branch: (structure_origin_elseif_branch
+        condition: (compiler_defined_condition
+          symbol: (identifier))
+        external: (structure_external_name
+          file: (string_literal)))
+      branch: (structure_origin_else_branch
+        external: (structure_external)
+        external: (structure_external_name
+          file: (string_literal))))))
+
+================================================================================
+Column-limited nested structures retain conditional layouts
+================================================================================
+       dcl-ds envelope qualified;
+         dcl-ds items
+00100  /if defined(MANY)
+     * A fixed comment is trivia in the header.
+           dim(5) pos(9)
+       /else
+           dim(1) pos(1)
+       /endif
+           ;
+           id char(2);
+         end-ds items;
+       end-ds envelope;
+--------------------------------------------------------------------------------
+
+(source_file
+  (free_data_structure
+    name: (identifier)
+    attribute: (structure_flag)
+    member: (free_nested_structure
+      name: (identifier)
+      attribute: (nested_structure_conditional
+        branch: (nested_structure_if_branch
+          sequence: (sequence_area)
+          condition: (compiler_defined_condition
+            symbol: (identifier))
+          (fixed_comment)
+          attribute: (definition_dimension
+            elements: (number_literal))
+          attribute: (subfield_position
+            start: (number_literal)))
+        branch: (nested_structure_else_branch
+          attribute: (definition_dimension
+            elements: (number_literal))
+          attribute: (subfield_position
+            start: (number_literal))))
+      member: (free_subfield
+        name: (identifier)
+        type: (free_data_type
+          kind: (data_type_name)
+          length: (number_literal)))
+      end_name: (identifier))
+    end_name: (identifier)))
+
+================================================================================
+A layout branch cannot remain open at the header semicolon
+:error
+================================================================================
+**FREE
+dcl-ds bad
+ /if defined(A)
+   len(4)
+ ;
+ end-ds;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+An external origin group cannot have a second ELSE
+:error
+================================================================================
+**FREE
+dcl-ds bad ext
+ /if defined(A)
+   extname('LIB/A')
+ /else
+   extname('LIB/B')
+ /else
+   extname('LIB/C')
+ /endif
+ end-ds;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A conditional header cannot copy an unrelated member
+:error
+================================================================================
+**FREE
+dcl-ds bad
+ /if defined(A)
+   /copy QRPGLESRC,DECLS
+ /endif
+ end-ds;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+An external name cannot follow a program-described qualifier
+:error
+================================================================================
+**FREE
+dcl-ds bad qualified extname('LIB/F') end-ds;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A derived structure cannot use an external-file header variant
+:error
+================================================================================
+**FREE
+dcl-ds bad likeds(other)
+ /if defined(A)
+   extname('LIB/F')
+ /endif
+ ;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A nested structure header cannot claim an external file
+:error
+================================================================================
+**FREE
+dcl-ds parent qualified;
+  dcl-ds bad
+   /if defined(A)
+     extname('LIB/F')
+   /else
+     len(8)
+   /endif
+  end-ds;
+end-ds;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A free-form header does not move a member inside an attribute condition
+:error
+================================================================================
+**FREE
+dcl-ds bad
+ /if defined(A)
+   member char(2);
+ /endif
+ end-ds;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A data structure condition is not a runtime call
+:error
+================================================================================
+**FREE
+dcl-ds bad
+ /if runningMode()
+   len(4)
+ /endif
+ end-ds;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A data structure condition requires a single condition symbol
+:error
+================================================================================
+**FREE
+dcl-ds bad
+ /if defined(FIRST:SECOND)
+   len(4)
+ /endif
+ end-ds;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A data structure condition may not cross a physical line
+:error
+================================================================================
+**FREE
+dcl-ds bad
+ /if defined(
+    FIRST)
+   len(4)
+ /endif
+ end-ds;
+--------------------------------------------------------------------------------

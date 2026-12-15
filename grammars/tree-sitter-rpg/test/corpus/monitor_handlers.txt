@@ -1,0 +1,419 @@
+================================================================================
+Free monitor owns ordered exception and status handlers, including a nested monitor
+================================================================================
+**FREE
+monitor;
+  riskyCall();
+on-excp(c) 'PRC00A1' : 'PRC123*' : 'A*    ';
+  monitor;
+    retry();
+  on-error 00102 : 1218 : *file;
+    recover();
+  endmon;
+on-excp '*      ';
+  useFallback();
+on-error 100 : *program : 9999;
+  recordStatus();
+on-error *all;
+  reportIssue();
+endmon;
+nextOperation();
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_monitor
+    opcode: (monitor_opcode)
+    body: (free_body
+      (free_call
+        invocation: (invocation
+          target: (identifier))))
+    handler: (free_on_exception
+      opcode: (on_exception_opcode)
+      (operation_extender
+        flags: (extender_flags))
+      selectors: (monitor_message_selectors
+        message: (exception_message_id)
+        message: (exception_message_pattern)
+        message: (exception_message_pattern))
+      body: (free_body
+        (free_monitor
+          opcode: (monitor_opcode)
+          body: (free_body
+            (free_call
+              invocation: (invocation
+                target: (identifier))))
+          handler: (free_on_error
+            opcode: (on_error_opcode)
+            selectors: (monitor_status_selectors
+              status: (monitor_status_code)
+              status: (monitor_status_code)
+              status: (monitor_status_class))
+            body: (free_body
+              (free_call
+                invocation: (invocation
+                  target: (identifier)))))
+          end: (free_monitor_end
+            opcode: (endmon_opcode)))))
+    handler: (free_on_exception
+      opcode: (on_exception_opcode)
+      selectors: (monitor_message_selectors
+        message: (any_exception_message))
+      body: (free_body
+        (free_call
+          invocation: (invocation
+            target: (identifier)))))
+    handler: (free_on_error
+      opcode: (on_error_opcode)
+      selectors: (monitor_status_selectors
+        status: (monitor_status_code)
+        status: (monitor_status_class)
+        status: (monitor_status_code))
+      body: (free_body
+        (free_call
+          invocation: (invocation
+            target: (identifier)))))
+    handler: (free_on_error
+      opcode: (on_error_opcode)
+      selectors: (monitor_status_selectors
+        status: (monitor_status_class))
+      body: (free_body
+        (free_call
+          invocation: (invocation
+            target: (identifier)))))
+    end: (free_monitor_end
+      opcode: (endmon_opcode)))
+  (free_call
+    invocation: (invocation
+      target: (identifier))))
+
+================================================================================
+Fixed monitor separates its condition from handler and closing levels
+================================================================================
+     CL1 01              MONITOR
+     C                   EVAL      COUNT = 0
+     CL1                 ON-EXCP(C) 'APP0001' :
+     C                             'APP123*'
+     C                   EVAL      COUNT = 1
+     CL1                 ON-ERROR  00100 :
+     C                             *FILE
+     C                   EVAL      COUNT = 2
+     CL1                 ENDMON
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_monitor
+    form: (calculation_form)
+    control: (control_level)
+    condition: (conditioning_indicator)
+    opcode: (monitor_opcode)
+    body: (fixed_body
+      (fixed_calculation
+        form: (calculation_form)
+        operation: (fixed_assignment
+          opcode: (assignment_opcode)
+          target: (identifier)
+          value: (number_literal))))
+    handler: (fixed_on_exception
+      form: (calculation_form)
+      control: (control_level)
+      opcode: (on_exception_opcode)
+      (operation_extender
+        flags: (extender_flags))
+      selectors: (monitor_message_selectors
+        message: (exception_message_id)
+        message: (exception_message_pattern))
+      body: (fixed_body
+        (fixed_calculation
+          form: (calculation_form)
+          operation: (fixed_assignment
+            opcode: (assignment_opcode)
+            target: (identifier)
+            value: (number_literal)))))
+    handler: (fixed_on_error
+      form: (calculation_form)
+      control: (control_level)
+      opcode: (on_error_opcode)
+      selectors: (monitor_status_selectors
+        status: (monitor_status_code)
+        status: (monitor_status_class))
+      body: (fixed_body
+        (fixed_calculation
+          form: (calculation_form)
+          operation: (fixed_assignment
+            opcode: (assignment_opcode)
+            target: (identifier)
+            value: (number_literal)))))
+    end: (fixed_monitor_end
+      form: (calculation_form)
+      control: (control_level)
+      opcode: (endmon_opcode))))
+
+================================================================================
+A single handler can catch exceptions or use the unwritten default status scope
+================================================================================
+**FREE
+monitor;
+on-excp ( C ) 'ABC*';
+endmon;
+monitor;
+on-error;
+endmon;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_monitor
+    opcode: (monitor_opcode)
+    body: (free_body)
+    handler: (free_on_exception
+      opcode: (on_exception_opcode)
+      (operation_extender
+        flags: (extender_flags))
+      selectors: (monitor_message_selectors
+        message: (exception_message_pattern))
+      body: (free_body))
+    end: (free_monitor_end
+      opcode: (endmon_opcode)))
+  (free_monitor
+    opcode: (monitor_opcode)
+    body: (free_body)
+    handler: (free_on_error
+      opcode: (on_error_opcode)
+      body: (free_body))
+    end: (free_monitor_end
+      opcode: (endmon_opcode))))
+
+================================================================================
+Free MONITOR rejects ON-EXCP after ON-ERROR in the same group
+:error
+================================================================================
+**FREE
+monitor;
+on-error 123;
+on-excp 'APP0001';
+endmon;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Fixed MONITOR rejects ON-EXCP after ON-ERROR in the same group
+:error
+================================================================================
+     C                   MONITOR
+     C                   ON-ERROR  123
+     C                   ON-EXCP   'APP0001'
+     C                   ENDMON
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+ON-EXCP requires a message identifier
+:error
+================================================================================
+**FREE
+monitor;
+on-excp;
+endmon;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+ON-EXCP does not take a status class
+:error
+================================================================================
+**FREE
+monitor;
+on-excp *all;
+endmon;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+ON-EXCP rejects a non-message literal
+:error
+================================================================================
+**FREE
+monitor;
+on-excp 'just text';
+endmon;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+ON-EXCP generic ID can have only one wildcard
+:error
+================================================================================
+**FREE
+monitor;
+on-excp 'A**';
+endmon;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+ON-EXCP generic ID cannot have nonblank suffix characters
+:error
+================================================================================
+**FREE
+monitor;
+on-excp 'A*B';
+endmon;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+ON-EXCP generic ID padding is part of its seven-character limit
+:error
+================================================================================
+**FREE
+monitor;
+on-excp 'ABCDEF* ';
+endmon;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+ON-EXCP does not accept other operation extenders
+:error
+================================================================================
+**FREE
+monitor;
+on-excp(e) 'APP0001';
+endmon;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+ON-ERROR does not take a message ID
+:error
+================================================================================
+**FREE
+monitor;
+on-error 'APP0001';
+endmon;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+ON-ERROR does not accept the current procedure extender
+:error
+================================================================================
+**FREE
+monitor;
+on-error(c) 1218;
+endmon;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+ON-ERROR rejects numeric values below the status range
+:error
+================================================================================
+**FREE
+monitor;
+on-error 00099;
+endmon;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+ON-ERROR rejects values above the status range
+:error
+================================================================================
+**FREE
+monitor;
+on-error 10000;
+endmon;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+ON-ERROR rejects noninteger status codes
+:error
+================================================================================
+**FREE
+monitor;
+on-error 102.5;
+endmon;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Fixed MONITOR requires ENDMON rather than a generic END
+:error
+================================================================================
+     C                   MONITOR
+     C                   ON-ERROR  *ALL
+     C                   END
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+MONITOR requires at least one handler
+:error
+================================================================================
+**FREE
+monitor;
+  work();
+endmon;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Fixed handler cannot be individually conditioned
+:error
+================================================================================
+     C                   MONITOR
+     C   01              ON-EXCP   'APP0001'
+     C                   ENDMON
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Fixed ENDMON cannot carry a conditioning indicator
+:error
+================================================================================
+     C                   MONITOR
+     C                   ON-ERROR  100
+     C   01              ENDMON
+--------------------------------------------------------------------------------
+
+================================================================================
+Free MONITOR opcode cannot be split after the ON prefix
+:error
+================================================================================
+**FREE
+monitor;
+on- error 1218;
+endmon;
+--------------------------------------------------------------------------------
+
+================================================================================
+Free MONITOR opcode cannot absorb the first status selector
+:error
+================================================================================
+**FREE
+monitor;
+on-error1218;
+endmon;
+--------------------------------------------------------------------------------

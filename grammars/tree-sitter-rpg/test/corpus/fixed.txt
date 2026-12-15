@@ -1,0 +1,370 @@
+================================================================================
+Fixed I/O roles and indicators
+================================================================================
+     FDETLG     UF   E           K DISK    USROPN
+00010C     ORDERKEY      CHAIN(E)  DETLG                              54
+     C                   UPDATE    DETREC
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_file_spec
+    name: (file_name)
+    usage: (file_type)
+    designation: (file_designation)
+    format: (file_format)
+    address_type: (record_address_type)
+    device: (device)
+    attribute: (file_user_open))
+  (fixed_calculation
+    form: (calculation_form)
+    factor_1: (factor_1
+      value: (fixed_operand_name))
+    operation: (fixed_keyed_io
+      opcode: (keyed_opcode)
+      (operation_extender
+        flags: (extender_flags))
+      file: (factor_2
+        value: (fixed_operand_name))
+      not_found: (file_not_found_indicator)))
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_record_output
+      opcode: (record_output_opcode)
+      format: (factor_2
+        value: (fixed_operand_name)))))
+
+================================================================================
+Declarative copy with a data structure and a continued constant
+================================================================================
+     D LOCAL           DS
+     D CODE                    1      8
+     D TAG             C                   'START-
+     D                                     END'
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_data_structure
+    header: (fixed_structure_header
+      name: (definition_name)
+      kind: (definition_type))
+    member: (fixed_structure_member
+      name: (definition_name)
+      from: (from_position)
+      length_or_end: (to_position_or_length)))
+  (fixed_definition_spec
+    name: (definition_name)
+    kind: (definition_type)
+    constant: (initializer
+      (string_literal))))
+
+================================================================================
+Executable copy with comparison, invocation and indexed indicator
+================================================================================
+     C     WORK          BEGSR
+     C     X             IFEQ      0
+     C                   CALLP(E)  DoWork(X:3)
+     C                   EVAL      *IN(X) = *ON
+     C                   ENDIF
+     C                   ENDSR
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_subroutine
+    header: (fixed_subroutine_header
+      form: (calculation_form)
+      name: (factor_1
+        value: (fixed_operand_name))
+      opcode: (subroutine_start_opcode))
+    body: (fixed_subroutine_body
+      (fixed_if
+        header: (fixed_if_header
+          form: (calculation_form)
+          (block_attributes
+            factor_1: (factor_1
+              value: (fixed_operand_name)))
+          opcode: (if_comparison_opcode)
+          right: (factor_2
+            value: (fixed_operand_number)))
+        body: (fixed_body
+          (fixed_calculation
+            form: (calculation_form)
+            operation: (fixed_procedure_call
+              opcode: (procedure_call_opcode)
+              (operation_extender
+                flags: (extender_flags))
+              invocation: (invocation
+                target: (identifier)
+                arguments: (argument_list
+                  (identifier)
+                  (number_literal)))))
+          (fixed_calculation
+            form: (calculation_form)
+            operation: (fixed_assignment
+              opcode: (assignment_opcode)
+              target: (indicator_reference
+                index: (identifier))
+              value: (special_value))))
+        end: (fixed_if_end
+          form: (calculation_form)
+          opcode: (endif_opcode))))
+    end: (fixed_subroutine_end
+      form: (calculation_form)
+      opcode: (subroutine_end_opcode))))
+
+================================================================================
+Copy and include qualified member and stream file targets
+================================================================================
+     D/COPY MYLIB,DECLS
+     C/COPY LIB/QRPGLESRC,WORK
+      /INCLUDE '/project/shared.rpginc'
+--------------------------------------------------------------------------------
+
+(source_file
+  (compiler_directive
+    (include_directive
+      kind: (include_directive_kind)
+      target: (include_member
+        source_file: (object_name)
+        member: (object_name))))
+  (compiler_directive
+    (include_directive
+      kind: (include_directive_kind)
+      target: (include_member
+        library: (object_name)
+        source_file: (object_name)
+        member: (object_name))))
+  (compiler_directive
+    (include_directive
+      kind: (include_directive_kind)
+      target: (include_path
+        path: (include_single_quoted_path)))))
+
+================================================================================
+Fixed continued expression holds the right operand
+================================================================================
+     C                   EVAL      X = A +
+     C* The added value is multiplied first
+     C                             B * 2
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_assignment
+      opcode: (assignment_opcode)
+      target: (identifier)
+      value: (binary_expression
+        left: (identifier)
+        right: (binary_expression
+          left: (identifier)
+          right: (number_literal))))))
+
+================================================================================
+Fixed assignment does not accept a missing right operand
+:error
+================================================================================
+     C                   EVAL      COUNT =
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Fixed CHAIN does not accept a missing file
+:error
+================================================================================
+     C     THEKEY        CHAIN
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+An unrecognized operation name is rejected
+:error
+================================================================================
+     C                   MADEUP    ITEM
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Fixed loop and IF children preserve a legacy generic END
+================================================================================
+     C                   DOW       COUNT < 10
+     C     FLAG          IFEQ      *ON
+     C     TOTAL         ANDGT     10
+     C                   EXSR      PROCESS
+     C                   ELSE
+     C                   EVAL      COUNT = COUNT + 1
+     C                   END
+     C                   ENDDO
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_loop
+    header: (fixed_loop_header
+      form: (calculation_form)
+      opcode: (loop_expression_opcode)
+      expression: (binary_expression
+        left: (identifier)
+        right: (number_literal)))
+    body: (fixed_body
+      (fixed_if
+        header: (fixed_if_header
+          form: (calculation_form)
+          (block_attributes
+            factor_1: (factor_1
+              value: (fixed_operand_name)))
+          opcode: (if_comparison_opcode)
+          right: (factor_2
+            value: (fixed_operand_special)))
+        connector: (fixed_condition_connector
+          form: (calculation_form)
+          (block_attributes
+            factor_1: (factor_1
+              value: (fixed_operand_name)))
+          operator: (connector_opcode)
+          right: (factor_2
+            value: (fixed_operand_number)))
+        body: (fixed_body
+          (fixed_calculation
+            form: (calculation_form)
+            operation: (fixed_branch
+              opcode: (branch_opcode)
+              factor_2: (factor_2
+                value: (fixed_operand_name)))))
+        alternative: (fixed_else
+          form: (calculation_form)
+          opcode: (else_opcode)
+          body: (fixed_body
+            (fixed_calculation
+              form: (calculation_form)
+              operation: (fixed_assignment
+                opcode: (assignment_opcode)
+                target: (identifier)
+                value: (binary_expression
+                  left: (identifier)
+                  right: (number_literal))))))
+        end: (fixed_if_end
+          form: (calculation_form)
+          opcode: (end_opcode))))
+    end: (fixed_loop_end
+      form: (calculation_form)
+      opcode: (enddo_opcode))))
+
+================================================================================
+Truncated fixed subroutine keeps a named boundary finding
+================================================================================
+     C     WORK          BEGSR
+     C                   EVAL      COUNT = 1
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_subroutine
+    header: (fixed_subroutine_header
+      form: (calculation_form)
+      name: (factor_1
+        value: (fixed_operand_name))
+      opcode: (subroutine_start_opcode))
+    body: (fixed_subroutine_body
+      (fixed_calculation
+        form: (calculation_form)
+        operation: (fixed_assignment
+          opcode: (assignment_opcode)
+          target: (identifier)
+          value: (number_literal))))
+    boundary_issue: (incomplete_fixed_subroutine)))
+
+================================================================================
+Fixed IF does not accept ENDDO in place of ENDIF
+:error
+================================================================================
+     C                   IF        COUNT <> 0
+     C                   EVAL      COUNT = 0
+     C                   ENDDO
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Traditional inline parameters, named parameter lists and composite keys
+================================================================================
+     C                   CALL      'TESTPGM'
+     C* This comment separates the call from its arguments
+     C                   PARM      42            INPUT
+
+     C                   PARM                    OUTPUT
+     C     ENTRYARGS     PLIST
+     C                   PARM                    P_RESULT
+     C     SEARCHKEY     KLIST
+     C                   KFLD                    CITY
+     C                   KFLD      *IN90         ZIP               5 0
+     C                   CALL      'OTHERPGM'    ENTRYARGS
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_call_statement
+    form: (calculation_form)
+    operation: (fixed_call
+      opcode: (program_call_opcode)
+      target: (factor_2
+        value: (fixed_operand_string)))
+    (parameter_gap)
+    (parameter_gap)
+    argument: (fixed_parameter_line
+      form: (calculation_form)
+      opcode: (parm_opcode)
+      to_parameter: (factor_2
+        value: (fixed_operand_number))
+      parameter: (result_field
+        value: (fixed_operand_name)))
+    (parameter_gap)
+    argument: (fixed_parameter_line
+      form: (calculation_form)
+      opcode: (parm_opcode)
+      parameter: (result_field
+        value: (fixed_operand_name))))
+  (fixed_parameter_list
+    form: (calculation_form)
+    name: (factor_1
+      value: (fixed_operand_name))
+    opcode: (plist_opcode)
+    parameter: (fixed_parameter_line
+      form: (calculation_form)
+      opcode: (parm_opcode)
+      parameter: (result_field
+        value: (fixed_operand_name))))
+  (fixed_key_list
+    form: (calculation_form)
+    name: (factor_1
+      value: (fixed_operand_name))
+    opcode: (klist_opcode)
+    part: (fixed_key_field
+      form: (calculation_form)
+      opcode: (kfld_opcode)
+      key: (result_field
+        value: (fixed_operand_name)))
+    part: (fixed_key_field
+      form: (calculation_form)
+      opcode: (kfld_opcode)
+      null_indicator: (factor_2
+        value: (fixed_indicator_reference
+          indicator: (fixed_indicator_name)))
+      key: (result_field
+        value: (fixed_operand_name))
+      length: (field_length)
+      decimals: (decimal_positions)))
+  (fixed_call_statement
+    form: (calculation_form)
+    operation: (fixed_call
+      opcode: (program_call_opcode)
+      target: (factor_2
+        value: (fixed_operand_string))
+      parameter_list: (result_field
+        value: (fixed_operand_name)))))
+
+================================================================================
+Named key list requires a key field
+:error
+================================================================================
+     C     SEARCHKEY     KLIST
+--------------------------------------------------------------------------------

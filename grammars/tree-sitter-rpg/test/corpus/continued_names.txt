@@ -1,0 +1,341 @@
+================================================================================
+Fixed name fragments belong to the final variable or named constant line
+================================================================================
+0001+DQuarterlyTaxExemption...
+     D* A comment between name pieces is not a declaration
+0003+DRateFor...
+0004+DBranch           S              9P 4 INZ(0)
+     DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...TRAILING
+     D                 C                   CONST('Long name')
+     Dneighbor         S              1N
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_named_declaration
+    name_parts: (continued_definition_name
+      part: (fixed_definition_name_line
+        sequence: (sequence_area)
+        name: (name_fragment))
+      (fixed_comment)
+      part: (fixed_definition_name_line
+        sequence: (sequence_area)
+        name: (name_fragment)))
+    definition: (fixed_definition_spec
+      sequence: (sequence_area)
+      name: (definition_name)
+      kind: (definition_type)
+      length_or_end: (to_position_or_length)
+      type: (data_type_code)
+      decimals: (definition_decimals)
+      attribute: (definition_initialization
+        value: (number_literal))))
+  (fixed_named_declaration
+    name_parts: (continued_definition_name
+      part: (fixed_definition_name_line
+        name: (name_fragment)
+        comment: (fixed_trailing_comment)))
+    definition: (fixed_definition_spec
+      kind: (definition_type)
+      attribute: (constant_clause
+        value: (string_literal))))
+  (fixed_definition_spec
+    name: (definition_name)
+    kind: (definition_type)
+    length_or_end: (to_position_or_length)
+    type: (data_type_code)))
+
+================================================================================
+A fixed continued member may finish on a blank-name LIKE row
+================================================================================
+0001+DProcessingEnvelope...
+0002+DHeader           DS                  QUALIFIED
+0003+Dmarker                   1      2A
+     D* Member follows after this comment and a blank line
+
+0006+DactiveCustomer...
+0007+DNumber...
+0008+D                                     LIKE(defaultCustomer)
+0009+DtailField                       6A
+     DNewStandalone...
+     DFlag             S               N
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_named_declaration
+    name_parts: (continued_definition_name
+      part: (fixed_definition_name_line
+        sequence: (sequence_area)
+        name: (name_fragment)))
+    definition: (fixed_data_structure
+      header: (fixed_structure_header
+        sequence: (sequence_area)
+        name: (definition_name)
+        kind: (definition_type)
+        attribute: (spec_keyword
+          name: (identifier)))
+      member: (fixed_structure_member
+        sequence: (sequence_area)
+        name: (definition_name)
+        from: (from_position)
+        length_or_end: (to_position_or_length)
+        type: (data_type_code))
+      (fixed_structure_gap)
+      (fixed_structure_gap)
+      (fixed_structure_gap)
+      member: (fixed_named_structure_member
+        name_parts: (continued_definition_name
+          part: (fixed_definition_name_line
+            sequence: (sequence_area)
+            name: (name_fragment))
+          part: (fixed_definition_name_line
+            sequence: (sequence_area)
+            name: (name_fragment)))
+        definition: (fixed_structure_member
+          sequence: (sequence_area)
+          attribute: (fixed_definition_like
+            source: (identifier))))
+      member: (fixed_structure_member
+        sequence: (sequence_area)
+        name: (definition_name)
+        length: (fixed_member_length)
+        type: (data_type_code))))
+  (fixed_named_declaration
+    name_parts: (continued_definition_name
+      part: (fixed_definition_name_line
+        name: (name_fragment)))
+    definition: (fixed_definition_spec
+      name: (definition_name)
+      kind: (definition_type)
+      type: (data_type_code))))
+
+================================================================================
+A continued fixed prototype and its parameter keep separate names
+================================================================================
+0001+DLoadOptionsFor...
+0002+D                 PR             5I 0 EXTPROC('LOADOPTIONS')
+0003+DuserDefined...
+0004+DArguments                      16A   CONST OPTIONS(*VARSIZE)
+     Doutside          S               N
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_named_declaration
+    name_parts: (continued_definition_name
+      part: (fixed_definition_name_line
+        sequence: (sequence_area)
+        name: (name_fragment)))
+    definition: (fixed_prototype
+      header: (fixed_prototype_header
+        sequence: (sequence_area)
+        kind: (definition_type)
+        return_type: (fixed_signature_type
+          length: (to_position_or_length)
+          code: (data_type_code)
+          decimals: (definition_decimals))
+        binding: (prototype_procedure_binding
+          procedure: (string_literal)))
+      parameter: (fixed_named_signature_parameter
+        name_parts: (continued_definition_name
+          part: (fixed_definition_name_line
+            sequence: (sequence_area)
+            name: (name_fragment)))
+        definition: (fixed_signature_parameter
+          sequence: (sequence_area)
+          name: (definition_name)
+          type: (fixed_signature_type
+            length: (fixed_member_length)
+            code: (data_type_code))
+          passing_mode: (parameter_passing_mode)
+          options: (parameter_options
+            option: (parameter_option))))))
+  (fixed_definition_spec
+    name: (definition_name)
+    kind: (definition_type)
+    type: (data_type_code)))
+
+================================================================================
+Fully free name fragments span comments and may start with a digit after the first line
+================================================================================
+**FREE
+dcl-s exemption... // a line comment does not terminate a continued name
+  // this comment is outside the name
+
+  2026...
+  Amount packed(9:4) inz(0);
+dcl-c geographic...
+  Region const('MX');
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_variable_declaration
+    name: (free_continued_name
+      part: (identifier)
+      (line_comment)
+      (line_comment)
+      part: (name_fragment)
+      part: (name_fragment))
+    type: (free_data_type
+      kind: (data_type_name)
+      digits: (number_literal)
+      decimals: (number_literal))
+    attribute: (definition_initialization
+      value: (number_literal)))
+  (free_constant_declaration
+    name: (free_continued_name
+      part: (identifier)
+      part: (name_fragment))
+    value: (constant_clause
+      value: (string_literal))))
+
+================================================================================
+Column-limited free name fragments skip annotations and fixed comment rows
+================================================================================
+00001  dcl-s annualized...
+00002D* This fixed comment must not become a name fragment
+00003    Total packed(9:2);
+0004+DnextFixed        S             12A
+--------------------------------------------------------------------------------
+
+(source_file
+  (free_variable_declaration
+    name: (free_continued_name
+      part: (identifier)
+      (fixed_comment)
+      part: (name_fragment))
+    type: (free_data_type
+      kind: (data_type_name)
+      digits: (number_literal)
+      decimals: (number_literal)))
+  (fixed_definition_spec
+    sequence: (sequence_area)
+    name: (definition_name)
+    kind: (definition_type)
+    length_or_end: (to_position_or_length)
+    type: (data_type_code)))
+
+================================================================================
+Continued free signatures and structures retain both names and field ownership
+================================================================================
+**FREE
+dcl-pr load...
+  Params int(10);
+  dcl-parm query...
+    Options varchar(16) const;
+end-pr load...
+  Params;
+dcl-ds reply...
+  Buffer qualified;
+  response...
+    Code int(10);
+end-ds reply...
+  Buffer;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_prototype
+    name: (free_continued_name
+      part: (identifier)
+      part: (name_fragment))
+    return_type: (free_data_type
+      kind: (data_type_name)
+      digits: (number_literal))
+    parameter: (free_parameter
+      name: (free_continued_name
+        part: (identifier)
+        part: (name_fragment))
+      type: (free_data_type
+        kind: (data_type_name)
+        length: (number_literal))
+      passing_mode: (parameter_passing_mode))
+    end_name: (free_continued_name
+      part: (identifier)
+      part: (name_fragment)))
+  (free_data_structure
+    name: (free_continued_name
+      part: (identifier)
+      part: (name_fragment))
+    attribute: (structure_flag)
+    member: (free_subfield
+      name: (free_continued_name
+        part: (identifier)
+        part: (name_fragment))
+      type: (free_data_type
+        kind: (data_type_name)
+        digits: (number_literal)))
+    end_name: (free_continued_name
+      part: (identifier)
+      part: (name_fragment))))
+
+================================================================================
+A fixed name fragment cannot end the source without a main definition row
+:error
+================================================================================
+     Ddangling...
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A fixed name fragment cannot absorb a calculation
+:error
+================================================================================
+     Ddangling...
+     C                   EVAL      hit = *ON
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A blank fixed prototype name still requires a continued prefix
+:error
+================================================================================
+     D                 PR             5I 0
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+An ellipsis in a free name requires a physical line break
+:error
+================================================================================
+**FREE
+dcl-s fee...Rate packed(9:4);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+An ellipsis cannot be placed before only the remaining type clause
+:error
+================================================================================
+**FREE
+dcl-s name...
+  char(10);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A free name continuation cannot consume a neighboring fixed declaration
+:error
+================================================================================
+       dcl-s broken...
+     Dunrelated        S              1A
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A subroutine cannot be opened inside a calculation block
+:error
+================================================================================
+**FREE
+if enabled;
+  begsr nested;
+  endsr;
+endif;
+--------------------------------------------------------------------------------

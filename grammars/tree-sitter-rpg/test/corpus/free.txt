@@ -1,0 +1,309 @@
+================================================================================
+Fully free declarations, keyed I/O, call and operator precedence
+================================================================================
+**FREE
+ctl-opt dftactgrp(*no);
+dcl-f detail keyed usage(*update);
+dcl-s balance packed(9:2) inz(0);
+chain(e) orderKey detail;
+balance = balance + item.price * 2;
+callp(e) SaveOrder(orderKey:balance);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_control
+    attribute: (control_activation_group
+      default_group: (control_switch)))
+  (free_file_declaration
+    name: (identifier)
+    attribute: (file_keyed)
+    attribute: (file_usage
+      mode: (file_usage_mode)))
+  (free_variable_declaration
+    name: (identifier)
+    type: (free_data_type
+      kind: (data_type_name)
+      digits: (number_literal)
+      decimals: (number_literal))
+    attribute: (definition_initialization
+      value: (number_literal)))
+  (free_io
+    (free_keyed_read
+      opcode: (free_keyed_read_opcode)
+      (operation_extender
+        flags: (extender_flags))
+      key: (identifier)
+      target: (identifier)))
+  (free_assignment
+    target: (identifier)
+    value: (binary_expression
+      left: (identifier)
+      right: (binary_expression
+        left: (qualified_reference
+          object: (identifier)
+          member: (identifier))
+        right: (number_literal))))
+  (free_call
+    opcode: (free_procedure_call_opcode)
+    (operation_extender
+      flags: (extender_flags))
+    invocation: (invocation
+      target: (identifier)
+      arguments: (argument_list
+        (identifier)
+        (identifier)))))
+
+================================================================================
+Column limited mixed declarations and calculations
+================================================================================
+     H OPTION(*SRCSTMT)
+       dcl-s total int(10);
+     C                   EVAL      TOTAL = 5
+       total += 1;
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_control_spec
+    attribute: (control_compiler_options
+      option: (special_value)))
+  (free_variable_declaration
+    name: (identifier)
+    type: (free_data_type
+      kind: (data_type_name)
+      digits: (number_literal)))
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_assignment
+      opcode: (assignment_opcode)
+      target: (identifier)
+      value: (number_literal)))
+  (free_assignment
+    target: (identifier)
+    value: (number_literal)))
+
+================================================================================
+An unclosed argument list remains an error
+:error
+================================================================================
+**FREE
+CallTarget(x:y;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Nested IF, SELECT, monitor, and handler bodies
+================================================================================
+**FREE
+if count > 0;
+  select;
+  when count = 1;
+    notify(count);
+  other;
+    monitor;
+      count += 10;
+    on-error 1218:1219;
+      notify(count);
+    endmon;
+  endsl;
+elseif count < 0;
+  return count;
+else;
+  return 0;
+endif;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_if
+    condition: (binary_expression
+      left: (identifier)
+      right: (number_literal))
+    body: (free_body
+      (free_select
+        case: (free_when
+          condition: (binary_expression
+            left: (identifier)
+            right: (number_literal))
+          body: (free_body
+            (free_call
+              invocation: (invocation
+                target: (identifier)
+                arguments: (argument_list
+                  (identifier))))))
+        default: (free_other
+          body: (free_body
+            (free_monitor
+              opcode: (monitor_opcode)
+              body: (free_body
+                (free_assignment
+                  target: (identifier)
+                  value: (number_literal)))
+              handler: (free_on_error
+                opcode: (on_error_opcode)
+                selectors: (monitor_status_selectors
+                  status: (monitor_status_code)
+                  status: (monitor_status_code))
+                body: (free_body
+                  (free_call
+                    invocation: (invocation
+                      target: (identifier)
+                      arguments: (argument_list
+                        (identifier))))))
+              end: (free_monitor_end
+                opcode: (endmon_opcode)))))))
+    alternative: (free_else_if
+      condition: (binary_expression
+        left: (identifier)
+        right: (number_literal))
+      body: (free_body
+        (free_flow
+          value: (identifier))))
+    alternative: (free_else
+      body: (free_body
+        (free_flow
+          value: (number_literal))))))
+
+================================================================================
+Procedure interface and both FOR clause orderings
+================================================================================
+**FREE
+dcl-pr sum int(10);
+  amount int(10) value;
+end-pr;
+dcl-proc sum export;
+  dcl-pi *n int(10);
+    amount int(10) value;
+  end-pi;
+  for i = 0 by 2 to amount;
+    amount += i;
+  endfor;
+  for j = amount downto 1 by 1;
+    amount -= j;
+  endfor;
+  for k;
+    leave;
+  endfor;
+  return amount;
+end-proc sum;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_prototype
+    name: (identifier)
+    return_type: (free_data_type
+      kind: (data_type_name)
+      digits: (number_literal))
+    parameter: (free_parameter
+      name: (identifier)
+      type: (free_data_type
+        kind: (data_type_name)
+        digits: (number_literal))
+      passing_mode: (parameter_passing_mode)))
+  (free_procedure
+    name: (identifier)
+    attribute: (procedure_export)
+    body: (free_procedure_body
+      declaration: (free_interface
+        name: (anonymous_definition_name)
+        return_type: (free_data_type
+          kind: (data_type_name)
+          digits: (number_literal))
+        parameter: (free_parameter
+          name: (identifier)
+          type: (free_data_type
+            kind: (data_type_name)
+            digits: (number_literal))
+          passing_mode: (parameter_passing_mode)))
+      (free_for
+        index: (identifier)
+        start: (number_literal)
+        step: (number_literal)
+        limit: (identifier)
+        body: (free_body
+          (free_assignment
+            target: (identifier)
+            value: (identifier))))
+      (free_for
+        index: (identifier)
+        start: (identifier)
+        limit: (number_literal)
+        step: (number_literal)
+        body: (free_body
+          (free_assignment
+            target: (identifier)
+            value: (identifier))))
+      (free_for
+        index: (identifier)
+        body: (free_body
+          (free_flow)))
+      (free_flow
+        value: (identifier)))
+    end_name: (identifier)))
+
+================================================================================
+Named structure, inline empty structure and template reference
+================================================================================
+**FREE
+dcl-ds result qualified;
+  dcl-subf amount packed(9:2);
+  code char(2);
+end-ds result;
+dcl-ds empty len(10) end-ds;
+dcl-ds result2 likeds(result) inz;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_data_structure
+    name: (identifier)
+    attribute: (structure_flag)
+    member: (free_subfield
+      name: (identifier)
+      type: (free_data_type
+        kind: (data_type_name)
+        digits: (number_literal)
+        decimals: (number_literal)))
+    member: (free_subfield
+      name: (identifier)
+      type: (free_data_type
+        kind: (data_type_name)
+        length: (number_literal)))
+    end_name: (identifier))
+  (free_data_structure
+    name: (identifier)
+    attribute: (structure_length
+      length: (number_literal)))
+  (free_data_structure
+    name: (identifier)
+    template: (definition_like_structure
+      structure: (identifier))
+    attribute: (definition_initialization)))
+
+================================================================================
+Free IF requires a condition
+:error
+================================================================================
+**FREE
+if;
+  return;
+endif;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Free IF rejects an incompatible closer
+:error
+================================================================================
+**FREE
+if total > 0;
+  return;
+enddo;
+--------------------------------------------------------------------------------

@@ -1,0 +1,424 @@
+================================================================================
+Compiler groups own alternative declarations and nested includes
+================================================================================
+**FREE
+/define DEBUG
+/if defined(DEBUG)
+  /copy SRC,TRACE
+  /if defined(*THREAD_CONCURRENT)
+    dcl-s traceId int(10);
+  /endif
+/elseif not defined(*V7R5M0)
+  /include 'common/legacy.rpgleinc'
+/else
+  /undefine DEBUG
+  dcl-s traceId char(16);
+/endif
+after = defined(DEBUG);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (compiler_directive
+    (conditional_directive
+      kind: (compiler_symbol_action)
+      symbol: (identifier)))
+  (compiler_if_group
+    branch: (compiler_if_branch
+      header: (compiler_if_header
+        condition: (compiler_defined_condition
+          symbol: (identifier)))
+      body: (compiler_branch_body
+        (compiler_directive
+          (include_directive
+            kind: (include_directive_kind)
+            target: (include_member
+              source_file: (object_name)
+              member: (object_name))))
+        (compiler_if_group
+          branch: (compiler_if_branch
+            header: (compiler_if_header
+              condition: (compiler_defined_condition
+                symbol: (predefined_compile_condition)))
+            body: (compiler_branch_body
+              (free_variable_declaration
+                name: (identifier)
+                type: (free_data_type
+                  kind: (data_type_name)
+                  digits: (number_literal)))))
+          end: (compiler_endif))))
+    branch: (compiler_elseif_branch
+      header: (compiler_elseif_header
+        condition: (compiler_defined_condition
+          negation: (compiler_condition_not)
+          symbol: (compile_target_release)))
+      body: (compiler_branch_body
+        (compiler_directive
+          (include_directive
+            kind: (include_directive_kind)
+            target: (include_path
+              path: (include_single_quoted_path))))))
+    branch: (compiler_else_branch
+      header: (compiler_else_header)
+      body: (compiler_branch_body
+        (compiler_directive
+          (conditional_directive
+            kind: (compiler_symbol_action)
+            symbol: (identifier)))
+        (free_variable_declaration
+          name: (identifier)
+          type: (free_data_type
+            kind: (data_type_name)
+            length: (number_literal)))))
+    end: (compiler_endif))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (identifier)
+      arguments: (argument_list
+        (identifier)))))
+
+================================================================================
+Traditional copy guard owns the symbol definition and its KLIST
+================================================================================
+     C     LOADKEY       BEGSR
+00100C/If Not Defined(KEY_INCLUDED)
+     C/DEFINE KEY_INCLUDED
+     C     SEARCHKEY     KLIST
+     C                   KFLD                    CITY
+     C/ENDIF
+     C                   ENDSR
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_subroutine
+    header: (fixed_subroutine_header
+      form: (calculation_form)
+      name: (factor_1
+        value: (fixed_operand_name))
+      opcode: (subroutine_start_opcode))
+    body: (fixed_subroutine_body
+      (compiler_if_group
+        branch: (compiler_if_branch
+          header: (compiler_if_header
+            condition: (compiler_defined_condition
+              negation: (compiler_condition_not)
+              symbol: (identifier)))
+          body: (compiler_branch_body
+            (compiler_directive
+              (conditional_directive
+                kind: (compiler_symbol_action)
+                symbol: (identifier)))
+            (fixed_key_list
+              form: (calculation_form)
+              name: (factor_1
+                value: (fixed_operand_name))
+              opcode: (klist_opcode)
+              part: (fixed_key_field
+                form: (calculation_form)
+                opcode: (kfld_opcode)
+                key: (result_field
+                  value: (fixed_operand_name))))))
+        end: (compiler_endif)))
+    end: (fixed_subroutine_end
+      form: (calculation_form)
+      opcode: (subroutine_end_opcode))))
+
+================================================================================
+A procedure group owns local definitions and a runtime IF owns its own conditional group
+================================================================================
+**FREE
+dcl-proc load;
+  /if defined(*CRTRPGMOD)
+    dcl-s amount int(10);
+  /else
+    dcl-s amount packed(10:2);
+  /endif
+  if amount > 0;
+    /if defined(DEBUG)
+      trace(amount);
+    /endif
+  endif;
+end-proc load;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_procedure
+    name: (identifier)
+    body: (free_procedure_body
+      (compiler_if_group
+        branch: (compiler_if_branch
+          header: (compiler_if_header
+            condition: (compiler_defined_condition
+              symbol: (predefined_compile_condition)))
+          body: (compiler_branch_body
+            (free_variable_declaration
+              name: (identifier)
+              type: (free_data_type
+                kind: (data_type_name)
+                digits: (number_literal)))))
+        branch: (compiler_else_branch
+          header: (compiler_else_header)
+          body: (compiler_branch_body
+            (free_variable_declaration
+              name: (identifier)
+              type: (free_data_type
+                kind: (data_type_name)
+                digits: (number_literal)
+                decimals: (number_literal)))))
+        end: (compiler_endif))
+      (free_if
+        condition: (binary_expression
+          left: (identifier)
+          right: (number_literal))
+        body: (free_body
+          (compiler_if_group
+            branch: (compiler_if_branch
+              header: (compiler_if_header
+                condition: (compiler_defined_condition
+                  symbol: (identifier)))
+              body: (compiler_branch_body
+                (free_call
+                  invocation: (invocation
+                    target: (identifier)
+                    arguments: (argument_list
+                      (identifier))))))
+            end: (compiler_endif)))))
+    end_name: (identifier)))
+
+================================================================================
+Signature parameters and structure fields stay under their owning branches
+================================================================================
+**FREE
+dcl-pr lookup;
+  /if defined(EXTENDED)
+    limit int(10) value;
+  /else
+    limit int(5) const;
+  /endif
+end-pr;
+dcl-ds record;
+  /if defined(EXTENDED)
+    dcl-ds keys;
+      /if defined(*ILERPG)
+        keyVal char(5);
+      /endif
+    end-ds;
+  /else
+    keyVal char(12);
+  /endif
+end-ds;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_prototype
+    name: (identifier)
+    (compiler_if_group
+      branch: (compiler_if_branch
+        header: (compiler_if_header
+          condition: (compiler_defined_condition
+            symbol: (identifier)))
+        body: (compiler_branch_body
+          parameter: (free_parameter
+            name: (identifier)
+            type: (free_data_type
+              kind: (data_type_name)
+              digits: (number_literal))
+            passing_mode: (parameter_passing_mode))))
+      branch: (compiler_else_branch
+        header: (compiler_else_header)
+        body: (compiler_branch_body
+          parameter: (free_parameter
+            name: (identifier)
+            type: (free_data_type
+              kind: (data_type_name)
+              digits: (number_literal))
+            passing_mode: (parameter_passing_mode))))
+      end: (compiler_endif)))
+  (free_data_structure
+    name: (identifier)
+    (compiler_if_group
+      branch: (compiler_if_branch
+        header: (compiler_if_header
+          condition: (compiler_defined_condition
+            symbol: (identifier)))
+        body: (compiler_branch_body
+          member: (free_nested_structure
+            name: (identifier)
+            (compiler_if_group
+              branch: (compiler_if_branch
+                header: (compiler_if_header
+                  condition: (compiler_defined_condition
+                    symbol: (predefined_compile_condition)))
+                body: (compiler_branch_body
+                  member: (free_subfield
+                    name: (identifier)
+                    type: (free_data_type
+                      kind: (data_type_name)
+                      length: (number_literal)))))
+              end: (compiler_endif)))))
+      branch: (compiler_else_branch
+        header: (compiler_else_header)
+        body: (compiler_branch_body
+          member: (free_subfield
+            name: (identifier)
+            type: (free_data_type
+              kind: (data_type_name)
+              length: (number_literal)))))
+      end: (compiler_endif))))
+
+================================================================================
+Conditional EOF is a directive and does not discard the other branch
+================================================================================
+      /IF DEFINED(COPIED)
+      /EOF
+      /ELSE
+      /DEFINE COPIED
+     D SAMPLED         S             12A
+      /ENDIF
+--------------------------------------------------------------------------------
+
+(source_file
+  (compiler_if_group
+    branch: (compiler_if_branch
+      header: (compiler_if_header
+        condition: (compiler_defined_condition
+          symbol: (identifier)))
+      body: (compiler_branch_body
+        (compiler_directive
+          (compiler_eof))))
+    branch: (compiler_else_branch
+      header: (compiler_else_header)
+      body: (compiler_branch_body
+        (compiler_directive
+          (conditional_directive
+            kind: (compiler_symbol_action)
+            symbol: (identifier)))
+        (fixed_definition_spec
+          name: (definition_name)
+          kind: (definition_type)
+          length_or_end: (to_position_or_length)
+          type: (data_type_code))))
+    end: (compiler_endif)))
+
+================================================================================
+An IF with a runtime function is not a compiler condition
+:error
+================================================================================
+**FREE
+/if yesterday()
+/endif
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A compiler condition cannot take arithmetic or boolean operators
+:error
+================================================================================
+**FREE
+/if defined(DEBUG) and defined(TRACE)
+/endif
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Conditional CTL-OPT settings share the compile-time condition nodes
+================================================================================
+**FREE
+ctl-opt
+  /if defined(*CRTBNDRPG)
+    dftactgrp(*no)
+  /elseif not defined(*THREAD_SERIALIZE)
+    option(*srcstmt)
+  /endif
+;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_control
+    attribute: (control_conditional
+      branch: (control_if_branch
+        condition: (compiler_defined_condition
+          symbol: (predefined_compile_condition))
+        attribute: (control_activation_group
+          default_group: (control_switch)))
+      branch: (control_elseif_branch
+        condition: (compiler_defined_condition
+          negation: (compiler_condition_not)
+          symbol: (predefined_compile_condition))
+        attribute: (control_compiler_options
+          option: (special_value))))))
+
+================================================================================
+A compiler group cannot end with a runtime ENDIF
+:error
+================================================================================
+**FREE
+/if defined(DEBUG)
+endif;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+An ELSEIF cannot follow a compiler ELSE
+:error
+================================================================================
+**FREE
+/if defined(DEBUG)
+/else
+/elseif defined(TRACE)
+/endif
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+An orphan compiler ELSE cannot stand alone
+:error
+================================================================================
+**FREE
+/else
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A predefined condition cannot be defined by the source
+:error
+================================================================================
+**FREE
+/define *ILERPG
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+An unclosed compiler group cannot extend into compile-time data
+:error
+================================================================================
+**FREE
+/if defined(DEBUG)
+**CTDATA dataValues
+anything
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A compiler keyword prefix cannot be mistaken for a branch
+:error
+================================================================================
+**FREE
+/ifdef DEBUG
+/endif
+--------------------------------------------------------------------------------

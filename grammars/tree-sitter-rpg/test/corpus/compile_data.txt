@@ -1,0 +1,56 @@
+================================================================================
+Compile-time sections recognize their own headers and leave data as text
+================================================================================
+     C                   EVAL      X = 1
+** TEMPLATE
+     IFILEFMT
+     C                   EVAL      X = 9
+**CTDATA LOOKUP_TABLE
+AB01
+**ALTSEQ
+6162
+**FTRANS
+0102
+**
+LAST
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_assignment
+      opcode: (assignment_opcode)
+      target: (identifier)
+      value: (number_literal)))
+  (compile_time_data
+    (compile_data_section
+      header: (compile_ordered_data
+        (compile_data_marker)
+        title: (compile_data_title))
+      (compile_data_record)
+      (compile_data_record))
+    (compile_data_section
+      header: (compile_named_array
+        (compile_array_marker)
+        array: (identifier))
+      (compile_data_record))
+    (compile_data_section
+      header: (compile_collation
+        (compile_collation_marker))
+      (compile_data_record))
+    (compile_data_section
+      header: (compile_file_translation
+        (compile_file_translation_marker))
+      (compile_data_record))
+    (compile_data_section
+      header: (compile_ordered_data
+        (compile_data_marker))
+      (compile_data_record))))
+
+================================================================================
+An array header without its name is invalid
+:error
+================================================================================
+**CTDATA
+AB01
+--------------------------------------------------------------------------------

@@ -1,0 +1,359 @@
+================================================================================
+Destination operations and distinct indicator meanings
+================================================================================
+     C                   TIME                    CLOCK             6 0
+     C                   MVR                     REST
+     C                   XFOOT(H)  VALUES        TOTAL                101112
+     C                   BITOFF    '025'         FLAG              1
+     C                   TESTN                   VALUE                202122
+     C                   EXCEPT    REPORT
+     C                   EXCEPT
+     C     'TRACE'       DUMP(A)
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_simple_role
+    form: (calculation_form)
+    operation: (fixed_clock
+      opcode: (clock_opcode)
+      destination: (result_field
+        value: (fixed_operand_name))
+      length: (field_length)
+      decimals: (decimal_positions)))
+  (fixed_simple_role
+    form: (calculation_form)
+    operation: (fixed_remainder
+      opcode: (remainder_opcode)
+      destination: (result_field
+        value: (fixed_operand_name))))
+  (fixed_simple_role
+    form: (calculation_form)
+    operation: (fixed_array_sum
+      opcode: (array_sum_opcode)
+      (operation_extender
+        flags: (extender_flags))
+      array: (factor_2
+        value: (fixed_operand_name))
+      destination: (result_field
+        value: (fixed_operand_name))
+      positive: (high_indicator)
+      negative: (low_indicator)
+      zero: (equal_indicator)))
+  (fixed_simple_role
+    form: (calculation_form)
+    operation: (fixed_bits
+      opcode: (bits_opcode)
+      mask: (factor_2
+        value: (fixed_operand_string))
+      target: (result_field
+        value: (fixed_operand_name))
+      length: (field_length)))
+  (fixed_simple_role
+    form: (calculation_form)
+    operation: (fixed_numeric_test
+      opcode: (numeric_test_opcode)
+      tested: (result_field
+        value: (fixed_operand_name))
+      numeric: (high_indicator)
+      leading_blanks: (low_indicator)
+      blank: (equal_indicator)))
+  (fixed_simple_role
+    form: (calculation_form)
+    operation: (fixed_exception_output
+      opcode: (except_opcode)
+      name: (factor_2
+        value: (fixed_operand_name))))
+  (fixed_simple_role
+    form: (calculation_form)
+    operation: (fixed_exception_output
+      opcode: (except_opcode)))
+  (fixed_named_factors
+    form: (calculation_form)
+    operation: (fixed_dump
+      identifier: (factor_1
+        value: (fixed_operand_string))
+      opcode: (dump_opcode)
+      (operation_extender
+        flags: (extender_flags)))))
+
+================================================================================
+Data area lock and unnamed write
+================================================================================
+     C     *LOCK         IN(E)     AREA
+     C                   OUT       AREA                                 81
+     C                   OUT
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_data_area_transfer
+    form: (calculation_form)
+    lock: (fixed_lock_data_area)
+    operation: (fixed_data_area_read
+      opcode: (read_area_opcode)
+      (operation_extender
+        flags: (extender_flags))
+      area: (factor_2
+        value: (fixed_operand_name))))
+  (fixed_data_area_transfer
+    form: (calculation_form)
+    operation: (fixed_data_area_write
+      opcode: (write_area_opcode)
+      area: (factor_2
+        value: (fixed_operand_name))
+      error: (low_indicator)))
+  (fixed_data_area_transfer
+    form: (calculation_form)
+    operation: (fixed_data_area_write
+      opcode: (write_area_opcode))))
+
+================================================================================
+CAT and CHECKR split top-level separators but not string literals
+================================================================================
+     C     'AB'          CAT(P)    'A:B':2       RESULT
+     C     ' '           CHECKR    FIELD:START   BADPOS                   50
+     C     COUNT         SUBST     STR:POS       DEST
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_named_factors
+    form: (calculation_form)
+    operation: (fixed_concat
+      left: (factor_1
+        value: (fixed_operand_string))
+      opcode: (concat_opcode)
+      (operation_extender
+        flags: (extender_flags))
+      right: (factor_2_left
+        value: (fixed_operand_string))
+      blanks: (factor_2_right
+        value: (fixed_operand_number))
+      destination: (result_field
+        value: (fixed_operand_name))))
+  (fixed_named_factors
+    form: (calculation_form)
+    operation: (fixed_string_check
+      comparator: (factor_1
+        value: (fixed_operand_string))
+      opcode: (check_opcode)
+      base: (factor_2_left
+        value: (fixed_operand_name))
+      start: (factor_2_right
+        value: (fixed_operand_name))
+      position: (result_field
+        value: (fixed_operand_name))
+      found: (equal_indicator)))
+  (fixed_named_factors
+    form: (calculation_form)
+    operation: (fixed_substring
+      length_to_extract: (factor_1
+        value: (fixed_operand_name))
+      opcode: (substring_opcode)
+      base: (factor_2_left
+        value: (fixed_operand_name))
+      start: (factor_2_right
+        value: (fixed_operand_name))
+      destination: (result_field
+        value: (fixed_operand_name)))))
+
+================================================================================
+SCAN and translation decompose both of their split factors
+================================================================================
+     C     'A:B':3       SCAN(E)   STR:POS       MATCH                    90
+     C     FROM:TO       XLATE(P)  F(I):2        DEST
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_split_first
+    form: (calculation_form)
+    operation: (fixed_string_scan
+      comparator: (factor_1_left
+        value: (fixed_operand_string))
+      comparator_length: (factor_1_right
+        value: (fixed_operand_number))
+      opcode: (scan_opcode)
+      (operation_extender
+        flags: (extender_flags))
+      base: (factor_2_left
+        value: (fixed_operand_name))
+      start: (factor_2_right
+        value: (fixed_operand_name))
+      position: (result_field
+        value: (fixed_operand_name))
+      found: (equal_indicator)))
+  (fixed_split_first
+    form: (calculation_form)
+    operation: (fixed_string_translate
+      from: (factor_1_left
+        value: (fixed_operand_name))
+      to: (factor_1_right
+        value: (fixed_operand_name))
+      opcode: (translate_opcode)
+      (operation_extender
+        flags: (extender_flags))
+      base: (factor_2_left
+        value: (fixed_indexed_operand
+          array: (fixed_operand_name)
+          index: (fixed_operand_name)))
+      start: (factor_2_right
+        value: (fixed_operand_number))
+      destination: (result_field
+        value: (fixed_operand_name)))))
+
+================================================================================
+Duration added and subtracted as date shifts or measured differences
+================================================================================
+     C     START         ADDDUR    5:*DAYS       DUE
+     C     DUE           SUBDUR    5:*D          START
+     C     DUE           SUBDUR    START         DIFF:*D           7 0
+     C                   EXTRCT    DUE:*M        MONTH
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_named_factors
+    form: (calculation_form)
+    operation: (fixed_duration_add
+      origin: (factor_1
+        value: (fixed_operand_name))
+      opcode: (add_duration_opcode)
+      operands: (fixed_date_shift_operands
+        duration: (factor_2_left
+          value: (fixed_operand_number))
+        unit: (factor_2_duration_unit)
+        destination: (result_field
+          value: (fixed_operand_name)))))
+  (fixed_named_factors
+    form: (calculation_form)
+    operation: (fixed_duration_subtract
+      origin: (factor_1
+        value: (fixed_operand_name))
+      opcode: (subtract_duration_opcode)
+      operands: (fixed_date_shift_operands
+        duration: (factor_2_left
+          value: (fixed_operand_number))
+        unit: (factor_2_duration_unit)
+        destination: (result_field
+          value: (fixed_operand_name)))))
+  (fixed_named_factors
+    form: (calculation_form)
+    operation: (fixed_duration_subtract
+      origin: (factor_1
+        value: (fixed_operand_name))
+      opcode: (subtract_duration_opcode)
+      operands: (fixed_date_difference_operands
+        subtrahend: (factor_2_left
+          value: (fixed_operand_name))
+        destination: (result_left
+          value: (fixed_operand_name))
+        unit: (result_duration_unit)
+        length: (field_length)
+        decimals: (decimal_positions))))
+  (fixed_simple_role
+    form: (calculation_form)
+    operation: (fixed_datetime_extract
+      opcode: (extract_duration_opcode)
+      value: (factor_2_left
+        value: (fixed_operand_name))
+      unit: (factor_2_duration_unit)
+      destination: (result_field
+        value: (fixed_operand_name)))))
+
+================================================================================
+Comparison and lookup keep roles and outcome labels
+================================================================================
+     C     NUM1          COMP      NUM2                               10  20
+     C     KEY           LOOKUP    RECORDS(I)                             14
+     C     KEY           LOOKUP    TABLE         ALT_TABLE              2021
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_named_factors
+    form: (calculation_form)
+    operation: (fixed_compare
+      left: (factor_1
+        value: (fixed_operand_name))
+      opcode: (compare_opcode)
+      right: (factor_2
+        value: (fixed_operand_name))
+      greater: (high_indicator)
+      equal: (equal_indicator)))
+  (fixed_named_factors
+    form: (calculation_form)
+    operation: (fixed_lookup
+      key: (factor_1
+        value: (fixed_operand_name))
+      opcode: (lookup_opcode)
+      collection: (factor_2
+        value: (fixed_indexed_operand
+          array: (fixed_operand_name)
+          index: (fixed_operand_name)))
+      equal: (equal_indicator)))
+  (fixed_named_factors
+    form: (calculation_form)
+    operation: (fixed_lookup
+      key: (factor_1
+        value: (fixed_operand_name))
+      opcode: (lookup_opcode)
+      collection: (factor_2
+        value: (fixed_operand_name))
+      associated_table: (result_field
+        value: (fixed_operand_name))
+      less: (low_indicator)
+      equal: (equal_indicator))))
+
+================================================================================
+Unknown duration suffix cannot pass as an ordinary operand
+:error
+================================================================================
+     C     START         ADDDUR    2:*WEEKS      DUE
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+LOOKUP rejects incompatible greater and less outcomes
+:error
+================================================================================
+     C     KEY           LOOKUP    TABLE                              2021
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A concatenation separator requires its blank-count argument
+:error
+================================================================================
+     C     LEFT          CAT       RIGHT:        JOINED
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Free exception output, dump, and data-area forms
+================================================================================
+**FREE
+except REPORT;
+except;
+dump(a) 'TRACE';
+in(e) *lock AREA;
+out AREA;
+out;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_exception_output
+    name: (identifier))
+  (free_exception_output)
+  (free_dump
+    (operation_extender
+      flags: (extender_flags))
+    identifier: (string_literal))
+  (free_data_area_transfer
+    (operation_extender
+      flags: (extender_flags))
+    lock: (free_lock_data_area)
+    area: (identifier))
+  (free_data_area_transfer
+    area: (identifier))
+  (free_data_area_transfer))

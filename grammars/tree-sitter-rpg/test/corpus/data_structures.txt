@@ -1,0 +1,514 @@
+================================================================================
+Nested arrays and their typed and positioned subfields preserve ownership
+================================================================================
+**FREE
+dcl-ds envelope qualified len(256) align(*full);
+  raw char(128);
+  dcl-ds payload dim(2) pos(129);
+    tag char(8) pos(1);
+    dcl-ds detail;
+      amount packed(9:2) inz(0);
+    end-ds detail;
+  end-ds payload;
+  prefix char(4) overlay(raw);
+  suffix char(2) overlay(raw:*next);
+  mask ind samepos(prefix);
+  dcl-subf *n char(2) pos(256);
+end-ds envelope;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_data_structure
+    name: (identifier)
+    attribute: (structure_flag)
+    attribute: (structure_length
+      length: (number_literal))
+    attribute: (structure_alignment
+      mode: (full_alignment))
+    member: (free_subfield
+      name: (identifier)
+      type: (free_data_type
+        kind: (data_type_name)
+        length: (number_literal)))
+    member: (free_nested_structure
+      name: (identifier)
+      attribute: (definition_dimension
+        elements: (number_literal))
+      attribute: (subfield_position
+        start: (number_literal))
+      member: (free_subfield
+        name: (identifier)
+        type: (free_data_type
+          kind: (data_type_name)
+          length: (number_literal))
+        attribute: (subfield_position
+          start: (number_literal)))
+      member: (free_nested_structure
+        name: (identifier)
+        member: (free_subfield
+          name: (identifier)
+          type: (free_data_type
+            kind: (data_type_name)
+            digits: (number_literal)
+            decimals: (number_literal))
+          attribute: (definition_initialization
+            value: (number_literal)))
+        end_name: (identifier))
+      end_name: (identifier))
+    member: (free_subfield
+      name: (identifier)
+      type: (free_data_type
+        kind: (data_type_name)
+        length: (number_literal))
+      attribute: (subfield_overlay
+        base: (identifier)))
+    member: (free_subfield
+      name: (identifier)
+      type: (free_data_type
+        kind: (data_type_name)
+        length: (number_literal))
+      attribute: (subfield_overlay
+        base: (identifier)
+        offset: (overlay_next)))
+    member: (free_subfield
+      name: (identifier)
+      type: (free_data_type
+        kind: (data_type_name))
+      attribute: (subfield_same_position
+        base: (identifier)))
+    member: (free_subfield
+      name: (anonymous_definition_name)
+      type: (free_data_type
+        kind: (data_type_name)
+        length: (number_literal))
+      attribute: (subfield_position
+        start: (number_literal)))
+    end_name: (identifier)))
+
+================================================================================
+Externally described layouts distinguish lookup, format, extraction and subfield rename
+================================================================================
+**FREE
+dcl-ds record extname('APP/ORDERS':'HEAD':*input) qualified;
+  status extfld('STATUS_CODE');
+  age extfld inz(0);
+  sourceId int(10);
+end-ds;
+dcl-ds keys extname('APP/ORDERS':*key) end-ds;
+dcl-ds fullRecord ext inz(*extdft) extname(recordName) end-ds;
+dcl-ds row likerec(Orders.Header:*null) inz;
+dcl-ds copy likeds(Envelope.Payload) dim(2);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_data_structure
+    name: (identifier)
+    external: (structure_external_name
+      file: (string_literal)
+      format: (string_literal)
+      extraction: (record_extraction))
+    attribute: (structure_flag)
+    member: (free_subfield
+      name: (identifier)
+      type: (external_subfield
+        external_name: (string_literal)))
+    member: (free_subfield
+      name: (identifier)
+      type: (external_subfield)
+      attribute: (definition_initialization
+        value: (number_literal)))
+    member: (free_subfield
+      name: (identifier)
+      type: (free_data_type
+        kind: (data_type_name)
+        digits: (number_literal))))
+  (free_data_structure
+    name: (identifier)
+    external: (structure_external_name
+      file: (string_literal)
+      extraction: (record_extraction)))
+  (free_data_structure
+    name: (identifier)
+    external: (structure_external)
+    attribute: (definition_initialization
+      value: (external_default_value))
+    external: (structure_external_name
+      file: (identifier)))
+  (free_data_structure
+    name: (identifier)
+    template: (definition_like_record
+      record: (qualified_reference
+        object: (identifier)
+        member: (identifier))
+      extraction: (record_extraction))
+    attribute: (definition_initialization))
+  (free_data_structure
+    name: (identifier)
+    template: (definition_like_structure
+      structure: (qualified_reference
+        object: (identifier)
+        member: (identifier)))
+    attribute: (definition_dimension
+      elements: (number_literal))))
+
+================================================================================
+Status, data areas and type derivation preserve the role of each source
+================================================================================
+**FREE
+dcl-ds report psds;
+  moduleName *proc;
+  statusCode *status;
+  routineName *routine;
+end-ds;
+dcl-ds area dtaara(*auto:*usrctl:'QTEMP/COUNTS') len(128);
+  runningCount like(defaults.count:+2);
+  flag char(1) pos(19);
+end-ds;
+dcl-ds *n;
+  packedDate char(8);
+end-ds;
+dcl-ds model qualified template;
+  keyFields likerec(Orders.Header:*key);
+  meta likeds(metaType) dim(2);
+  body sqltype(clob:1000);
+end-ds;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_data_structure
+    name: (identifier)
+    attribute: (structure_flag)
+    member: (free_subfield
+      name: (identifier)
+      type: (predefined_subfield))
+    member: (free_subfield
+      name: (identifier)
+      type: (predefined_subfield))
+    member: (free_subfield
+      name: (identifier)
+      type: (predefined_subfield)))
+  (free_data_structure
+    name: (identifier)
+    attribute: (structure_data_area
+      mode: (structure_data_area_mode)
+      mode: (structure_data_area_mode)
+      name: (string_literal))
+    attribute: (structure_length
+      length: (number_literal))
+    member: (free_subfield
+      name: (identifier)
+      type: (definition_like
+        source: (qualified_reference
+          object: (identifier)
+          member: (identifier))
+        length_adjustment: (signed_definition_number
+          number: (number_literal))))
+    member: (free_subfield
+      name: (identifier)
+      type: (free_data_type
+        kind: (data_type_name)
+        length: (number_literal))
+      attribute: (subfield_position
+        start: (number_literal))))
+  (free_data_structure
+    name: (anonymous_definition_name)
+    member: (free_subfield
+      name: (identifier)
+      type: (free_data_type
+        kind: (data_type_name)
+        length: (number_literal))))
+  (free_data_structure
+    name: (identifier)
+    attribute: (structure_flag)
+    attribute: (structure_flag)
+    member: (free_subfield
+      name: (identifier)
+      type: (definition_like_record
+        record: (qualified_reference
+          object: (identifier)
+          member: (identifier))
+        extraction: (record_extraction)))
+    member: (free_subfield
+      name: (identifier)
+      type: (definition_like_structure
+        structure: (identifier))
+      attribute: (definition_dimension
+        elements: (number_literal)))
+    member: (free_subfield
+      name: (identifier)
+      type: (definition_sql_type
+        name: (identifier)
+        length: (number_literal)))))
+
+================================================================================
+Traditional DS rows retain membership, comments and continuations up to the next definition
+================================================================================
+     DPARTS            DS                  QUALIFIED
+     D* Scope starts here
+     DVALUE                    1      5P 2
+     D                                     INZ(0)
+
+     DLABEL                    6     15A
+     DLIMIT            S              5P 0
+     DSECOND           DS
+     DITEM                     1      8A
+     C                   EVAL      LIMIT = 0
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_data_structure
+    header: (fixed_structure_header
+      name: (definition_name)
+      kind: (definition_type)
+      attribute: (spec_keyword
+        name: (identifier)))
+    (fixed_structure_gap)
+    (fixed_structure_gap)
+    member: (fixed_structure_member
+      name: (definition_name)
+      from: (from_position)
+      length_or_end: (to_position_or_length)
+      type: (data_type_code)
+      decimals: (definition_decimals)
+      continuation: (fixed_definition_keyword_line
+        attribute: (definition_initialization
+          value: (number_literal))))
+    (fixed_structure_gap)
+    member: (fixed_structure_member
+      name: (definition_name)
+      from: (from_position)
+      length_or_end: (to_position_or_length)
+      type: (data_type_code)))
+  (fixed_definition_spec
+    name: (definition_name)
+    kind: (definition_type)
+    length_or_end: (to_position_or_length)
+    type: (data_type_code)
+    decimals: (definition_decimals))
+  (fixed_data_structure
+    header: (fixed_structure_header
+      name: (definition_name)
+      kind: (definition_type))
+    member: (fixed_structure_member
+      name: (definition_name)
+      from: (from_position)
+      length_or_end: (to_position_or_length)
+      type: (data_type_code)))
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_assignment
+      opcode: (assignment_opcode)
+      target: (identifier)
+      value: (number_literal))))
+
+================================================================================
+Mixed declarations attach fixed and free fields to the same layout in both directions
+================================================================================
+       dcl-ds modern qualified;
+     DFIXED                    1      8A
+       together char(4) pos(12);
+       end-ds modern;
+     DLEGACY           DS
+     DCLASSIC                  1      8A
+       added int(10);
+     DANOTHER                 10     20A
+       end-ds legacy;
+--------------------------------------------------------------------------------
+
+(source_file
+  (free_data_structure
+    name: (identifier)
+    attribute: (structure_flag)
+    member: (fixed_structure_member
+      name: (definition_name)
+      from: (from_position)
+      length_or_end: (to_position_or_length)
+      type: (data_type_code))
+    member: (free_subfield
+      name: (identifier)
+      type: (free_data_type
+        kind: (data_type_name)
+        length: (number_literal))
+      attribute: (subfield_position
+        start: (number_literal)))
+    end_name: (identifier))
+  (fixed_data_structure
+    header: (fixed_structure_header
+      name: (definition_name)
+      kind: (definition_type))
+    member: (fixed_structure_member
+      name: (definition_name)
+      from: (from_position)
+      length_or_end: (to_position_or_length)
+      type: (data_type_code))
+    member: (free_subfield
+      name: (identifier)
+      type: (free_data_type
+        kind: (data_type_name)
+        digits: (number_literal)))
+    member: (fixed_structure_member
+      name: (definition_name)
+      from: (from_position)
+      length_or_end: (to_position_or_length)
+      type: (data_type_code))
+    end_name: (identifier)))
+
+================================================================================
+Annotated fixed rows preserve ownership and distinguish length and predefined status slots
+================================================================================
+0001+DSTATE           SDS
+0002+DRUNMODE            *ROUTINE
+0003+DCODE                            4A
+0004+D                                     INZ('OK')
+0005+DOTHER            S              1A
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_data_structure
+    header: (fixed_structure_header
+      sequence: (sequence_area)
+      name: (definition_name)
+      structure: (data_structure_type)
+      kind: (definition_type))
+    member: (fixed_structure_member
+      sequence: (sequence_area)
+      name: (definition_name)
+      predefined: (fixed_predefined_subfield))
+    member: (fixed_structure_member
+      sequence: (sequence_area)
+      name: (definition_name)
+      length: (fixed_member_length)
+      type: (data_type_code)
+      continuation: (fixed_definition_keyword_line
+        sequence: (sequence_area)
+        attribute: (definition_initialization
+          value: (string_literal)))))
+  (fixed_definition_spec
+    sequence: (sequence_area)
+    name: (definition_name)
+    kind: (definition_type)
+    length_or_end: (to_position_or_length)
+    type: (data_type_code)))
+
+================================================================================
+Following free assignment is not a mixed data declaration
+================================================================================
+     DLEGACY           DS
+     DCOUNT                    1      5P 0
+       count = 1;
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_data_structure
+    header: (fixed_structure_header
+      name: (definition_name)
+      kind: (definition_type))
+    member: (fixed_structure_member
+      name: (definition_name)
+      from: (from_position)
+      length_or_end: (to_position_or_length)
+      type: (data_type_code)
+      decimals: (definition_decimals)))
+  (free_assignment
+    target: (identifier)
+    value: (number_literal)))
+
+================================================================================
+A derived structure cannot contain member declarations
+:error
+================================================================================
+**FREE
+dcl-ds aliasDS likeds(templateType);
+  extra char(2);
+end-ds;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Named END-DS is invalid for an anonymous layout
+:error
+================================================================================
+**FREE
+dcl-ds *n;
+  flag ind;
+end-ds wrong;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Nested layout requires an independent closing declaration
+:error
+================================================================================
+**FREE
+dcl-ds outerDs qualified;
+  dcl-ds embedded;
+    item char(8);
+end-ds outerDs;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+External extraction is a known mode rather than another format
+:error
+================================================================================
+**FREE
+dcl-ds wrong extname('APP/ORDERS':'HEADER':*random) end-ds;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+External subfield cannot follow its explicit RPG data type
+:error
+================================================================================
+**FREE
+dcl-ds data ext;
+  code char(8) extfld('CLIENT_ID');
+end-ds;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Storage overlay requires a subfield rather than a qualified name
+:error
+================================================================================
+**FREE
+dcl-ds data qualified;
+  source char(8);
+  piece char(1) overlay(data.source:*next);
+end-ds;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Mixed legacy declaration with a free-form subfield requires END-DS
+:error
+================================================================================
+     DLEGACY           DS
+       extra int(10);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Data structure declarations cannot appear inside a calculation block
+:error
+================================================================================
+**FREE
+if found;
+  dcl-ds row qualified;
+    field char(4);
+  end-ds;
+endif;
+--------------------------------------------------------------------------------

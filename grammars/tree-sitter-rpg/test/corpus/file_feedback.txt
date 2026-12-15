@@ -1,0 +1,268 @@
+================================================================================
+File feedback keeps each operation and the file or implicit scope in boolean expressions
+================================================================================
+**FREE
+setll customerKey Orders;
+if %equal(Orders) and %FOUND;
+  read(e) Orders;
+  dow not %eof(Orders) and not %error;
+    result = %found(Orders);
+  enddo;
+endif;
+opened = %Open (Orders);
+fileStatus = %status(Orders);
+priorStatus = %STATUS;
+anyEnd = %EOF;
+exact = %EQUAL;
+failed = %ERROR();
+other = %errorCount(1) + %statusMap(2);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_io
+    (free_file_position
+      opcode: (free_file_position_opcode)
+      key: (identifier)
+      target: (identifier)))
+  (free_if
+    condition: (binary_expression
+      left: (invocation
+        target: (file_equal_builtin)
+        arguments: (file_feedback_arguments
+          file: (identifier)))
+      right: (invocation
+        target: (file_found_builtin)))
+    body: (free_body
+      (free_io
+        (free_sequential_read
+          opcode: (free_sequential_read_opcode)
+          (operation_extender
+            flags: (extender_flags))
+          target: (identifier)))
+      (free_while
+        condition: (binary_expression
+          left: (unary_expression
+            operand: (invocation
+              target: (file_end_builtin)
+              arguments: (file_feedback_arguments
+                file: (identifier))))
+          right: (unary_expression
+            operand: (invocation
+              target: (operation_error_builtin))))
+        body: (free_body
+          (free_assignment
+            target: (identifier)
+            value: (invocation
+              target: (file_found_builtin)
+              arguments: (file_feedback_arguments
+                file: (identifier))))))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (file_open_builtin)
+      arguments: (file_feedback_arguments
+        file: (identifier))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (operation_status_builtin)
+      arguments: (file_feedback_arguments
+        file: (identifier))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (operation_status_builtin)))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (file_end_builtin)))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (file_equal_builtin)))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (operation_error_builtin)))
+  (free_assignment
+    target: (identifier)
+    value: (binary_expression
+      left: (invocation
+        target: (builtin_name)
+        arguments: (argument_list
+          (number_literal)))
+      right: (invocation
+        target: (builtin_name)
+        arguments: (argument_list
+          (number_literal))))))
+
+================================================================================
+Fixed feedback functions retain owner and file across an extended calculation continuation
+================================================================================
+     C                   IF        %OPEN(ORDERS) AND NOT
+     C                             %EOF(ORDERS)
+     C                   EVAL      FILESTATUS = %STATUS(
+     C                             ORDERS)
+     C                   ELSEIF    %ERROR OR %FOUND(ORDERS)
+     C                   EVAL      PRIORSTATUS = %STATUS
+     C                   ENDIF
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_if
+    header: (fixed_if_header
+      form: (calculation_form)
+      opcode: (if_opcode)
+      expression: (binary_expression
+        left: (invocation
+          target: (file_open_builtin)
+          arguments: (file_feedback_arguments
+            file: (identifier)))
+        right: (unary_expression
+          operand: (invocation
+            target: (file_end_builtin)
+            arguments: (file_feedback_arguments
+              file: (identifier))))))
+    body: (fixed_body
+      (fixed_calculation
+        form: (calculation_form)
+        operation: (fixed_assignment
+          opcode: (assignment_opcode)
+          target: (identifier)
+          value: (invocation
+            target: (operation_status_builtin)
+            arguments: (file_feedback_arguments
+              file: (identifier))))))
+    alternative: (fixed_else_if
+      form: (calculation_form)
+      opcode: (elseif_opcode)
+      expression: (binary_expression
+        left: (invocation
+          target: (operation_error_builtin))
+        right: (invocation
+          target: (file_found_builtin)
+          arguments: (file_feedback_arguments
+            file: (identifier))))
+      body: (fixed_body
+        (fixed_calculation
+          form: (calculation_form)
+          operation: (fixed_assignment
+            opcode: (assignment_opcode)
+            target: (identifier)
+            value: (invocation
+              target: (operation_status_builtin))))))
+    end: (fixed_if_end
+      form: (calculation_form)
+      opcode: (endif_opcode))))
+
+================================================================================
+OPEN cannot omit the file
+:error
+================================================================================
+**FREE
+opened = %open;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+OPEN cannot use empty parentheses
+:error
+================================================================================
+**FREE
+opened = %open();
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+OPEN cannot use a string for the internal file name
+:error
+================================================================================
+**FREE
+opened = %open('Orders');
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+FOUND cannot accept a library-qualified expression
+:error
+================================================================================
+**FREE
+found = %found(MYLIB/Orders);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+EQUAL cannot accept an indexed operand
+:error
+================================================================================
+**FREE
+matched = %equal(Orders(index));
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+EOF cannot accept two file operands
+:error
+================================================================================
+**FREE
+eof = %eof(Orders : Invoices);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+STATUS cannot accept a made-up special scope
+:error
+================================================================================
+**FREE
+status = %status(*PROGRAM);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+ERROR never takes a file
+:error
+================================================================================
+**FREE
+failed = %error(Orders);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Runtime file feedback cannot be used as a standalone procedure call
+:error
+================================================================================
+**FREE
+%error();
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Runtime file feedback is not an ordinary declaration constant
+:error
+================================================================================
+**FREE
+dcl-c fileStatus %status(Orders);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Runtime file feedback is not an enumeration constant
+:error
+================================================================================
+**FREE
+dcl-enum State;
+  errorState const(%error());
+end-enum;
+--------------------------------------------------------------------------------

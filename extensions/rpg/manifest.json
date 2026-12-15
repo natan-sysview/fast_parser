@@ -1,0 +1,20 @@
+{
+  "extensionKind": "fastparse-language",
+  "language": "rpg",
+  "displayName": "IBM i ILE RPG",
+  "version": "0.1.0",
+  "extensionAbi": 1,
+  "coreAbi": "fastparse-c-api/0.5.0",
+  "binarySchemaVersion": 1,
+  "grammar": {
+    "name": "tree-sitter-rpg",
+    "source": "grammars/tree-sitter-rpg",
+    "revision": "sha256:abda7dabeda69ff5d9f55b450ea4b6c6e05c836b86bb4229383ddf4e5782126a"
+  },
+  "symbols": {
+    "descriptor": "fastparse_language_extension_descriptor",
+    "treeSitterLanguage": "tree_sitter_rpg"
+  },
+  "fileExtensions": [".rpgle", ".copyile"],
+  "status": "stable"
+}

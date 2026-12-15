@@ -1,0 +1,598 @@
+================================================================================
+Free SELECT keeps SQL sources, join, host indicators and RPG boundaries
+================================================================================
+**FREE
+dcl-s lookup int(10);
+if lookup > 0;
+  exec sql
+    select t.ID, length('text; :not_a_host')
+      into :rowResult.id indicator :nullId, :amount :nullAmount
+      from "DATA".ORDERS as t -- :ignored;
+      left join APP.STATUS as s on t.STATUS = s.ID
+      where /* :also_ignored; */ t.ID = :lookup
+      order by t.ID;
+  total = base--offset;
+endif;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_variable_declaration
+    name: (identifier)
+    type: (free_data_type
+      kind: (data_type_name)
+      digits: (number_literal)))
+  (free_if
+    condition: (binary_expression
+      left: (identifier)
+      right: (number_literal))
+    body: (free_body
+      (exec_sql
+        begin: (free_sql_begin)
+        statement: (sql_select
+          projection: (sql_fragment
+            (identifier)
+            (identifier)
+            (identifier)
+            (sql_group
+              (sql_fragment
+                (sql_string))))
+          into: (sql_into
+            variable: (sql_host_variable
+              name: (sql_host_name
+                structure: (identifier)
+                variable: (identifier))
+              indicator: (sql_indicator
+                name: (sql_host_name
+                  variable: (identifier))))
+            variable: (sql_host_variable
+              name: (sql_host_name
+                variable: (identifier))
+              indicator: (sql_indicator
+                name: (sql_host_name
+                  variable: (identifier)))))
+          from: (sql_from
+            source: (sql_source
+              relation: (sql_object_name
+                schema: (sql_delimited_name)
+                object: (identifier))
+              alias: (identifier))
+            (sql_line_comment)
+            join: (sql_join
+              kind: (sql_join_kind)
+              source: (sql_source
+                relation: (sql_object_name
+                  schema: (identifier)
+                  object: (identifier))
+                alias: (identifier))
+              condition: (sql_join_condition
+                predicate: (sql_scalar_fragment
+                  (identifier)
+                  (identifier)
+                  (identifier)
+                  (identifier)))))
+          where: (sql_where
+            (sql_block_comment)
+            predicate: (sql_fragment
+              (identifier)
+              (identifier)
+              (sql_host_variable
+                name: (sql_host_name
+                  variable: (identifier)))))
+          suffix: (sql_query_suffix
+            kind: (sql_suffix_kind)
+            terms: (sql_fragment
+              (identifier)
+              (identifier)
+              (identifier))))
+        end: (sql_end))
+      (free_assignment
+        target: (identifier)
+        value: (binary_expression
+          left: (identifier)
+          right: (unary_expression
+            operand: (identifier)))))))
+
+================================================================================
+Free data changes retain their objects, column lists and written values
+================================================================================
+**FREE
+exec sql insert into DATA.ORDERS (ID, AMOUNT) values (:lookup, 12.50), (2, 3);
+exec sql update DATA.ORDERS set AMOUNT = :req.amount, CODE = 'A''B' where ID = :lookup;
+exec sql delete from DATA.ORDERS where current of orderCursor;
+exec sql merge into DATA.ORDERS as t using WORK.STAGE as s on t.ID = s.ID
+  when matched then update set AMOUNT = s.AMOUNT;
+exec sql call DATA.PROCESS(:lookup, :outCode);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_insert
+      target: (sql_object_name
+        schema: (identifier)
+        object: (identifier))
+      columns: (sql_insert_columns
+        column: (identifier)
+        column: (identifier))
+      source: (sql_values
+        row: (sql_group
+          (sql_fragment
+            (sql_host_variable
+              name: (sql_host_name
+                variable: (identifier)))
+            (sql_number)))
+        row: (sql_group
+          (sql_fragment
+            (sql_number)
+            (sql_number)))))
+    end: (sql_end))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_update
+      target: (sql_source
+        relation: (sql_object_name
+          schema: (identifier)
+          object: (identifier)))
+      assignment: (sql_assignment
+        column: (sql_object_name
+          object: (identifier))
+        value: (sql_scalar_fragment
+          (sql_host_variable
+            name: (sql_host_name
+              structure: (identifier)
+              variable: (identifier)))))
+      assignment: (sql_assignment
+        column: (sql_object_name
+          object: (identifier))
+        value: (sql_scalar_fragment
+          (sql_string)))
+      where: (sql_where
+        predicate: (sql_fragment
+          (identifier)
+          (sql_host_variable
+            name: (sql_host_name
+              variable: (identifier))))))
+    end: (sql_end))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_delete
+      target: (sql_source
+        relation: (sql_object_name
+          schema: (identifier)
+          object: (identifier)))
+      where: (sql_where
+        cursor: (identifier)))
+    end: (sql_end))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_merge
+      target: (sql_source
+        relation: (sql_object_name
+          schema: (identifier)
+          object: (identifier))
+        alias: (identifier))
+      source: (sql_source
+        relation: (sql_object_name
+          schema: (identifier)
+          object: (identifier))
+        alias: (identifier))
+      body: (sql_fragment
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier)))
+    end: (sql_end))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_call
+      procedure: (sql_object_name
+        schema: (identifier)
+        object: (identifier))
+      arguments: (sql_group
+        (sql_fragment
+          (sql_host_variable
+            name: (sql_host_name
+              variable: (identifier)))
+          (sql_host_variable
+            name: (sql_host_name
+              variable: (identifier))))))
+    end: (sql_end)))
+
+================================================================================
+Fixed SQL preserves continuation and program scope, including empty first payload line
+================================================================================
+     C     WRITEITEM     BEGSR
+01010C/EXEC SQL UPDATE APP/DETAIL
+     C+         SET NAME = :newName
+     C* SQL reaches the next continued record despite this RPG comment
+     C+         WHERE ID = :keyValue
+     C/END-EXEC
+     C/EXEC SQL
+     C+         SELECT NAME INTO :foundName
+     C+         FROM APP/DETAIL WHERE ID = :keyValue
+     C/END-EXEC
+     C                   EVAL      RESULT = FOUNDNAME
+     C                   ENDSR
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_subroutine
+    header: (fixed_subroutine_header
+      form: (calculation_form)
+      name: (factor_1
+        value: (fixed_operand_name))
+      opcode: (subroutine_start_opcode))
+    body: (fixed_subroutine_body
+      (exec_sql
+        begin: (fixed_sql_begin)
+        statement: (sql_update
+          target: (sql_source
+            relation: (sql_object_name
+              schema: (identifier)
+              object: (identifier)))
+          (fixed_sql_continuation)
+          assignment: (sql_assignment
+            column: (sql_object_name
+              object: (identifier))
+            value: (sql_scalar_fragment
+              (sql_host_variable
+                name: (sql_host_name
+                  variable: (identifier)))))
+          (fixed_sql_comment)
+          (fixed_sql_continuation)
+          where: (sql_where
+            predicate: (sql_fragment
+              (identifier)
+              (sql_host_variable
+                name: (sql_host_name
+                  variable: (identifier))))))
+        end: (sql_end))
+      (exec_sql
+        begin: (fixed_sql_begin)
+        (fixed_sql_continuation)
+        statement: (sql_select
+          projection: (sql_fragment
+            (identifier))
+          into: (sql_into
+            variable: (sql_host_variable
+              name: (sql_host_name
+                variable: (identifier))))
+          (fixed_sql_continuation)
+          from: (sql_from
+            source: (sql_source
+              relation: (sql_object_name
+                schema: (identifier)
+                object: (identifier))))
+          where: (sql_where
+            predicate: (sql_fragment
+              (identifier)
+              (sql_host_variable
+                name: (sql_host_name
+                  variable: (identifier))))))
+        end: (sql_end))
+      (fixed_calculation
+        form: (calculation_form)
+        operation: (fixed_assignment
+          opcode: (assignment_opcode)
+          target: (identifier)
+          value: (identifier))))
+    end: (fixed_subroutine_end
+      form: (calculation_form)
+      opcode: (subroutine_end_opcode))))
+
+================================================================================
+Cursor and dynamic statements retain orientation, binding and source roles
+================================================================================
+**FREE
+exec sql declare orders scroll cursor with hold for select ID from APP.ORDERS;
+exec sql open orders using :customer;
+exec sql fetch absolute 2 from orders into :orderNum;
+exec sql close orders;
+exec sql prepare prepared into sqlda from :statementText;
+exec sql execute prepared using descriptor sqlda;
+exec sql execute immediate :ddl;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_cursor_declaration
+      cursor: (identifier)
+      scroll: (sql_cursor_scroll)
+      option: (sql_cursor_option)
+      query: (sql_select
+        projection: (sql_fragment
+          (identifier))
+        from: (sql_from
+          source: (sql_source
+            relation: (sql_object_name
+              schema: (identifier)
+              object: (identifier))))))
+    end: (sql_end))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_open
+      cursor: (identifier)
+      using: (sql_using
+        variable: (sql_host_variable
+          name: (sql_host_name
+            variable: (identifier)))))
+    end: (sql_end))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_fetch
+      orientation: (sql_fetch_orientation
+        position: (sql_number))
+      cursor: (identifier)
+      into: (sql_into
+        variable: (sql_host_variable
+          name: (sql_host_name
+            variable: (identifier)))))
+    end: (sql_end))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_close
+      cursor: (identifier))
+    end: (sql_end))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_prepare
+      name: (identifier)
+      descriptor: (identifier)
+      source: (sql_fragment
+        (sql_host_variable
+          name: (sql_host_name
+            variable: (identifier)))))
+    end: (sql_end))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_execute
+      name: (identifier)
+      using: (sql_using
+        descriptor: (sql_descriptor
+          name: (identifier))))
+    end: (sql_end))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_execute_immediate
+      source: (sql_fragment
+        (sql_host_variable
+          name: (sql_host_name
+            variable: (identifier)))))
+    end: (sql_end)))
+
+================================================================================
+Column-limited free setup directives and ordinary RPG stay distinct
+================================================================================
+       /copy RPGSRC,DEFS
+       exec sql set option commit = *NONE, naming = *SYS;
+       exec sql include SQLDA;
+       exec sql commit work;
+       exec = 3;
+--------------------------------------------------------------------------------
+
+(source_file
+  (compiler_directive
+    (include_directive
+      kind: (include_directive_kind)
+      target: (include_member
+        source_file: (object_name)
+        member: (object_name))))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_set_option
+      option: (sql_option
+        name: (identifier)
+        value: (sql_option_value))
+      option: (sql_option
+        name: (identifier)
+        value: (sql_option_value)))
+    end: (sql_end))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_include
+      member: (identifier))
+    end: (sql_end))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_transaction
+      kind: (sql_transaction_kind)
+      body: (sql_fragment
+        (identifier)))
+    end: (sql_end))
+  (free_assignment
+    target: (identifier)
+    value: (number_literal)))
+
+================================================================================
+Block fetches, cursor edges and VALUES INTO expose receiving slots
+================================================================================
+**FREE
+exec sql fetch orders for :requested rows into :rowBuffer :nulls;
+exec sql fetch relative -2 from orders into :id;
+exec sql fetch before from orders;
+exec sql values current timestamp into :stamp;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_fetch
+      cursor: (identifier)
+      rows: (sql_row_count
+        count: (sql_host_variable
+          name: (sql_host_name
+            variable: (identifier))))
+      into: (sql_into
+        variable: (sql_host_variable
+          name: (sql_host_name
+            variable: (identifier))
+          indicator: (sql_indicator
+            name: (sql_host_name
+              variable: (identifier))))))
+    end: (sql_end))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_fetch
+      orientation: (sql_fetch_orientation
+        position: (sql_signed_number
+          magnitude: (sql_number)))
+      cursor: (identifier)
+      into: (sql_into
+        variable: (sql_host_variable
+          name: (sql_host_name
+            variable: (identifier)))))
+    end: (sql_end))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_fetch
+      orientation: (sql_fetch_edge)
+      cursor: (identifier))
+    end: (sql_end))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_values_into
+      expressions: (sql_fragment
+        (identifier)
+        (identifier))
+      into: (sql_into
+        variable: (sql_host_variable
+          name: (sql_host_name
+            variable: (identifier)))))
+    end: (sql_end)))
+
+================================================================================
+Fixed SQL cannot continue after a nonblank END-EXEC tail
+:error
+================================================================================
+     C/EXEC SQL COMMIT
+     C/END-EXEC COMMIT
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A multiple-row fetch requires its ROWS keyword
+:error
+================================================================================
+**FREE
+exec sql fetch orders for 4 into :rowBuffer;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Free SQL requires its semicolon
+:error
+================================================================================
+**FREE
+exec sql select ID from APP.ORDERS
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+The free SQL opener cannot be split over two physical lines
+:error
+================================================================================
+**FREE
+exec
+ sql select ID from APP.ORDERS;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A longer token beginning with SQL is not an SQL opener
+:error
+================================================================================
+**FREE
+exec sqlx select ID from APP.ORDERS;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Fixed SQL requires its matching END-EXEC
+:error
+================================================================================
+     C/EXEC SQL UPDATE APP/DETAIL SET NAME = :n
+     C                   EVAL      FLAG = 1
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+An unmarked RPG row cannot act as a fixed SQL continuation
+:error
+================================================================================
+     C/EXEC SQL UPDATE APP/DETAIL
+     C         SET NAME = :n
+     C/END-EXEC
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+The host list requires a name following a host colon
+:error
+================================================================================
+**FREE
+exec sql select ID into : from APP.ORDERS;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+An indication colon may not omit its variable
+:error
+================================================================================
+**FREE
+exec sql fetch cursorName into :result indicator :;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A host structure cannot use two qualification levels
+:error
+================================================================================
+**FREE
+exec sql select ID into :outer.inner.id from APP.ORDERS;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+UPDATE needs a real SET assignment
+:error
+================================================================================
+**FREE
+exec sql update APP.ORDERS set;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+An unclosed SQL string cannot end the statement
+:error
+================================================================================
+**FREE
+exec sql insert into APP.T values ('not closed);
+--------------------------------------------------------------------------------

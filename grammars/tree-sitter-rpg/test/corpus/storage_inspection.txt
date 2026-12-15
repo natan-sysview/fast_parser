@@ -1,0 +1,556 @@
+================================================================================
+Storage reads keep capacity, byte size, counted characters and pointer limit separate
+================================================================================
+**FREE
+dcl-c Width %len(dataBuffer);
+dcl-s backup char(%len('AB'));
+dcl-c Total %size(records:*ALL);
+dcl-c Maximum %max(9 : 50);
+dcl-c Minimum %min(-1.25 : Ceiling);
+size = %len(%trim(dataBuffer));
+capacity = %LEN(dataBuffer:*MAX);
+characters = %charcount('abç');
+oneItem = %elem(groups(i).rows(j).items);
+space = %ELEM(records:*ALLOC);
+rowSize = %size(groups(1).rows(2));
+strSize = %size('ab');
+constSize = %size(%min(7:7));
+selected = %occur(History);
+message = %str(ptr);
+shortMessage = %STR(%addr(buffer) + 1 : maxRead);
+high = %max(alpha : beta : gamma + delta);
+rounded = %dec(total:%size(model):%min(minScale:maxScale));
+generic = %lengthExtended(1) + %maxValue(2);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_constant_declaration
+    name: (identifier)
+    value: (constant_builtin
+      function: (builtin_name)
+      arguments: (length_query_arguments
+        source: (identifier))))
+  (free_variable_declaration
+    name: (identifier)
+    type: (free_data_type
+      kind: (data_type_name)
+      length: (constant_builtin
+        function: (builtin_name)
+        arguments: (length_query_arguments
+          source: (string_literal)))))
+  (free_constant_declaration
+    name: (identifier)
+    value: (constant_builtin
+      function: (builtin_name)
+      arguments: (storage_size_arguments
+        storage: (identifier)
+        mode: (whole_storage_mode))))
+  (free_constant_declaration
+    name: (identifier)
+    value: (constant_builtin
+      function: (builtin_name)
+      arguments: (extremum_arguments
+        item: (number_literal)
+        item: (number_literal))))
+  (free_constant_declaration
+    name: (identifier)
+    value: (constant_builtin
+      function: (builtin_name)
+      arguments: (extremum_arguments
+        item: (signed_definition_number
+          number: (number_literal))
+        item: (identifier))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (length_query_arguments
+        source: (invocation
+          target: (builtin_name)
+          arguments: (trim_arguments
+            source: (identifier))))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (length_query_arguments
+        source: (identifier)
+        mode: (maximum_length_mode))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (character_count_arguments
+        source: (string_literal))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (element_count_arguments
+        collection: (qualified_reference
+          object: (qualified_reference
+            object: (indexed_assignment_target
+              array: (identifier)
+              index: (identifier))
+            member: (indexed_assignment_target
+              array: (identifier)
+              index: (identifier)))
+          member: (identifier)))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (element_count_arguments
+        collection: (identifier)
+        mode: (element_count_mode))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (storage_size_arguments
+        storage: (qualified_reference
+          object: (indexed_assignment_target
+            array: (identifier)
+            index: (number_literal))
+          member: (indexed_assignment_target
+            array: (identifier)
+            index: (number_literal))))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (storage_size_arguments
+        literal: (string_literal))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (storage_size_arguments
+        constant_expression: (constant_builtin
+          function: (builtin_name)
+          arguments: (extremum_arguments
+            item: (number_literal)
+            item: (number_literal))))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (occurrence_query_arguments
+        structure: (identifier))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (c_string_read_arguments
+        pointer: (identifier))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (c_string_read_arguments
+        pointer: (binary_expression
+          left: (invocation
+            target: (builtin_name)
+            arguments: (address_arguments
+              storage: (identifier)))
+          right: (number_literal))
+        max_length: (identifier))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (extremum_arguments
+        item: (identifier)
+        item: (identifier)
+        item: (binary_expression
+          left: (identifier)
+          right: (identifier)))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (decimal_conversion_arguments
+        source: (identifier)
+        precision: (constant_builtin
+          function: (builtin_name)
+          arguments: (storage_size_arguments
+            storage: (identifier)))
+        scale: (constant_builtin
+          function: (builtin_name)
+          arguments: (extremum_arguments
+            item: (identifier)
+            item: (identifier))))))
+  (free_assignment
+    target: (identifier)
+    value: (binary_expression
+      left: (invocation
+        target: (builtin_name)
+        arguments: (argument_list
+          (number_literal)))
+      right: (invocation
+        target: (builtin_name)
+        arguments: (argument_list
+          (number_literal))))))
+
+================================================================================
+Assignment targets remain distinct from metadata reads
+================================================================================
+**FREE
+%len(dataBuffer) = %len(displayText:*MAX);
+%elem(records:*KEEP) = %elem(records:*MAX);
+%elem(groups(i).items:*ALLOC) = %elem(groups(i).items:*ALLOC);
+%occur(History) = %occur(Snapshot);
+%str(ptr:8) = %str(otherPtr);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_assignment
+    target: (length_target
+      storage: (identifier))
+    value: (invocation
+      target: (builtin_name)
+      arguments: (length_query_arguments
+        source: (identifier)
+        mode: (maximum_length_mode))))
+  (free_assignment
+    target: (array_elements_target
+      array: (identifier)
+      mode: (array_resize_mode))
+    value: (invocation
+      target: (builtin_name)
+      arguments: (element_count_arguments
+        collection: (identifier)
+        mode: (element_count_mode))))
+  (free_assignment
+    target: (array_elements_target
+      array: (qualified_reference
+        object: (indexed_assignment_target
+          array: (identifier)
+          index: (identifier))
+        member: (identifier))
+      mode: (array_resize_mode))
+    value: (invocation
+      target: (builtin_name)
+      arguments: (element_count_arguments
+        collection: (qualified_reference
+          object: (indexed_assignment_target
+            array: (identifier)
+            index: (identifier))
+          member: (identifier))
+        mode: (element_count_mode))))
+  (free_assignment
+    target: (occurrence_target
+      structure: (identifier))
+    value: (invocation
+      target: (builtin_name)
+      arguments: (occurrence_query_arguments
+        structure: (identifier))))
+  (free_assignment
+    target: (c_string_target
+      pointer: (identifier)
+      max_length: (number_literal))
+    value: (invocation
+      target: (builtin_name)
+      arguments: (c_string_read_arguments
+        pointer: (identifier)))))
+
+================================================================================
+Fixed declarations and Extended Factor 2 preserve typed metadata across continuation
+================================================================================
+     D COUNTLIMIT      C                   CONST(%ELEM(ITEMS))
+     C                   EVAL      CAPACITY = %ELEM(GROUPS(I).ITEMS:
+     C                             *ALLOC)
+     C                   EVAL      TOTAL = %SIZE(RECORDS : *ALL)
+     C                   EVAL      SIZE = %LEN(VALUE:*MAX)
+     C                   EVAL      LABEL = %STR(%ADDR(BUFFER):
+     C                             WIDTH)
+     C                   EVAL      CURRENT = %OCCUR(LEGACY)
+     C                   EVAL      %OCCUR(LEGACY) = 2
+     C                   EVAL      BEST = %MAX(VALUE1:VALUE2)
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_definition_spec
+    name: (definition_name)
+    kind: (definition_type)
+    attribute: (constant_clause
+      value: (constant_builtin
+        function: (builtin_name)
+        arguments: (element_count_arguments
+          collection: (identifier)))))
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_assignment
+      opcode: (assignment_opcode)
+      target: (identifier)
+      value: (invocation
+        target: (builtin_name)
+        arguments: (element_count_arguments
+          collection: (qualified_reference
+            object: (indexed_assignment_target
+              array: (identifier)
+              index: (identifier))
+            member: (identifier))
+          mode: (element_count_mode)))))
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_assignment
+      opcode: (assignment_opcode)
+      target: (identifier)
+      value: (invocation
+        target: (builtin_name)
+        arguments: (storage_size_arguments
+          storage: (identifier)
+          mode: (whole_storage_mode)))))
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_assignment
+      opcode: (assignment_opcode)
+      target: (identifier)
+      value: (invocation
+        target: (builtin_name)
+        arguments: (length_query_arguments
+          source: (identifier)
+          mode: (maximum_length_mode)))))
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_assignment
+      opcode: (assignment_opcode)
+      target: (identifier)
+      value: (invocation
+        target: (builtin_name)
+        arguments: (c_string_read_arguments
+          pointer: (invocation
+            target: (builtin_name)
+            arguments: (address_arguments
+              storage: (identifier)))
+          max_length: (identifier)))))
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_assignment
+      opcode: (assignment_opcode)
+      target: (identifier)
+      value: (invocation
+        target: (builtin_name)
+        arguments: (occurrence_query_arguments
+          structure: (identifier)))))
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_assignment
+      opcode: (assignment_opcode)
+      target: (occurrence_target
+        structure: (identifier))
+      value: (number_literal)))
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_assignment
+      opcode: (assignment_opcode)
+      target: (identifier)
+      value: (invocation
+        target: (builtin_name)
+        arguments: (extremum_arguments
+          item: (identifier)
+          item: (identifier))))))
+
+================================================================================
+LEN has no zero argument form
+:error
+================================================================================
+**FREE
+result = %len();
+--------------------------------------------------------------------------------
+
+
+================================================================================
+LEN does not accept the whole-storage mode
+:error
+================================================================================
+**FREE
+result = %len(buffer:*ALL);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+LEN maximum length is not a writable target
+:error
+================================================================================
+**FREE
+%len(buffer:*MAX) = 20;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+ELEM KEEP mode only applies to a write
+:error
+================================================================================
+**FREE
+result = %elem(items:*KEEP);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+ELEM does not count the elements of a single selected item
+:error
+================================================================================
+**FREE
+result = %elem(items(index));
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+ELEM cannot change the count of a selected item
+:error
+================================================================================
+**FREE
+%elem(items(index)) = 3;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+ELEM rejects runtime expressions as collection names
+:error
+================================================================================
+**FREE
+result = %elem(items + oldItems);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+SIZE ALL requires a named storage operand
+:error
+================================================================================
+**FREE
+result = %size('ab':*ALL);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+SIZE does not take arbitrary runtime arithmetic
+:error
+================================================================================
+**FREE
+result = %size(item + extra);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+SIZE cannot use the ELEM allocation mode
+:error
+================================================================================
+**FREE
+result = %size(records:*ALLOC);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+OCCUR requires a named data structure rather than a numeric operand
+:error
+================================================================================
+**FREE
+result = %occur(1);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+OCCUR cannot select a specific occurrence in its operand
+:error
+================================================================================
+**FREE
+%occur(Legacy(2)) = 3;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+OCCUR is not a declaration constant
+:error
+================================================================================
+**FREE
+dcl-c Position %occur(Legacy);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+STR cannot take an empty pointer argument
+:error
+================================================================================
+**FREE
+result = %str(:8);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+STR write requires a bound
+:error
+================================================================================
+**FREE
+%str(ptr) = message;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+CHARCOUNT does not take an explicit character counting mode
+:error
+================================================================================
+**FREE
+result = %charcount(text:*NATURAL);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+MIN requires at least two arguments at runtime
+:error
+================================================================================
+**FREE
+result = %min(amount);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+MAX in a constant declaration requires exactly two operands
+:error
+================================================================================
+**FREE
+dcl-c Upper %max(1:2:3);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+MIN in a constant declaration rejects floating operands
+:error
+================================================================================
+**FREE
+dcl-c Lower %min(1.2E3:7);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+MAX in an enumeration rejects character operands
+:error
+================================================================================
+**FREE
+dcl-enum Level;
+  Upper const(%MAX('b':'a'));
+end-enum;
+--------------------------------------------------------------------------------

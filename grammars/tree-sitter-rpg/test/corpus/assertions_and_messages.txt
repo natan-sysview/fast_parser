@@ -1,0 +1,388 @@
+================================================================================
+Free ASSERT keeps modes, callback and the three message variants
+================================================================================
+**FREE
+ctl-opt assert(*excp);
+ctl-opt assert(*warn);
+ctl-opt assert(*none);
+ctl-opt assert(*call:recordOutcome);
+assert-t ready;
+assert-f %error() %msg('Unexpected: ' + detail.reason);
+assert-t(a) state in %list(1 : 2) %msg('APP0001' : '*LIBL/APPMSG');
+assert-f bad %msg('APP0002' : appFile : buffer);
+x = %msgFormat(7);
+y = %targetName();
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_control
+    attribute: (control_assertion
+      mode: (assertion_mode)))
+  (free_control
+    attribute: (control_assertion
+      mode: (assertion_mode)))
+  (free_control
+    attribute: (control_assertion
+      mode: (assertion_mode)))
+  (free_control
+    attribute: (control_assertion
+      mode: (assertion_callback_mode)
+      handler: (identifier)))
+  (free_assertion
+    opcode: (assertion_opcode)
+    condition: (identifier))
+  (free_assertion
+    opcode: (assertion_opcode)
+    condition: (invocation
+      target: (operation_error_builtin))
+    message: (assertion_message_text
+      text: (binary_expression
+        left: (string_literal)
+        right: (qualified_reference
+          object: (identifier)
+          member: (identifier)))))
+  (free_assertion
+    opcode: (assertion_opcode)
+    (operation_extender
+      flags: (extender_flags))
+    condition: (membership_expression
+      element: (identifier)
+      collection: (membership_list
+        item: (number_literal)
+        item: (number_literal)))
+    message: (catalog_message
+      id: (string_literal)
+      file: (string_literal)))
+  (free_assertion
+    opcode: (assertion_opcode)
+    condition: (identifier)
+    message: (catalog_message
+      id: (string_literal)
+      file: (identifier)
+      replacement: (identifier)))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (argument_list
+        (number_literal))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name))))
+
+================================================================================
+Fixed assertions keep condition indicators and continued message text
+================================================================================
+     H                                     ASSERT(*WARN)
+     C   01              ASSERT-T(A) OK AND NOT FAILED
+     C                             %MSG('Expected: ' +
+     C                             DESCRIPTION)
+     C                   ASSERT-F  COUNT IN %RANGE(0 : 3)
+     C                             %MSG('APP0001' : 'APPMSG' : COUNT)
+     C                   ASSERT-T  READY
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_control_spec
+    attribute: (control_assertion
+      mode: (assertion_mode)))
+  (fixed_message_operation
+    form: (calculation_form)
+    condition: (conditioning_indicator)
+    operation: (fixed_assertion
+      opcode: (assertion_opcode)
+      (operation_extender
+        flags: (extender_flags))
+      condition: (binary_expression
+        left: (identifier)
+        right: (unary_expression
+          operand: (identifier)))
+      message: (assertion_message_text
+        text: (binary_expression
+          left: (string_literal)
+          right: (identifier)))))
+  (fixed_message_operation
+    form: (calculation_form)
+    operation: (fixed_assertion
+      opcode: (assertion_opcode)
+      condition: (membership_expression
+        element: (identifier)
+        collection: (membership_range
+          lower: (number_literal)
+          upper: (number_literal)))
+      message: (catalog_message
+        id: (string_literal)
+        file: (string_literal)
+        replacement: (identifier))))
+  (fixed_message_operation
+    form: (calculation_form)
+    operation: (fixed_assertion
+      opcode: (assertion_opcode)
+      condition: (identifier))))
+
+================================================================================
+Free SND-MSG distinguishes six severities, text or catalog, and stack targets
+================================================================================
+**FREE
+snd-msg 'Default info';
+snd-msg(e) *info %msg('APP0001' : 'APPMSG') %target(*self);
+snd-msg *comp 'Done' %target(*pgmbdy : 1);
+snd-msg *diag %msg('APP0002' : msgFile : details) %target(*ctlbdy);
+snd-msg *escape 'Bad: ' + reason %target(*caller : skipCount);
+snd-msg *notify 'Incoming' %target(programName : 0);
+snd-msg *status %char(progress) + ' done' %target(*ext);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_send_message
+    opcode: (send_message_opcode)
+    message: (string_literal))
+  (free_send_message
+    opcode: (send_message_opcode)
+    (operation_extender
+      flags: (extender_flags))
+    severity: (message_severity)
+    message: (catalog_message
+      id: (string_literal)
+      file: (string_literal))
+    target: (message_target
+      scope: (message_target_scope)))
+  (free_send_message
+    opcode: (send_message_opcode)
+    severity: (message_severity)
+    message: (string_literal)
+    target: (message_target
+      scope: (message_target_scope)
+      offset: (number_literal)))
+  (free_send_message
+    opcode: (send_message_opcode)
+    severity: (message_severity)
+    message: (catalog_message
+      id: (string_literal)
+      file: (identifier)
+      replacement: (identifier))
+    target: (message_target
+      scope: (message_target_scope)))
+  (free_send_message
+    opcode: (send_message_opcode)
+    severity: (message_severity)
+    message: (binary_expression
+      left: (string_literal)
+      right: (identifier))
+    target: (message_target
+      scope: (message_target_scope)
+      offset: (identifier)))
+  (free_send_message
+    opcode: (send_message_opcode)
+    severity: (message_severity)
+    message: (string_literal)
+    target: (message_target
+      program_or_procedure: (identifier)
+      offset: (number_literal)))
+  (free_send_message
+    opcode: (send_message_opcode)
+    severity: (message_severity)
+    message: (binary_expression
+      left: (invocation
+        target: (builtin_name)
+        arguments: (character_conversion_arguments
+          source: (identifier)))
+      right: (string_literal))
+    target: (message_target
+      scope: (message_target_scope))))
+
+================================================================================
+Fixed SND-MSG is an extended-factor operation inside MONITOR
+================================================================================
+     C                   MONITOR
+     C                   SND-MSG(E) *ESCAPE %MSG('APP0001':
+     C                             'APPMSG')
+     C                             %TARGET(*SELF)
+     C                   ON-EXCP   'APP0001'
+     C                   SND-MSG   *DIAG 'Recovered' %TARGET(*CALLER)
+     C                   ENDMON
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_monitor
+    form: (calculation_form)
+    opcode: (monitor_opcode)
+    body: (fixed_body
+      (fixed_message_operation
+        form: (calculation_form)
+        operation: (fixed_send_message
+          opcode: (send_message_opcode)
+          (operation_extender
+            flags: (extender_flags))
+          severity: (message_severity)
+          message: (catalog_message
+            id: (string_literal)
+            file: (string_literal))
+          target: (message_target
+            scope: (message_target_scope)))))
+    handler: (fixed_on_exception
+      form: (calculation_form)
+      opcode: (on_exception_opcode)
+      selectors: (monitor_message_selectors
+        message: (exception_message_id))
+      body: (fixed_body
+        (fixed_message_operation
+          form: (calculation_form)
+          operation: (fixed_send_message
+            opcode: (send_message_opcode)
+            severity: (message_severity)
+            message: (string_literal)
+            target: (message_target
+              scope: (message_target_scope))))))
+    end: (fixed_monitor_end
+      form: (calculation_form)
+      opcode: (endmon_opcode))))
+
+================================================================================
+ASSERT CALL mode requires its callback
+:error
+================================================================================
+**FREE
+ctl-opt assert(*call);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+An ASSERT noncallback mode cannot take a callback
+:error
+================================================================================
+**FREE
+ctl-opt assert(*warn:recordOutcome);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+ASSERT only supports the A extender
+:error
+================================================================================
+**FREE
+assert-f(e) ready;
+--------------------------------------------------------------------------------
+
+================================================================================
+Fixed ASSERT CALL cannot fall back to a generic keyword without a callback
+:error
+================================================================================
+     H                                     ASSERT(*CALL)
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+ASSERT requires a condition before its message
+:error
+================================================================================
+**FREE
+assert-t %msg('Missing condition');
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+ASSERT message needs arguments
+:error
+================================================================================
+**FREE
+assert-t ready %msg();
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+ASSERT message cannot take a fourth operand
+:error
+================================================================================
+**FREE
+assert-t ready %msg('APP0003' : 'APPMSG' : data : extra);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+SND-MSG requires a message after the severity
+:error
+================================================================================
+**FREE
+snd-msg *status;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+SND-MSG catalog messages require the message file
+:error
+================================================================================
+**FREE
+snd-msg %msg('APP0001');
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+SND-MSG with the escape severity cannot target the external queue
+:error
+================================================================================
+**FREE
+snd-msg *escape 'Invalid target' %target(*ext);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+SND-MSG external queue cannot take a stack offset
+:error
+================================================================================
+**FREE
+snd-msg *status 'Invalid offset' %target(*ext : 2);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+SND-MSG only supports the E extender
+:error
+================================================================================
+**FREE
+snd-msg(a) 'Unsupported extender';
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Message catalog selector is not a value-producing builtin
+:error
+================================================================================
+**FREE
+value = %msg('APP0001' : 'APPMSG');
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Message target selector is not a value-producing builtin
+:error
+================================================================================
+**FREE
+value = %target(*self);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Fixed assertion cannot take a Factor 1
+:error
+================================================================================
+     C     BAD           ASSERT-T  READY
+--------------------------------------------------------------------------------

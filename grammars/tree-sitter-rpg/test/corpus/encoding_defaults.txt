@@ -1,0 +1,310 @@
+========================================
+Character conversions expose source, CCSID, date format and ambiguous JOBRUN
+========================================
+**FREE
+dcl-c asUtf16 %ucs2('text' : *UTF16);
+target = %char(amount + 1);
+target = %CHAR(source : 1208);
+target = %char(source : *JOBRUNMIX);
+target = %char(moment : *ISO0);
+target = %char(value : *jobrun);
+target = %char(clock : *jobrun:);
+target = %char(dateValue : *longjobrun0);
+target = %graph(%ucs2(source) : 300);
+target = %chartrim(source : 4);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_constant_declaration
+    name: (identifier)
+    value: (constant_builtin
+      function: (builtin_name)
+      arguments: (ucs2_conversion_arguments
+        source: (string_literal)
+        ccsid: (ccsid_value
+          symbol: (ccsid_symbol)))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (character_conversion_arguments
+        source: (binary_expression
+          left: (identifier)
+          right: (number_literal)))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (character_conversion_arguments
+        source: (identifier)
+        ccsid: (ccsid_value
+          code: (number_literal)))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (character_conversion_arguments
+        source: (identifier)
+        ccsid: (ccsid_value
+          symbol: (ccsid_symbol)))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (character_conversion_arguments
+        source: (identifier)
+        format: (character_datetime_format
+          name: (character_datetime_format_name)
+          separator: (definition_datetime_separator)))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (character_conversion_arguments
+        source: (identifier)
+        format_or_ccsid: (character_job_default))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (character_conversion_arguments
+        source: (identifier)
+        format: (character_datetime_format
+          name: (character_datetime_format_name)
+          separator: (definition_datetime_separator)))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (character_conversion_arguments
+        source: (identifier)
+        format: (character_datetime_format
+          name: (character_datetime_format_name)
+          separator: (definition_datetime_separator)))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (graphic_conversion_arguments
+        source: (invocation
+          target: (builtin_name)
+          arguments: (ucs2_conversion_arguments
+            source: (identifier)))
+        ccsid: (ccsid_value
+          code: (number_literal)))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (argument_list
+        (identifier)
+        (number_literal)))))
+
+========================================
+Module and compiler directive defaults retain ordered settings in copy members
+========================================
+**FREE
+ctl-opt ccsid(*EXACT) ccsid(*CHAR:*UTF8)
+        ccsid(*GRAPH:*SRC) ccsid(*UCS2:*UTF16)
+        datfmt(*MDY-) timfmt(*HMS:);
+/SET CCSID(*CHAR:37) DATFMT(*ISO) TIMFMT(*JIS)
+/IF DEFINED(MODE)
+  /SET CCSID(*GRAPH:300) CCSID(*UCS2:13488)
+  dcl-s copied ucs2(20) ccsid(1200);
+  /RESTORE CCSID(*UCS2) CCSID(*GRAPH)
+/ENDIF
+/RESTORE TIMFMT CCSID(*CHAR) DATFMT
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_control
+    attribute: (control_ccsid_exact
+      mode: (ccsid_policy))
+    attribute: (default_ccsid
+      target: (ccsid_target)
+      ccsid: (ccsid_value
+        symbol: (ccsid_symbol)))
+    attribute: (default_ccsid
+      target: (ccsid_target)
+      ccsid: (ccsid_value
+        symbol: (ccsid_symbol)))
+    attribute: (default_ccsid
+      target: (ccsid_target)
+      ccsid: (ccsid_value
+        symbol: (ccsid_symbol)))
+    attribute: (default_date_format
+      format: (internal_datetime_format
+        name: (internal_datetime_format_name)
+        separator: (definition_datetime_separator)))
+    attribute: (default_time_format
+      format: (internal_datetime_format
+        name: (internal_datetime_format_name)
+        separator: (definition_datetime_separator))))
+  (compiler_directive
+    (compiler_set_defaults
+      setting: (default_ccsid
+        target: (ccsid_target)
+        ccsid: (ccsid_value
+          code: (number_literal)))
+      setting: (default_date_format
+        format: (internal_datetime_format
+          name: (internal_datetime_format_name)))
+      setting: (default_time_format
+        format: (internal_datetime_format
+          name: (internal_datetime_format_name)))))
+  (compiler_if_group
+    branch: (compiler_if_branch
+      header: (compiler_if_header
+        condition: (compiler_defined_condition
+          symbol: (identifier)))
+      body: (compiler_branch_body
+        (compiler_directive
+          (compiler_set_defaults
+            setting: (default_ccsid
+              target: (ccsid_target)
+              ccsid: (ccsid_value
+                code: (number_literal)))
+            setting: (default_ccsid
+              target: (ccsid_target)
+              ccsid: (ccsid_value
+                code: (number_literal)))))
+        (free_variable_declaration
+          name: (identifier)
+          type: (free_data_type
+            kind: (data_type_name)
+            length: (number_literal))
+          attribute: (definition_ccsid
+            value: (number_literal)))
+        (compiler_directive
+          (compiler_restore_defaults
+            setting: (restore_ccsid
+              target: (ccsid_target))
+            setting: (restore_ccsid
+              target: (ccsid_target))))))
+    end: (compiler_endif))
+  (compiler_directive
+    (compiler_restore_defaults
+      setting: (restore_time_format)
+      setting: (restore_ccsid
+        target: (ccsid_target))
+      setting: (restore_date_format))))
+
+========================================
+Fixed-format control defaults, D directives and continued conversion
+========================================
+     H CCSID(*CHAR:37) DATFMT(*ISO) TIMFMT(*USA)
+     D/SET CCSID(*CHAR:*UTF8) DATFMT(*DMY&)
+     D NAME            S             15A
+     D/RESTORE CCSID(*CHAR) DATFMT
+     C                   EVAL      RESULT = %UCS2(NAME :
+     C                             *UTF16)
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_control_spec
+    attribute: (default_ccsid
+      target: (ccsid_target)
+      ccsid: (ccsid_value
+        code: (number_literal)))
+    attribute: (default_date_format
+      format: (internal_datetime_format
+        name: (internal_datetime_format_name)))
+    attribute: (default_time_format
+      format: (internal_datetime_format
+        name: (internal_datetime_format_name))))
+  (compiler_directive
+    (compiler_set_defaults
+      setting: (default_ccsid
+        target: (ccsid_target)
+        ccsid: (ccsid_value
+          symbol: (ccsid_symbol)))
+      setting: (default_date_format
+        format: (internal_datetime_format
+          name: (internal_datetime_format_name)
+          separator: (definition_datetime_separator)))))
+  (fixed_definition_spec
+    name: (definition_name)
+    kind: (definition_type)
+    length_or_end: (to_position_or_length)
+    type: (data_type_code))
+  (compiler_directive
+    (compiler_restore_defaults
+      setting: (restore_ccsid
+        target: (ccsid_target))
+      setting: (restore_date_format)))
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_assignment
+      opcode: (assignment_opcode)
+      target: (identifier)
+      value: (invocation
+        target: (builtin_name)
+        arguments: (ucs2_conversion_arguments
+          source: (identifier)
+          ccsid: (ccsid_value
+            symbol: (ccsid_symbol)))))))
+
+========================================
+CHAR requires a source operand
+:error
+========================================
+**FREE
+target = %CHAR();
+--------------------------------------------------------------------------------
+
+========================================
+UCS2 cannot use the character UTF-8 symbol
+:error
+========================================
+**FREE
+target = %UCS2(source : *UTF8);
+--------------------------------------------------------------------------------
+
+========================================
+GRAPH cannot take an additional CCSID argument
+:error
+========================================
+     C                   EVAL      TARGET = %GRAPH(SOURCE : 300 : 835)
+--------------------------------------------------------------------------------
+
+========================================
+SET must name at least one setting
+:error
+========================================
+**FREE
+/SET
+--------------------------------------------------------------------------------
+
+========================================
+SET cannot change module-wide exact mode
+:error
+========================================
+     D/SET CCSID(*EXACT)
+--------------------------------------------------------------------------------
+
+========================================
+RESTORE does not accept a replacement CCSID
+:error
+========================================
+**FREE
+/RESTORE CCSID(*CHAR:37)
+--------------------------------------------------------------------------------
+
+========================================
+RESTORE does not accept a replacement time format
+:error
+========================================
+     D/RESTORE TIMFMT(*ISO)
+--------------------------------------------------------------------------------
+
+========================================
+Control DATFMT does not accept an external conversion format
+:error
+========================================
+**FREE
+ctl-opt datfmt(*longjobrun);
+--------------------------------------------------------------------------------

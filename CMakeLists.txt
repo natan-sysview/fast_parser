@@ -16,6 +16,7 @@ set(FASTPARSE_JAVA_FACES_FRONTEND_GRAMMAR_DIR "" CACHE PATH "Optional tree-sitte
 set(FASTPARSE_JAVASWING_GRAMMAR_DIR "" CACHE PATH "Optional tree-sitter-javaswing grammar directory for the Java Swing language extension")
 set(FASTPARSE_PLSQL_GRAMMAR_DIR "" CACHE PATH "Optional tree-sitter-plsql grammar directory for the PL/SQL language extension")
 set(FASTPARSE_PYTHON_GRAMMAR_DIR "" CACHE PATH "Optional tree-sitter-python grammar directory for the experimental Python language extension")
+set(FASTPARSE_RPG_GRAMMAR_DIR "" CACHE PATH "Optional vendored IBM i ILE RPG grammar directory")
 set(FASTPARSE_RUST_GRAMMAR_DIR "" CACHE PATH "Optional tree-sitter-rust grammar directory for the experimental Rust language extension")
 
 set(CMAKE_C_STANDARD 11)
@@ -167,6 +168,18 @@ if(FASTPARSE_CL_GRAMMAR_DIR)
     endif()
     target_include_directories(fastparse_language_cl PRIVATE "${FASTPARSE_CL_GRAMMAR_DIR}/src")
     fastparse_configure_language_extension(fastparse_language_cl "fastparse_language_cl")
+endif()
+
+if(FASTPARSE_RPG_GRAMMAR_DIR)
+    add_library(fastparse_language_rpg SHARED
+        "${CMAKE_CURRENT_SOURCE_DIR}/extensions/rpg/fastparse_language_rpg.c"
+        "${FASTPARSE_RPG_GRAMMAR_DIR}/src/parser.c"
+        "${FASTPARSE_RPG_GRAMMAR_DIR}/src/scanner.c")
+    if(MSVC)
+        target_compile_options(fastparse_language_rpg PRIVATE /bigobj)
+    endif()
+    target_include_directories(fastparse_language_rpg PRIVATE "${FASTPARSE_RPG_GRAMMAR_DIR}/src")
+    fastparse_configure_language_extension(fastparse_language_rpg "fastparse_language_rpg")
 endif()
 
 if(FASTPARSE_COBOL_GRAMMAR_DIR)

@@ -1,0 +1,346 @@
+================================================================================
+Free rounding, structure correlation and pointer lifetime
+================================================================================
+**FREE
+evalr(m) balanced = total / 7;
+eval-corr(eh) output.header = original.header;
+eval(h) numericValue = total + 1;
+dealloc(en) ptr;
+dsply(e) ('Result: ' + label) *ext response;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_round_assignment
+    (operation_extender
+      flags: (extender_flags))
+    target: (identifier)
+    value: (binary_expression
+      left: (identifier)
+      right: (number_literal)))
+  (free_correlation
+    (operation_extender
+      flags: (extender_flags))
+    target: (qualified_reference
+      object: (identifier)
+      member: (identifier))
+    source: (qualified_reference
+      object: (identifier)
+      member: (identifier)))
+  (free_assignment
+    (operation_extender
+      flags: (extender_flags))
+    target: (identifier)
+    value: (binary_expression
+      left: (identifier)
+      right: (number_literal)))
+  (free_deallocation
+    (operation_extender
+      flags: (extender_flags))
+    pointer: (identifier))
+  (free_display
+    (operation_extender
+      flags: (extender_flags))
+    message: (grouped_expression
+      expression: (binary_expression
+        left: (string_literal)
+        right: (identifier)))
+    queue: (special_value)
+    response: (identifier)))
+
+================================================================================
+SORTA exposes scoped subarrays, keyed arrays and multiple subfields
+================================================================================
+**FREE
+sorta(a) rows;
+sorta(d) families(i).children(*).age;
+sorta %subarr(records:2:4) %fields(lastName:firstName);
+sorta rows %fields(name:age);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_sort
+    (operation_extender
+      flags: (extender_flags))
+    array: (identifier))
+  (free_sort
+    (operation_extender
+      flags: (extender_flags))
+    keyed_array: (sort_keyed_array
+      array: (qualified_reference
+        object: (invocation
+          target: (identifier)
+          arguments: (argument_list
+            (identifier)))
+        member: (identifier))
+      key: (identifier)))
+  (free_sort
+    array: (sort_array_slice
+      array: (identifier)
+      start: (number_literal)
+      length: (number_literal))
+    keys: (sort_fields
+      key: (identifier)
+      key: (identifier)))
+  (free_sort
+    array: (identifier)
+    keys: (sort_fields
+      key: (identifier)
+      key: (identifier))))
+
+================================================================================
+Document operations distinguish targets, handlers and generator phases
+================================================================================
+**FREE
+data-into receiver %data(payload:options) %parser('PARSER':parserOpts);
+data-into %handler(process:state) %data(jsonText) %parser('PARSER');
+data-into entries(i) %data(payload) %parser('PARSER');
+data-gen *start %data(output:'doc=file') %gen('GEN');
+data-gen data %data(output:'doc=file output=continue') %gen('GEN');
+data-gen *end %data(output:'doc=file') %gen('GEN');
+xml-into result %xml(xmlDoc:'path=a');
+xml-sax(e) %handler(process:state) %xml(xmlDoc);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_data_into
+    receiver: (identifier)
+    document: (data_clause
+      value: (identifier)
+      options: (identifier))
+    parser: (parser_clause
+      implementation: (string_literal)
+      options: (identifier)))
+  (free_data_into
+    handler: (document_handler
+      procedure: (identifier)
+      context: (identifier))
+    document: (data_clause
+      value: (identifier))
+    parser: (parser_clause
+      implementation: (string_literal)))
+  (free_data_into
+    receiver: (document_array_element
+      array: (identifier)
+      index: (identifier))
+    document: (data_clause
+      value: (identifier))
+    parser: (parser_clause
+      implementation: (string_literal)))
+  (free_data_gen
+    phase: (data_generation_phase)
+    document: (data_transfer_clause
+      value: (identifier)
+      options: (string_literal))
+    generator: (generator_clause
+      implementation: (string_literal)))
+  (free_data_gen
+    source: (identifier)
+    document: (data_clause
+      value: (identifier)
+      options: (string_literal))
+    generator: (generator_clause
+      implementation: (string_literal)))
+  (free_data_gen
+    phase: (data_generation_phase)
+    document: (data_transfer_clause
+      value: (identifier)
+      options: (string_literal))
+    generator: (generator_clause
+      implementation: (string_literal)))
+  (free_xml_into
+    receiver: (identifier)
+    document: (xml_clause
+      value: (identifier)
+      options: (string_literal)))
+  (free_xml_sax
+    (operation_extender
+      flags: (extender_flags))
+    handler: (document_handler
+      procedure: (identifier)
+      context: (identifier))
+    document: (xml_clause
+      value: (identifier))))
+
+================================================================================
+Procedure cleanup preserves optional status and its own body
+================================================================================
+**FREE
+dcl-proc run;
+  return;
+  on-exit failed;
+    dealloc(n) ptr;
+end-proc;
+dcl-proc cleanup;
+  on-exit;
+    return;
+end-proc;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_procedure
+    name: (identifier)
+    body: (free_procedure_body
+      (free_flow))
+    on_exit: (free_on_exit
+      status: (identifier)
+      body: (free_body
+        (free_deallocation
+          (operation_extender
+            flags: (extender_flags))
+          pointer: (identifier)))))
+  (free_procedure
+    name: (identifier)
+    body: (free_procedure_body)
+    on_exit: (free_on_exit
+      body: (free_body
+        (free_flow)))))
+
+================================================================================
+Fixed counterparts expose traditional slots and Extended Factor 2
+================================================================================
+     C                   EVAL-CORR OUTPUT = SOURCE
+     C                   DATA-INTO OUT %DATA(TEXT) %PARSER('PARSER')
+     C                   XML-SAX   %HANDLER(PROC:STATE) %XML(XMLDOC)
+     C                   SORTA(A)  EMP(*).NAME
+     C     'GO'          DSPLY(E)  *EXT          ANSWER
+     C                   DSPLY                   ANSWER
+     C                   DEALLOC(N)              PTR
+     C                   REALLOC(E)64            PTR
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_correlation
+      opcode: (correlation_opcode)
+      target: (identifier)
+      source: (identifier)))
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_document_operation
+      opcode: (data_into_opcode)
+      receiver: (identifier)
+      document: (data_clause
+        value: (identifier))
+      parser: (parser_clause
+        implementation: (string_literal))))
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_document_operation
+      opcode: (xml_sax_opcode)
+      handler: (document_handler
+        procedure: (identifier)
+        context: (identifier))
+      document: (xml_clause
+        value: (identifier))))
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_sort
+      opcode: (sort_opcode)
+      (operation_extender
+        flags: (extender_flags))
+      keyed_array: (sort_keyed_array
+        array: (identifier)
+        key: (identifier))))
+  (fixed_named_factors
+    form: (calculation_form)
+    operation: (fixed_display
+      message: (factor_1
+        value: (fixed_operand_string))
+      opcode: (display_opcode)
+      (operation_extender
+        flags: (extender_flags))
+      queue: (factor_2
+        value: (fixed_operand_special))
+      response: (result_field
+        value: (fixed_operand_name))))
+  (fixed_named_factors
+    form: (calculation_form)
+    operation: (fixed_display
+      opcode: (display_opcode)
+      response: (result_field
+        value: (fixed_operand_name))))
+  (fixed_simple_role
+    form: (calculation_form)
+    operation: (fixed_deallocation
+      opcode: (deallocation_opcode)
+      (operation_extender
+        flags: (extender_flags))
+      pointer: (result_field
+        value: (fixed_operand_name))))
+  (fixed_simple_role
+    form: (calculation_form)
+    operation: (fixed_allocation
+      opcode: (allocation_opcode)
+      (operation_extender
+        flags: (extender_flags))
+      size: (factor_2
+        value: (fixed_operand_number))
+      pointer: (result_field
+        value: (fixed_operand_name)))))
+
+================================================================================
+EVALR cannot use compound assignment
+:error
+================================================================================
+**FREE
+evalr x += y;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+DATA-INTO requires a parser rather than any built-in
+:error
+================================================================================
+**FREE
+data-into output %data(doc) %gen('GEN');
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+DATA-GEN START requires document options
+:error
+================================================================================
+**FREE
+data-gen *start %data(file) %gen('GEN');
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+XML-SAX requires a handler
+:error
+================================================================================
+**FREE
+xml-sax result %xml(doc);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+ON-EXIT is not a top-level statement
+:error
+================================================================================
+**FREE
+on-exit failed;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+DEALLOC rejects unrelated extenders
+:error
+================================================================================
+**FREE
+dealloc(h) ptr;
+--------------------------------------------------------------------------------

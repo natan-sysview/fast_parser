@@ -1,0 +1,132 @@
+================================================================================
+Input record selection and alternative record indicator
+================================================================================
+     IMEMBER    NS  12   03NCA
+     I         OR   13   04 CB
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_input_spec
+    (fixed_input_record
+      name: (input_record_name)
+      record_sequence: (input_record_sequence)
+      record_indicator: (input_record_indicator)
+      selector: (input_record_selector
+        position: (input_selector_position)
+        negation: (input_selector_negation)
+        part: (input_selector_part)
+        character: (input_selector_character))))
+  (fixed_input_spec
+    (fixed_input_record_link
+      operator: (io_logical_link)
+      record_indicator: (input_record_indicator)
+      selector: (input_record_selector
+        position: (input_selector_position)
+        part: (input_selector_part)
+        character: (input_selector_character)))))
+
+================================================================================
+Program described input field and external field rename
+================================================================================
+     I                        *USA/D   10   19  LAST_SALE     L1M1
+     I              OLD_NAME                    NEW_NAME            36
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_input_spec
+    (fixed_input_field
+      attributes: (input_data_attributes)
+      separator: (input_datetime_separator)
+      format: (input_data_format)
+      from: (input_from_position)
+      to: (input_to_position)
+      name: (input_field_name)
+      control: (input_control_level)
+      matching: (input_matching_field)))
+  (fixed_input_spec
+    (fixed_input_field
+      external_name: (input_external_field)
+      name: (input_field_name)
+      positive: (input_positive_indicator))))
+
+================================================================================
+Output exception record keeps each condition and spacing control
+================================================================================
+     OREPORT    EADDN10 12   PRINTIT     1  2  3  4
+     O         AND   30
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_output_spec
+    (fixed_output_record
+      target: (output_record_name)
+      type: (output_record_type)
+      action: (output_record_action)
+      indicator: (output_condition_indicator
+        negation: (output_condition_negation)
+        value: (output_condition_value))
+      indicator: (output_condition_indicator
+        value: (output_condition_value))
+      exception: (output_exception_name)
+      space_before: (output_space_before)
+      space_after: (output_space_after)
+      skip_before: (output_skip_before)
+      skip_after: (output_skip_after)))
+  (fixed_output_spec
+    (fixed_output_record_link
+      operator: (io_logical_link)
+      indicator: (output_condition_indicator
+        value: (output_condition_value)))))
+
+================================================================================
+Output field distinguishes end position and WORKSTN format name length
+================================================================================
+     O              N10      TOTAL         JB    15
+     O                                           K6 'PANEL1'
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_output_spec
+    (fixed_output_field
+      indicator: (output_condition_indicator
+        negation: (output_condition_negation)
+        value: (output_condition_value))
+      name: (output_field_name)
+      edit_code: (output_edit_code)
+      blank_after: (output_blank_after)
+      end_position: (output_end_position)))
+  (fixed_output_spec
+    (fixed_output_field
+      format_name_length: (output_format_name_length)
+      format_or_constant: (output_format_text))))
+
+================================================================================
+An invalid output field end position cannot be consumed as a layout
+:error
+================================================================================
+     O                       TOTAL               ZZ
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A subsequent output record can inherit its file name
+================================================================================
+     OREPORT    E            HEAD
+     O          E            DETAIL
+     O                       TITLE
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_output_spec
+    (fixed_output_record
+      target: (output_record_name)
+      type: (output_record_type)
+      exception: (output_exception_name)))
+  (fixed_output_spec
+    (fixed_output_record
+      type: (output_record_type)
+      exception: (output_exception_name)))
+  (fixed_output_spec
+    (fixed_output_field
+      name: (output_field_name))))
