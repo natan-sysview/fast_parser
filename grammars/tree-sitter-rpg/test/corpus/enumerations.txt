@@ -1,0 +1,548 @@
+================================================================================
+Untyped enum owns explicit and shorthand constants, optional closing name and uses
+================================================================================
+**FREE
+dcl-c outside const(42);
+dcl-enum empty;
+end-enum;
+dcl-enum Sizes qualified;
+  tiny -1;
+  system_object const(10);
+  dcl-c leave 12;
+end-enum Sizes;
+dcl-s library char(Sizes.system_object);
+ok = size in Sizes;
+for-each entry in Sizes;
+  dsply entry;
+endfor;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_constant_declaration
+    name: (identifier)
+    value: (constant_clause
+      value: (number_literal)))
+  (free_enumeration
+    name: (identifier)
+    end: (enumeration_end))
+  (free_enumeration
+    name: (identifier)
+    qualification: (enumeration_qualification)
+    member: (free_enumeration_constant
+      name: (identifier)
+      value: (signed_definition_number
+        number: (number_literal)))
+    member: (free_enumeration_constant
+      name: (identifier)
+      value: (constant_clause
+        value: (number_literal)))
+    member: (free_enumeration_constant
+      name: (identifier)
+      value: (number_literal))
+    end: (enumeration_end
+      end_name: (identifier)))
+  (free_variable_declaration
+    name: (identifier)
+    type: (free_data_type
+      kind: (data_type_name)
+      length: (qualified_reference
+        object: (identifier)
+        member: (identifier))))
+  (free_assignment
+    target: (identifier)
+    value: (membership_expression
+      element: (identifier)
+      collection: (identifier)))
+  (free_for_each
+    element: (identifier)
+    collection: (identifier)
+    body: (free_body
+      (free_display
+        message: (identifier)))))
+
+================================================================================
+Typed enums expose lengths, precision, format, CCSID and explicit default
+================================================================================
+**FREE
+ctl-opt ccsid(*exact);
+dcl-enum State varchar(3 : 2) qualified ccsid(37);
+  good 'OK';
+  bad const('BAD') dft;
+end-enum State;
+dcl-enum Delta packed(5 : 2);
+  baseline +0.25;
+end-enum;
+dcl-enum Day date(*iso);
+  jan1 d'2026-01-01';
+end-enum;
+dcl-enum Stamp timestamp(9);
+  created z'2026-01-01-00.00.00.000000000';
+end-enum;
+dcl-enum Enabled ind;
+  yes '1';
+  no '0' dft;
+end-enum;
+dcl-s current like(State) inz(State.bad);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_control
+    attribute: (control_ccsid_exact
+      mode: (ccsid_policy)))
+  (free_enumeration
+    name: (identifier)
+    type: (enumeration_type
+      kind: (data_type_name)
+      length: (number_literal)
+      prefix_size: (varying_prefix_size))
+    qualification: (enumeration_qualification)
+    ccsid: (enumeration_ccsid
+      value: (number_literal))
+    member: (free_enumeration_constant
+      name: (identifier)
+      value: (string_literal))
+    member: (free_enumeration_constant
+      name: (identifier)
+      value: (constant_clause
+        value: (string_literal))
+      default: (enumeration_default))
+    end: (enumeration_end
+      end_name: (identifier)))
+  (free_enumeration
+    name: (identifier)
+    type: (enumeration_type
+      kind: (data_type_name)
+      digits: (number_literal)
+      decimals: (number_literal))
+    member: (free_enumeration_constant
+      name: (identifier)
+      value: (signed_definition_number
+        number: (number_literal)))
+    end: (enumeration_end))
+  (free_enumeration
+    name: (identifier)
+    type: (enumeration_type
+      kind: (data_type_name)
+      format: (date_format
+        name: (storage_datetime_format_name)))
+    member: (free_enumeration_constant
+      name: (identifier)
+      value: (string_literal))
+    end: (enumeration_end))
+  (free_enumeration
+    name: (identifier)
+    type: (enumeration_type
+      kind: (data_type_name)
+      fractional_seconds: (number_literal))
+    member: (free_enumeration_constant
+      name: (identifier)
+      value: (string_literal))
+    end: (enumeration_end))
+  (free_enumeration
+    name: (identifier)
+    type: (enumeration_type
+      kind: (data_type_name))
+    member: (free_enumeration_constant
+      name: (identifier)
+      value: (string_literal))
+    member: (free_enumeration_constant
+      name: (identifier)
+      value: (string_literal)
+      default: (enumeration_default))
+    end: (enumeration_end))
+  (free_variable_declaration
+    name: (identifier)
+    type: (definition_like
+      source: (identifier))
+    attribute: (definition_initialization
+      value: (qualified_reference
+        object: (identifier)
+        member: (identifier)))))
+
+================================================================================
+RPG enum in traditional source owns fixed constants, continuations and COPY branches
+================================================================================
+       dcl-enum Bytes char(1) ccsid(*hex) qualified;
+00100D NEWLINE         C                   X'15'
+     D CARRIAGE_RETURN...
+     D                 C
+     D                                     CONST(X'0D')
+     D                                     DFT
+      /IF DEFINED(EXTRA)
+      /COPY MYLIB/QRPGLESRC,EXTRABYTES
+      /ELSE
+     D LINEFEED        C                   X'25'
+      /ENDIF
+       end-enum Bytes;
+     D OUTSIDE         C                   X'00'
+--------------------------------------------------------------------------------
+
+(source_file
+  (free_enumeration
+    name: (identifier)
+    type: (enumeration_type
+      kind: (data_type_name)
+      length: (number_literal))
+    ccsid: (enumeration_ccsid
+      value: (special_value))
+    qualification: (enumeration_qualification)
+    member: (fixed_enumeration_constant
+      sequence: (sequence_area)
+      name: (definition_name)
+      kind: (fixed_enumeration_constant_kind)
+      value: (string_literal))
+    member: (fixed_named_enumeration_constant
+      name_parts: (continued_definition_name
+        part: (fixed_definition_name_line
+          name: (name_fragment)))
+      definition: (fixed_enumeration_constant
+        kind: (fixed_enumeration_constant_kind)
+        value: (constant_clause
+          value: (string_literal))
+        default: (enumeration_default)))
+    (compiler_if_group
+      branch: (compiler_if_branch
+        header: (compiler_if_header
+          condition: (compiler_defined_condition
+            symbol: (identifier)))
+        body: (compiler_branch_body
+          (compiler_directive
+            (include_directive
+              kind: (include_directive_kind)
+              target: (include_member
+                library: (object_name)
+                source_file: (object_name)
+                member: (object_name))))))
+      branch: (compiler_else_branch
+        header: (compiler_else_header)
+        body: (compiler_branch_body
+          member: (fixed_enumeration_constant
+            name: (definition_name)
+            kind: (fixed_enumeration_constant_kind)
+            value: (string_literal))))
+      end: (compiler_endif))
+    end: (enumeration_end
+      end_name: (identifier)))
+  (fixed_definition_spec
+    name: (definition_name)
+    kind: (definition_type)
+    constant: (initializer
+      (string_literal))))
+
+================================================================================
+Other allowed enum types expose their own length, digits, bytes or format
+================================================================================
+**FREE
+ctl-opt ccsid(*exact);
+dcl-enum Graphic graph(2) ccsid(300);
+  horizontal g'ABCD';
+end-enum;
+dcl-enum VaryingGraphic vargraph(2 : 4) ccsid(300);
+  vertical g'EFGH';
+end-enum;
+dcl-enum Wide ucs2(3);
+  one u'0031';
+end-enum;
+dcl-enum VaryingWide varucs2(3 : 4) ccsid(13488);
+  two u'0032';
+end-enum;
+dcl-enum UnsignedValue uns(5);
+  one 1;
+end-enum;
+dcl-enum BinaryDecimal bindec(4 : 2);
+  measured 1.25;
+end-enum;
+dcl-enum ZonedDecimal zoned(7);
+  quantity 100;
+end-enum;
+dcl-enum FloatingPoint float(8);
+  measured 1.25E+5;
+end-enum;
+dcl-enum TimeOfDay time(*hms);
+  start t'12.01.31';
+end-enum;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_control
+    attribute: (control_ccsid_exact
+      mode: (ccsid_policy)))
+  (free_enumeration
+    name: (identifier)
+    type: (enumeration_type
+      kind: (data_type_name)
+      length: (number_literal))
+    ccsid: (enumeration_ccsid
+      value: (number_literal))
+    member: (free_enumeration_constant
+      name: (identifier)
+      value: (string_literal))
+    end: (enumeration_end))
+  (free_enumeration
+    name: (identifier)
+    type: (enumeration_type
+      kind: (data_type_name)
+      length: (number_literal)
+      prefix_size: (varying_prefix_size))
+    ccsid: (enumeration_ccsid
+      value: (number_literal))
+    member: (free_enumeration_constant
+      name: (identifier)
+      value: (string_literal))
+    end: (enumeration_end))
+  (free_enumeration
+    name: (identifier)
+    type: (enumeration_type
+      kind: (data_type_name)
+      length: (number_literal))
+    member: (free_enumeration_constant
+      name: (identifier)
+      value: (string_literal))
+    end: (enumeration_end))
+  (free_enumeration
+    name: (identifier)
+    type: (enumeration_type
+      kind: (data_type_name)
+      length: (number_literal)
+      prefix_size: (varying_prefix_size))
+    ccsid: (enumeration_ccsid
+      value: (number_literal))
+    member: (free_enumeration_constant
+      name: (identifier)
+      value: (string_literal))
+    end: (enumeration_end))
+  (free_enumeration
+    name: (identifier)
+    type: (enumeration_type
+      kind: (data_type_name)
+      digits: (number_literal))
+    member: (free_enumeration_constant
+      name: (identifier)
+      value: (number_literal))
+    end: (enumeration_end))
+  (free_enumeration
+    name: (identifier)
+    type: (enumeration_type
+      kind: (data_type_name)
+      digits: (number_literal)
+      decimals: (number_literal))
+    member: (free_enumeration_constant
+      name: (identifier)
+      value: (number_literal))
+    end: (enumeration_end))
+  (free_enumeration
+    name: (identifier)
+    type: (enumeration_type
+      kind: (data_type_name)
+      digits: (number_literal))
+    member: (free_enumeration_constant
+      name: (identifier)
+      value: (number_literal))
+    end: (enumeration_end))
+  (free_enumeration
+    name: (identifier)
+    type: (enumeration_type
+      kind: (data_type_name)
+      bytes: (number_literal))
+    member: (free_enumeration_constant
+      name: (identifier)
+      value: (number_literal))
+    end: (enumeration_end))
+  (free_enumeration
+    name: (identifier)
+    type: (enumeration_type
+      kind: (data_type_name)
+      format: (time_format
+        name: (storage_datetime_format_name)))
+    member: (free_enumeration_constant
+      name: (identifier)
+      value: (string_literal))
+    end: (enumeration_end)))
+
+================================================================================
+Enumeration is a declaration in a local procedure
+================================================================================
+**FREE
+dcl-proc Local;
+  dcl-enum Errors int(10) qualified;
+    none 0 dft;
+  end-enum;
+  dcl-s current like(Errors);
+  current = Errors.none;
+end-proc;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_procedure
+    name: (identifier)
+    body: (free_procedure_body
+      declaration: (free_enumeration
+        name: (identifier)
+        type: (enumeration_type
+          kind: (data_type_name)
+          digits: (number_literal))
+        qualification: (enumeration_qualification)
+        member: (free_enumeration_constant
+          name: (identifier)
+          value: (number_literal)
+          default: (enumeration_default))
+        end: (enumeration_end))
+      declaration: (free_variable_declaration
+        name: (identifier)
+        type: (definition_like
+          source: (identifier)))
+      (free_assignment
+        target: (identifier)
+        value: (qualified_reference
+          object: (identifier)
+          member: (identifier))))))
+
+================================================================================
+Enumeration rejects an empty typed body
+:error
+================================================================================
+**FREE
+dcl-enum absent int(10);
+end-enum;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Enumeration rejects a non-enumerable data type
+:error
+================================================================================
+**FREE
+dcl-enum handles pointer;
+  value 1;
+end-enum;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Enumeration rejects CCSID on a numeric type
+:error
+================================================================================
+**FREE
+dcl-enum count int(10) ccsid(37);
+  one 1;
+end-enum;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Enumeration rejects an executable member
+:error
+================================================================================
+**FREE
+dcl-enum values;
+  callp run();
+end-enum;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Enumeration rejects a figurative value
+:error
+================================================================================
+**FREE
+dcl-enum values;
+  zero *zeros;
+end-enum;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Enumeration rejects an address builtin
+:error
+================================================================================
+**FREE
+dcl-enum locations;
+  work_address const(%addr(storage));
+end-enum;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Enumeration rejects a procedure address builtin
+:error
+================================================================================
+**FREE
+dcl-enum locations;
+  routine %paddr('Routine');
+end-enum;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Enumeration rejects a fixed non-constant definition
+:error
+================================================================================
+       dcl-enum values;
+     D WRONG           S                   CONST('X')
+       end-enum;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Enumeration requires a member value
+:error
+================================================================================
+**FREE
+dcl-enum values;
+  invalid;
+end-enum;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Enumeration requires its closing statement
+:error
+================================================================================
+**FREE
+dcl-enum values;
+  one 1;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+COPYILE enum constants can parse without inventing an enumeration owner
+================================================================================
+     D BYTE_ZERO       C                   CONST(X'00') DFT
+     D BYTE_ONE        C                   X'01'
+       dcl-c ByteTwo const(X'02');
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_definition_spec
+    name: (definition_name)
+    kind: (definition_type)
+    attribute: (constant_clause
+      value: (string_literal))
+    attribute: (enumeration_default))
+  (fixed_definition_spec
+    name: (definition_name)
+    kind: (definition_type)
+    constant: (initializer
+      (string_literal)))
+  (free_constant_declaration
+    name: (identifier)
+    value: (constant_clause
+      value: (string_literal))))

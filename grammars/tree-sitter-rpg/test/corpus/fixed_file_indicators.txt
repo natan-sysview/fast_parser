@@ -1,0 +1,246 @@
+================================================================================
+Fixed file operations map indicator slots to outcome roles
+================================================================================
+     CN06  ORDERKEY      CHAIN     ORDERS        BUFFER               0102  // locate the record
+     C     ORDERKEY      SETLL     ORDERS                             030405
+     C     ORDERKEY      SETGT     ORDERS                             0607
+     C                   READE     ORDERS        BUFFER                 0809
+     C     ORDERKEY      READPE    ORDERS                               1011
+     C                   READ      ORDERS                               1213
+     C                   READP     ORDERS                               1415
+     C                   READC     SFLREC                                 16
+     C                   WRITE     SFLREC                                 17
+     C     ORDERKEY      DELETE    ORDERS                             1819
+     C                   UPDATE    ORDERS        BUFFER                 20
+     C                   EXFMT     SCREEN                               21
+     C                   OPEN      ORDERS                               22
+     C                   CLOSE     ORDERS                               23
+     C                   FEOD      ORDERS                               24
+     C     STATION       ACQ       SCREEN                               25
+     C     STATION       REL       SCREEN                               26
+     C                   UNLOCK    ORDERS                               27
+     C     FIRST         COMP      SECOND                             282930
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_calculation
+    form: (calculation_form)
+    control: (control_level)
+    condition: (conditioning_indicator)
+    factor_1: (factor_1
+      value: (fixed_operand_name))
+    operation: (fixed_keyed_io
+      opcode: (keyed_opcode)
+      file: (factor_2
+        value: (fixed_operand_name))
+      result: (result_field
+        value: (fixed_operand_name))
+      not_found: (file_not_found_indicator)
+      error: (file_error_indicator)
+      comment: (traditional_trailing_comment)))
+  (fixed_calculation
+    form: (calculation_form)
+    factor_1: (factor_1
+      value: (fixed_operand_name))
+    operation: (fixed_keyed_io
+      opcode: (keyed_opcode)
+      file: (factor_2
+        value: (fixed_operand_name))
+      not_found: (file_not_found_indicator)
+      error: (file_error_indicator)
+      equal: (file_equal_indicator)))
+  (fixed_calculation
+    form: (calculation_form)
+    factor_1: (factor_1
+      value: (fixed_operand_name))
+    operation: (fixed_keyed_io
+      opcode: (keyed_opcode)
+      file: (factor_2
+        value: (fixed_operand_name))
+      not_found: (file_not_found_indicator)
+      error: (file_error_indicator)))
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_keyed_io
+      opcode: (keyed_opcode)
+      file: (factor_2
+        value: (fixed_operand_name))
+      result: (result_field
+        value: (fixed_operand_name))
+      error: (file_error_indicator)
+      eof: (file_end_indicator)))
+  (fixed_calculation
+    form: (calculation_form)
+    factor_1: (factor_1
+      value: (fixed_operand_name))
+    operation: (fixed_keyed_io
+      opcode: (keyed_opcode)
+      file: (factor_2
+        value: (fixed_operand_name))
+      error: (file_error_indicator)
+      bof: (file_beginning_indicator)))
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_file_io
+      opcode: (file_io_opcode)
+      target: (factor_2
+        value: (fixed_operand_name))
+      error: (file_error_indicator)
+      eof: (file_end_indicator)))
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_file_io
+      opcode: (file_io_opcode)
+      target: (factor_2
+        value: (fixed_operand_name))
+      error: (file_error_indicator)
+      bof: (file_beginning_indicator)))
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_file_io
+      opcode: (file_io_opcode)
+      target: (factor_2
+        value: (fixed_operand_name))
+      eof: (file_end_indicator)))
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_file_io
+      opcode: (file_io_opcode)
+      target: (factor_2
+        value: (fixed_operand_name))
+      eof: (file_end_indicator)))
+  (fixed_calculation
+    form: (calculation_form)
+    factor_1: (factor_1
+      value: (fixed_operand_name))
+    operation: (fixed_file_io
+      opcode: (file_io_opcode)
+      target: (factor_2
+        value: (fixed_operand_name))
+      not_found: (file_not_found_indicator)
+      error: (file_error_indicator)))
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_record_output
+      opcode: (record_output_opcode)
+      format: (factor_2
+        value: (fixed_operand_name))
+      data: (result_field
+        value: (fixed_operand_name))
+      error: (file_error_indicator)))
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_record_output
+      opcode: (record_output_opcode)
+      format: (factor_2
+        value: (fixed_operand_name))
+      error: (file_error_indicator)))
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_file_io
+      opcode: (file_io_opcode)
+      target: (factor_2
+        value: (fixed_operand_name))
+      error: (file_error_indicator)))
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_file_io
+      opcode: (file_io_opcode)
+      target: (factor_2
+        value: (fixed_operand_name))
+      error: (file_error_indicator)))
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_file_io
+      opcode: (file_io_opcode)
+      target: (factor_2
+        value: (fixed_operand_name))
+      error: (file_error_indicator)))
+  (fixed_calculation
+    form: (calculation_form)
+    factor_1: (factor_1
+      value: (fixed_operand_name))
+    operation: (fixed_file_io
+      opcode: (file_io_opcode)
+      target: (factor_2
+        value: (fixed_operand_name))
+      error: (file_error_indicator)))
+  (fixed_calculation
+    form: (calculation_form)
+    factor_1: (factor_1
+      value: (fixed_operand_name))
+    operation: (fixed_file_io
+      opcode: (file_io_opcode)
+      target: (factor_2
+        value: (fixed_operand_name))
+      error: (file_error_indicator)))
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_file_io
+      opcode: (file_io_opcode)
+      target: (factor_2
+        value: (fixed_operand_name))
+      error: (file_error_indicator)))
+  (fixed_named_factors
+    form: (calculation_form)
+    operation: (fixed_compare
+      left: (factor_1
+        value: (fixed_operand_name))
+      opcode: (compare_opcode)
+      right: (factor_2
+        value: (fixed_operand_name))
+      greater: (high_indicator)
+      less: (low_indicator)
+      equal: (equal_indicator))))
+
+================================================================================
+CHAIN does not use the equal slot
+:error
+================================================================================
+     C     ORDERKEY      CHAIN     ORDERS                                 01
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+READE does not use the high slot
+:error
+================================================================================
+     C     ORDERKEY      READE     ORDERS                             01
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+SETGT does not accept an equal indicator
+:error
+================================================================================
+     C     ORDERKEY      SETGT     ORDERS                                 01
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+DELETE does not use the boundary slot
+:error
+================================================================================
+     C     ORDERKEY      DELETE    ORDERS                                 01
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+An error-only file opcode cannot use the high slot
+:error
+================================================================================
+     C                   UPDATE    ORDERS                             01
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A sequential read cannot report not found through the high slot
+:error
+================================================================================
+     C                   READP     ORDERS                             01
+--------------------------------------------------------------------------------

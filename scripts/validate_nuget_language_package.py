@@ -73,6 +73,89 @@ Console.WriteLine(parser.Version);
 Console.WriteLine(parser.LibraryPath);
 '''
 
+RPG_PROGRAM = r'''using FastParse;
+
+using var parser = new FastParseClient();
+if (parser.LanguageAvailable("rpg") || parser.LoadBundledLanguage("rpg").Language != "rpg" ||
+    !parser.LanguageAvailable("rpg"))
+{
+    throw new InvalidOperationException("RPG must load from its extension package");
+}
+
+var options = new ParseOptions
+{
+    Language = "rpg",
+    Format = FastParseFormat.Binary,
+    Normalization = FastParseNormalization.AutoSafe,
+    Fields = FastParseField.Rule | FastParseField.Diagnostics,
+};
+
+byte[] Check(string name, string source, params string[] rules)
+{
+    var bytes = System.Text.Encoding.UTF8.GetBytes(source);
+    var document = FastParseMessagePack.Decode(parser.ParseBytes(bytes, options).Data);
+    if (document.HasErrors != false || document.ErrorNodeCount != 0 || document.MissingNodeCount != 0 ||
+        rules.Any(rule => !document.Nodes.Any(node => node.Rule == rule)))
+    {
+        throw new InvalidOperationException($"{name}: unexpected MessagePack tree or diagnostics");
+    }
+    return bytes;
+}
+
+Check("Fixed RPGLE", "     Ddue              S               D   DATFMT(*MDY&)\r\n" +
+    "     C                   EVAL      RESULT = %UCS2(NAME :\r\n" +
+    "     C                             *UTF16)\r\n",
+    "definition_date_format", "ucs2_conversion_arguments");
+Check("Free RPGLE", "**FREE\ndcl-s due date(*ISO-);\n" +
+    "buffer = %CHAR(due : *ISO0);\n", "date_format", "character_conversion_arguments");
+var copybook = Check("COPYILE", "**FREE\r\n/SET CCSID(*CHAR:37) DATFMT(*YMD-)\r\n" +
+    "dcl-s due date;\r\n/RESTORE CCSID(*CHAR) DATFMT\r\n",
+    "compiler_set_defaults", "default_date_format", "compiler_restore_defaults");
+
+var queryPath = Path.Combine(AppContext.BaseDirectory, "fastparse", "languages", "rpg", "queries", "references.scm");
+var captureResult = parser.QueryBytes(copybook, File.ReadAllText(queryPath), new QueryOptions
+{
+    Language = "rpg",
+    Format = FastParseFormat.Json,
+    Fields = FastParseField.CaptureName | FastParseField.Text,
+});
+using var queryResult = captureResult.JsonDocument();
+bool linked = queryResult.RootElement.GetProperty("matches").EnumerateArray().Any(match =>
+{
+    var captures = match.GetProperty("captures").EnumerateArray()
+        .ToDictionary(capture => capture.GetProperty("name").GetString()!, capture => capture.GetProperty("text").GetString());
+    return captures.GetValueOrDefault("default_format.name") == "*YMD" &&
+        captures.GetValueOrDefault("default_format.separator") == "-";
+});
+if (!linked)
+{
+    throw new InvalidOperationException("RPG query did not return the copybook's format and separator together");
+}
+
+var invalid = "**FREE\ndcl-s due date(*HMS:);\n"u8.ToArray();
+var bad = FastParseMessagePack.Decode(parser.ParseBytes(invalid, options).Data);
+if (bad.HasErrors != true || (bad.ErrorNodeCount ?? 0) + (bad.MissingNodeCount ?? 0) == 0)
+{
+    throw new InvalidOperationException("RPG did not diagnose an invalid date format");
+}
+
+var diagnostics = parser.ParseBytes(invalid, new ParseOptions
+{
+    Language = "rpg",
+    Format = FastParseFormat.Diagnostics,
+});
+using var diagnosticsJson = diagnostics.JsonDocument();
+if (!diagnosticsJson.RootElement.GetProperty("hasErrors").GetBoolean() ||
+    diagnosticsJson.RootElement.TryGetProperty("nodes", out _))
+{
+    throw new InvalidOperationException("RPG diagnostics-only output is incorrect");
+}
+
+Console.WriteLine("FastParser language NuGet smoke OK");
+Console.WriteLine(parser.Version);
+Console.WriteLine(parser.LibraryPath);
+'''
+
 PYTHON_PROGRAM = r'''using FastParse;
 
 using var parser = new FastParseClient();
@@ -654,12 +737,15 @@ def validate_package_layout(language_package: Path, language: str, require_all_r
     if language == "cl":
         for query in ("control-flow.scm", "branch-ownership.scm"):
             required.add(f"contentFiles/any/any/fastparse/languages/cl/queries/{query}")
+    if language == "rpg":
+        for query in ("references.scm", "highlights.scm"):
+            required.add(f"contentFiles/any/any/fastparse/languages/rpg/queries/{query}")
     introspection_name = f"contentFiles/any/any/fastparse/languages/{language}/grammar/introspection.json"
     with zipfile.ZipFile(language_package) as zf:
         names = set(zf.namelist())
         descriptor = json.loads(zf.read(introspection_name)) if introspection_name in names else None
-        if language == "cl":
-            manifest_name = "contentFiles/any/any/fastparse/languages/cl/manifest.json"
+        if language in {"cl", "rpg"}:
+            manifest_name = f"contentFiles/any/any/fastparse/languages/{language}/manifest.json"
             if manifest_name in names:
                 platforms = set(json.loads(zf.read(manifest_name))["platforms"])
                 assets = {
@@ -667,7 +753,7 @@ def validate_package_layout(language_package: Path, language: str, require_all_r
                     if entry.startswith("runtimes/") and "/native/" in entry
                 }
                 if platforms != assets:
-                    raise AssertionError("CL manifest platforms do not match the packaged native assets")
+                    raise AssertionError(f"{language} manifest platforms do not match the packaged native assets")
     missing = sorted(required - names)
     if missing:
         raise AssertionError(f"language NuGet package missing entries: {', '.join(missing)}")
@@ -733,6 +819,8 @@ def main() -> int:
         )
         if args.language == "cl":
             program = CL_PROGRAM
+        elif args.language == "rpg":
+            program = RPG_PROGRAM
         elif args.language == "java-frameworks":
             program = JAVA_FRAMEWORKS_PROGRAM
         elif args.language == "javaswing":

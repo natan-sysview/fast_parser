@@ -1,0 +1,256 @@
+================================================================================
+Fixed and free calls keep target types, parameter ownership and call outcomes
+================================================================================
+     C                   CALL(E)   PAY/POST
+     C     RETURNED      PARM      SOURCE        ARG_ONE
+     C* Comment belongs to the contiguous argument block
+     C                   PARM                    ARG_TWO
+     C                   CALL      'Refresh'     REFARGS                2122
+     C     REFARGS       PLIST
+     C                   PARM                    STATUS
+     C                   CALLB(ED) state.ptr
+     C                   CALLB(D)  'FindSet'                            2324
+     C                   CALLP(ME) reset
+     C                   CALLP(R)  refresh(fetch(count):
+     C                             *OMIT)
+       callp(er) sync(*oMiT: payload);
+       recover();
+       value = calculate(*OMIT: enabled);
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_call_statement
+    form: (calculation_form)
+    operation: (fixed_call
+      opcode: (program_call_opcode)
+      (operation_extender
+        flags: (extender_flags))
+      target: (factor_2
+        value: (fixed_library_reference
+          library: (fixed_operand_name)
+          object: (fixed_operand_name))))
+    argument: (fixed_parameter_line
+      form: (calculation_form)
+      from_parameter: (factor_1
+        value: (fixed_operand_name))
+      opcode: (parm_opcode)
+      to_parameter: (factor_2
+        value: (fixed_operand_name))
+      parameter: (result_field
+        value: (fixed_operand_name)))
+    (parameter_gap)
+    (parameter_gap)
+    argument: (fixed_parameter_line
+      form: (calculation_form)
+      opcode: (parm_opcode)
+      parameter: (result_field
+        value: (fixed_operand_name))))
+  (fixed_call_statement
+    form: (calculation_form)
+    operation: (fixed_call
+      opcode: (program_call_opcode)
+      target: (factor_2
+        value: (fixed_operand_string))
+      parameter_list: (result_field
+        value: (fixed_operand_name))
+      error: (call_error_indicator)
+      last_record: (call_last_record_indicator)))
+  (fixed_parameter_list
+    form: (calculation_form)
+    name: (factor_1
+      value: (fixed_operand_name))
+    opcode: (plist_opcode)
+    parameter: (fixed_parameter_line
+      form: (calculation_form)
+      opcode: (parm_opcode)
+      parameter: (result_field
+        value: (fixed_operand_name))))
+  (fixed_call_statement
+    form: (calculation_form)
+    operation: (fixed_call
+      opcode: (bound_call_opcode)
+      (operation_extender
+        flags: (extender_flags))
+      target: (factor_2
+        value: (fixed_qualified_operand
+          object: (fixed_operand_name)
+          member: (fixed_operand_name)))))
+  (fixed_call_statement
+    form: (calculation_form)
+    operation: (fixed_call
+      opcode: (bound_call_opcode)
+      (operation_extender
+        flags: (extender_flags))
+      target: (factor_2
+        value: (fixed_operand_string))
+      error: (call_error_indicator)
+      last_record: (call_last_record_indicator)))
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_procedure_call
+      opcode: (procedure_call_opcode)
+      (operation_extender
+        flags: (extender_flags))
+      invocation: (invocation
+        target: (identifier))))
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_procedure_call
+      opcode: (procedure_call_opcode)
+      (operation_extender
+        flags: (extender_flags))
+      invocation: (invocation
+        target: (identifier)
+        arguments: (argument_list
+          (invocation
+            target: (identifier)
+            arguments: (argument_list
+              (identifier)))
+          omitted: (omitted_call_argument)))))
+  (free_call
+    opcode: (free_procedure_call_opcode)
+    (operation_extender
+      flags: (extender_flags))
+    invocation: (invocation
+      target: (identifier)
+      arguments: (argument_list
+        omitted: (omitted_call_argument)
+        (identifier))))
+  (free_call
+    invocation: (invocation
+      target: (identifier)))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (identifier)
+      arguments: (argument_list
+        omitted: (omitted_call_argument)
+        (identifier)))))
+
+================================================================================
+A program call cannot have the bound-call descriptor extender
+:error
+================================================================================
+     C                   CALL(D)   PGM
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A bound call does not take a library/program target
+:error
+================================================================================
+     C                   CALLB     PAY/POST
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A CALL header does not use traditional Factor 1
+:error
+================================================================================
+     C     WRONG         CALL      PGM
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A call cannot specify both a named parameter list and inline PARM
+:error
+================================================================================
+     C                   CALL      'POST'        ARGS
+     C                   PARM                    VALUE
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A bound call cannot use positions 71 and 72 as an indicator
+:error
+================================================================================
+     C                   CALLB     'FindSet'                          31
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A free CALLP needs parentheses even with no parameters
+:error
+================================================================================
+**FREE
+callp reset;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A CALLP does not take both precision extenders
+:error
+================================================================================
+**FREE
+callp(mr) reset();
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+CALLP requires a prototype name rather than a builtin
+:error
+================================================================================
+**FREE
+callp %char(20);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+An omitted argument is not a standalone value
+:error
+================================================================================
+**FREE
+value = *omit;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+An omitted argument cannot be part of an operand expression
+:error
+================================================================================
+**FREE
+sync(*omit + 1);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+NOPASS is a declaration option, not a supplied argument
+:error
+================================================================================
+**FREE
+sync(*nopass);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A builtin does not take an omitted prototype argument
+:error
+================================================================================
+**FREE
+value = %char(*omit);
+--------------------------------------------------------------------------------
+
+================================================================================
+A program call cannot combine the error extender and error indicator
+:error
+================================================================================
+     C                   CALL(E)   PGM                                  31
+--------------------------------------------------------------------------------
+
+================================================================================
+A bound call with operational descriptors still cannot use both error mechanisms
+:error
+================================================================================
+     C                   CALLB(DE) PGM                                  31
+--------------------------------------------------------------------------------

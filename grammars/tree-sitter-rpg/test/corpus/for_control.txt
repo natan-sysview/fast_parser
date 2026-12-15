@@ -1,0 +1,40 @@
+================================================================================
+The fixed FOR exposes its index and optional clauses in both orders
+================================================================================
+     C                   FOR       i = startAt BY 2 TO finishAt
+     C                   ENDFOR
+     C                   FOR       j DOWNTO first BY stepSize
+     C                   ENDFOR
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_for
+    header: (fixed_for_header
+      form: (calculation_form)
+      opcode: (for_opcode)
+      index: (identifier)
+      start: (identifier)
+      step: (number_literal)
+      limit: (identifier))
+    end: (fixed_for_end
+      form: (calculation_form)
+      opcode: (endfor_opcode)))
+  (fixed_for
+    header: (fixed_for_header
+      form: (calculation_form)
+      opcode: (for_opcode)
+      index: (identifier)
+      limit: (identifier)
+      step: (identifier))
+    end: (fixed_for_end
+      form: (calculation_form)
+      opcode: (endfor_opcode))))
+
+================================================================================
+A free FOR cannot specify two step clauses
+:error
+================================================================================
+**FREE
+for i = 1 by 2 to limit by 3;
+endfor;
+--------------------------------------------------------------------------------

@@ -1,0 +1,553 @@
+================================================================================
+Traditional prototypes own annotated parameters and stop at the next typed declaration
+================================================================================
+0001+Dnormalize        PR             5I 0 EXTPROC(*CL:'NORMALIZE')
+     D* The parameter still belongs to NORMALIZE
+0003+Dinput                          12A   CONST
+0004+D                                     OPTIONS(*VARSIZE)
+0005+Dlimit                           3P 0 VALUE
+0006+Dcounter          S              5I 0
+0007+Ddispatch         PR                  EXTPGM('APP/DISPATCH')
+0008+Dwork             DS
+0009+Dkey                             8A
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_prototype
+    header: (fixed_prototype_header
+      sequence: (sequence_area)
+      name: (definition_name)
+      kind: (definition_type)
+      return_type: (fixed_signature_type
+        length: (to_position_or_length)
+        code: (data_type_code)
+        decimals: (definition_decimals))
+      binding: (prototype_procedure_binding
+        convention: (native_call_convention)
+        procedure: (string_literal)))
+    (fixed_structure_gap)
+    (fixed_structure_gap)
+    parameter: (fixed_signature_parameter
+      sequence: (sequence_area)
+      name: (definition_name)
+      type: (fixed_signature_type
+        length: (fixed_member_length)
+        code: (data_type_code))
+      passing_mode: (parameter_passing_mode)
+      continuation: (fixed_definition_keyword_line
+        sequence: (sequence_area)
+        attribute: (parameter_options
+          option: (parameter_option))))
+    parameter: (fixed_signature_parameter
+      sequence: (sequence_area)
+      name: (definition_name)
+      type: (fixed_signature_type
+        length: (fixed_member_length)
+        code: (data_type_code)
+        decimals: (definition_decimals))
+      passing_mode: (parameter_passing_mode)))
+  (fixed_definition_spec
+    sequence: (sequence_area)
+    name: (definition_name)
+    kind: (definition_type)
+    length_or_end: (to_position_or_length)
+    type: (data_type_code)
+    decimals: (definition_decimals))
+  (fixed_prototype
+    header: (fixed_prototype_header
+      sequence: (sequence_area)
+      name: (definition_name)
+      kind: (definition_type)
+      binding: (prototype_program_binding
+        program: (string_literal))))
+  (fixed_data_structure
+    header: (fixed_structure_header
+      sequence: (sequence_area)
+      name: (definition_name)
+      kind: (definition_type))
+    member: (fixed_structure_member
+      sequence: (sequence_area)
+      name: (definition_name)
+      length: (fixed_member_length)
+      type: (data_type_code))))
+
+================================================================================
+Traditional procedure groups interface, local definitions, return and cleanup
+================================================================================
+0010+Pnormalize        B                   EXPORT
+     P* This is a procedure keyword continuation
+0012+P                                     REQPROTO(*NO)
+     D                 PI             5I 0
+     Dinput                          12A   CONST
+     Dlimit                           3P 0 VALUE
+     Dfailed           S               N
+     C                   IF        limit > 0
+     C                   RETURN(H) limit + 1
+     C                   ENDIF
+     C                   RETURN    0
+     C                   ON-EXIT   failed
+     C                   CALLP     RecordExit(failed)
+     P                 E
+     PnextProc         B
+     PnextProc         E
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_procedure
+    header: (fixed_procedure_header
+      sequence: (sequence_area)
+      name: (procedure_name)
+      boundary: (procedure_boundary)
+      attribute: (procedure_export)
+      (procedure_keyword_gap)
+      (procedure_keyword_gap)
+      continuation: (fixed_procedure_keyword_line
+        sequence: (sequence_area)
+        attribute: (prototype_requirement
+          required: (prototype_not_required))))
+    body: (fixed_procedure_body
+      declaration: (fixed_interface
+        header: (fixed_interface_header
+          kind: (definition_type)
+          return_type: (fixed_signature_type
+            length: (to_position_or_length)
+            code: (data_type_code)
+            decimals: (definition_decimals)))
+        parameter: (fixed_signature_parameter
+          name: (definition_name)
+          type: (fixed_signature_type
+            length: (fixed_member_length)
+            code: (data_type_code))
+          passing_mode: (parameter_passing_mode))
+        parameter: (fixed_signature_parameter
+          name: (definition_name)
+          type: (fixed_signature_type
+            length: (fixed_member_length)
+            code: (data_type_code)
+            decimals: (definition_decimals))
+          passing_mode: (parameter_passing_mode)))
+      declaration: (fixed_definition_spec
+        name: (definition_name)
+        kind: (definition_type)
+        type: (data_type_code))
+      (fixed_if
+        header: (fixed_if_header
+          form: (calculation_form)
+          opcode: (if_opcode)
+          expression: (binary_expression
+            left: (identifier)
+            right: (number_literal)))
+        body: (fixed_body
+          (fixed_calculation
+            form: (calculation_form)
+            operation: (fixed_return
+              opcode: (return_opcode)
+              (operation_extender
+                flags: (extender_flags))
+              value: (binary_expression
+                left: (identifier)
+                right: (number_literal)))))
+        end: (fixed_if_end
+          form: (calculation_form)
+          opcode: (endif_opcode)))
+      (fixed_calculation
+        form: (calculation_form)
+        operation: (fixed_return
+          opcode: (return_opcode)
+          value: (number_literal))))
+    on_exit: (fixed_on_exit
+      form: (calculation_form)
+      opcode: (on_exit_opcode)
+      status: (identifier)
+      body: (free_body
+        (fixed_calculation
+          form: (calculation_form)
+          operation: (fixed_procedure_call
+            opcode: (procedure_call_opcode)
+            invocation: (invocation
+              target: (identifier)
+              arguments: (argument_list
+                (identifier)))))))
+    end: (fixed_procedure_end
+      boundary: (procedure_boundary)))
+  (fixed_procedure
+    header: (fixed_procedure_header
+      name: (procedure_name)
+      boundary: (procedure_boundary))
+    end: (fixed_procedure_end
+      name: (procedure_name)
+      boundary: (procedure_boundary))))
+
+================================================================================
+P continued names and following keyword rows have distinct roles
+================================================================================
+0001+PBuildQuarterly...
+     P* The name continues after this comment
+0003+PReport... 
+0004+PForBranch        B                   PGMINFO(*YES)
+0005+P                                     SERIALIZE
+     C                   RETURN
+0007+PBuildQuarterlyReport...
+0008+PForBranch        E
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_procedure
+    header: (fixed_procedure_header
+      name_parts: (continued_procedure_name
+        part: (fixed_procedure_name_line
+          sequence: (sequence_area)
+          name: (name_fragment))
+        (fixed_comment)
+        part: (fixed_procedure_name_line
+          sequence: (sequence_area)
+          name: (name_fragment)))
+      sequence: (sequence_area)
+      name: (procedure_name)
+      boundary: (procedure_boundary)
+      attribute: (procedure_program_information
+        mode: (control_switch))
+      continuation: (fixed_procedure_keyword_line
+        sequence: (sequence_area)
+        attribute: (procedure_serialize)))
+    body: (fixed_procedure_body
+      (fixed_calculation
+        form: (calculation_form)
+        operation: (fixed_return
+          opcode: (return_opcode))))
+    end: (fixed_procedure_end
+      name_parts: (continued_procedure_name
+        part: (fixed_procedure_name_line
+          sequence: (sequence_area)
+          name: (name_fragment)))
+      sequence: (sequence_area)
+      name: (procedure_name)
+      boundary: (procedure_boundary))))
+
+================================================================================
+Mixed signatures keep free and fixed parameters and close with the correct operation
+================================================================================
+       dcl-pr notify extpgm('APP/NOTIFY');
+     Dcode                            6A   CONST
+       dcl-parm copies uns(5) value;
+       end-pr;
+     Prelay            B
+     Drelay            PI
+     Drequest                         5I 0 CONST
+       status ind options(*nopass);
+       end-pi relay;
+       callp notify('READY':1);
+     Prelay            E
+--------------------------------------------------------------------------------
+
+(source_file
+  (free_prototype
+    name: (identifier)
+    binding: (prototype_program_binding
+      program: (string_literal))
+    parameter: (fixed_signature_parameter
+      name: (definition_name)
+      type: (fixed_signature_type
+        length: (fixed_member_length)
+        code: (data_type_code))
+      passing_mode: (parameter_passing_mode))
+    parameter: (free_parameter
+      name: (identifier)
+      type: (free_data_type
+        kind: (data_type_name)
+        digits: (number_literal))
+      passing_mode: (parameter_passing_mode)))
+  (fixed_procedure
+    header: (fixed_procedure_header
+      name: (procedure_name)
+      boundary: (procedure_boundary))
+    body: (fixed_procedure_body
+      declaration: (fixed_interface
+        header: (fixed_interface_header
+          name: (definition_name)
+          kind: (definition_type))
+        parameter: (fixed_signature_parameter
+          name: (definition_name)
+          type: (fixed_signature_type
+            length: (fixed_member_length)
+            code: (data_type_code)
+            decimals: (definition_decimals))
+          passing_mode: (parameter_passing_mode))
+        parameter: (free_parameter
+          name: (identifier)
+          type: (free_data_type
+            kind: (data_type_name))
+          options: (parameter_options
+            option: (parameter_option)))
+        end_name: (identifier))
+      (free_call
+        opcode: (free_procedure_call_opcode)
+        invocation: (invocation
+          target: (identifier)
+          arguments: (argument_list
+            (string_literal)
+            (number_literal)))))
+    end: (fixed_procedure_end
+      name: (procedure_name)
+      boundary: (procedure_boundary))))
+
+================================================================================
+A column limited free procedure may contain a fixed interface and fixed ON-EXIT
+================================================================================
+       dcl-proc relay export;
+     D                 PI              N
+     Dready                            N   CONST
+       dcl-s failed ind inz(*off);
+       return ready;
+     C                   ON-EXIT   failed
+       callp RecordExit(failed);
+       end-proc relay;
+--------------------------------------------------------------------------------
+
+(source_file
+  (free_procedure
+    name: (identifier)
+    attribute: (procedure_export)
+    body: (free_procedure_body
+      declaration: (fixed_interface
+        header: (fixed_interface_header
+          kind: (definition_type)
+          return_type: (fixed_signature_type
+            code: (data_type_code)))
+        parameter: (fixed_signature_parameter
+          name: (definition_name)
+          type: (fixed_signature_type
+            code: (data_type_code))
+          passing_mode: (parameter_passing_mode)))
+      declaration: (free_variable_declaration
+        name: (identifier)
+        type: (free_data_type
+          kind: (data_type_name))
+        attribute: (definition_initialization
+          value: (special_value)))
+      (free_flow
+        value: (identifier)))
+    on_exit: (fixed_on_exit
+      form: (calculation_form)
+      opcode: (on_exit_opcode)
+      status: (identifier)
+      body: (free_body
+        (free_call
+          opcode: (free_procedure_call_opcode)
+          invocation: (invocation
+            target: (identifier)
+            arguments: (argument_list
+              (identifier))))))
+    end_name: (identifier)))
+
+================================================================================
+A fixed procedure may contain free ON-EXIT
+================================================================================
+     Pcleanup          B
+       return;
+       on-exit failed;
+     C                   CALLP     RecordExit(failed)
+     Pcleanup          E
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_procedure
+    header: (fixed_procedure_header
+      name: (procedure_name)
+      boundary: (procedure_boundary))
+    body: (fixed_procedure_body
+      (free_flow))
+    on_exit: (free_on_exit
+      status: (identifier)
+      body: (free_body
+        (fixed_calculation
+          form: (calculation_form)
+          operation: (fixed_procedure_call
+            opcode: (procedure_call_opcode)
+            invocation: (invocation
+              target: (identifier)
+              arguments: (argument_list
+                (identifier)))))))
+    end: (fixed_procedure_end
+      name: (procedure_name)
+      boundary: (procedure_boundary))))
+
+================================================================================
+An overload lists candidates without claiming parameters or the next declaration
+================================================================================
+     Dformat           PR            32A   OVERLOAD(dateText:timeText)
+     DdateText         PR            32A
+     Dvalue                            D   CONST
+     DnextValue        S              8A
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_overloaded_prototype
+    name: (definition_name)
+    kind: (definition_type)
+    return_type: (fixed_signature_type
+      length: (to_position_or_length)
+      code: (data_type_code))
+    overloads: (prototype_overloads
+      candidate: (identifier)
+      candidate: (identifier)))
+  (fixed_prototype
+    header: (fixed_prototype_header
+      name: (definition_name)
+      kind: (definition_type)
+      return_type: (fixed_signature_type
+        length: (to_position_or_length)
+        code: (data_type_code)))
+    parameter: (fixed_signature_parameter
+      name: (definition_name)
+      type: (fixed_signature_type
+        code: (data_type_code))
+      passing_mode: (parameter_passing_mode)))
+  (fixed_definition_spec
+    name: (definition_name)
+    kind: (definition_type)
+    length_or_end: (to_position_or_length)
+    type: (data_type_code)))
+
+================================================================================
+Compile-time procedure attributes retain their conditional owner
+================================================================================
+**FREE
+dcl-proc run
+  /if defined(EXPORTS)
+    export
+  /elseif defined(BUILD_PCML)
+    pgminfo(*yes)
+  /else
+    reqproto(*no)
+  /endif
+  ;
+  return;
+end-proc run;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_procedure
+    name: (identifier)
+    attribute: (procedure_conditional
+      branch: (procedure_if_branch
+        condition: (compiler_defined_condition
+          symbol: (identifier))
+        attribute: (procedure_export))
+      branch: (procedure_elseif_branch
+        condition: (compiler_defined_condition
+          symbol: (identifier))
+        attribute: (procedure_program_information
+          mode: (control_switch)))
+      branch: (procedure_else_branch
+        attribute: (prototype_requirement
+          required: (prototype_not_required))))
+    body: (free_procedure_body
+      (free_flow))
+    end_name: (identifier)))
+
+================================================================================
+P begin requires a P end
+:error
+================================================================================
+     Pmissing          B
+     C                   RETURN
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A P end cannot stand alone
+:error
+================================================================================
+     Porphan           E
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A P end cannot take a procedure keyword
+:error
+================================================================================
+     PcloseMe          B
+     PcloseMe          E                   EXPORT
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A P begin requires a name or a continued name
+:error
+================================================================================
+     P                 B
+     P                 E
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A fixed prototype with a free parameter requires END-PR
+:error
+================================================================================
+     Dnotify           PR                  EXTPGM('APP/NOTIFY')
+       message char(24) const;
+     DnextValue        S              8A
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A mixed procedure interface cannot close with END-PR
+:error
+================================================================================
+     Pwrong            B
+     D                 PI
+       message char(24);
+       end-pr;
+     Pwrong            E
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+ON-EXIT cannot appear outside a procedure
+:error
+================================================================================
+     C                   ON-EXIT   failed
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A procedure cannot contain two cleanup sections
+:error
+================================================================================
+     Pwrong            B
+     C                   ON-EXIT   first
+     C                   ON-EXIT   second
+     Pwrong            E
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+RETURN does not accept the error extender
+:error
+================================================================================
+     Pwrong            B
+     C                   RETURN(E) 4
+     Pwrong            E
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+An IF body cannot own a fixed variable declaration
+:error
+================================================================================
+     C                   IF        ready
+     Dlocal            S              5I 0
+     C                   ENDIF
+--------------------------------------------------------------------------------

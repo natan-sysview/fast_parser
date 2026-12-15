@@ -1,0 +1,568 @@
+================================================================================
+Array lookups retain the comparison, qualified array key, search operand, and bounds
+================================================================================
+**FREE
+result = %lookup('MX':codes);
+result = %LOOKUPLT(letA + letB:codes:fromIndex);
+result = %lookuple(keyValue:store(i).keys:fromIndex:endIndex - fromIndex + 1);
+result = %LOOKUPGT(keyValue:codes);
+result = %LOOKUPGE(keyValue:codes:2:count);
+result = %LOOKUPNE(keyValue:stores(i).orders(*).attributes.tags(j):2:count);
+result = %lookup(keyValue:orders(*).itemCode);
+neighborhood = %lookupExtra(1) + %lookupgeMore(2);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (lookup_equal)
+      arguments: (array_lookup_arguments
+        search: (string_literal)
+        array: (identifier))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (lookup_less)
+      arguments: (array_lookup_arguments
+        search: (binary_expression
+          left: (identifier)
+          right: (identifier))
+        array: (identifier)
+        start: (identifier))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (lookup_less_equal)
+      arguments: (array_lookup_arguments
+        search: (identifier)
+        array: (qualified_reference
+          object: (indexed_assignment_target
+            array: (identifier)
+            index: (identifier))
+          member: (identifier))
+        start: (identifier)
+        count: (binary_expression
+          left: (binary_expression
+            left: (identifier)
+            right: (identifier))
+          right: (number_literal)))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (lookup_greater)
+      arguments: (array_lookup_arguments
+        search: (identifier)
+        array: (identifier))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (lookup_greater_equal)
+      arguments: (array_lookup_arguments
+        search: (identifier)
+        array: (identifier)
+        start: (number_literal)
+        count: (identifier))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (lookup_not_equal)
+      arguments: (array_lookup_arguments
+        search: (identifier)
+        projection: (array_key_projection
+          selection: (qualified_reference
+            object: (indexed_assignment_target
+              array: (identifier)
+              index: (identifier))
+            member: (array_projection_selector
+              array: (identifier)
+              index: (all_array_elements)))
+          key: (qualified_reference
+            object: (identifier)
+            member: (indexed_assignment_target
+              array: (identifier)
+              index: (identifier))))
+        start: (number_literal)
+        count: (identifier))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (lookup_equal)
+      arguments: (array_lookup_arguments
+        search: (identifier)
+        projection: (array_key_projection
+          selection: (array_projection_selector
+            array: (identifier)
+            index: (all_array_elements))
+          key: (identifier)))))
+  (free_assignment
+    target: (identifier)
+    value: (binary_expression
+      left: (invocation
+        target: (builtin_name)
+        arguments: (argument_list
+          (number_literal)))
+      right: (invocation
+        target: (builtin_name)
+        arguments: (argument_list
+          (number_literal))))))
+
+================================================================================
+Table lookup variants preserve search and alternate tables, not array windows
+================================================================================
+**FREE
+exists = %tlookup(keyValue:searchTable);
+found = %TLOOKUPLT(keyValue:searchTable:altTable);
+found = %TLOOKUPLE(keyValue:searchTable);
+found = %TLOOKUPGT(keyValue:searchTable:altTable);
+found = %TLOOKUPGE(keyValue:searchTable);
+if %TLOOKUPNE(keyValue:searchTable:altTable);
+  process(altTable);
+endif;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (lookup_equal)
+      arguments: (table_lookup_arguments
+        search: (identifier)
+        search_table: (identifier))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (lookup_less)
+      arguments: (table_lookup_arguments
+        search: (identifier)
+        search_table: (identifier)
+        alternate_table: (identifier))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (lookup_less_equal)
+      arguments: (table_lookup_arguments
+        search: (identifier)
+        search_table: (identifier))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (lookup_greater)
+      arguments: (table_lookup_arguments
+        search: (identifier)
+        search_table: (identifier)
+        alternate_table: (identifier))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (lookup_greater_equal)
+      arguments: (table_lookup_arguments
+        search: (identifier)
+        search_table: (identifier))))
+  (free_if
+    condition: (invocation
+      target: (lookup_not_equal)
+      arguments: (table_lookup_arguments
+        search: (identifier)
+        search_table: (identifier)
+        alternate_table: (identifier)))
+    body: (free_body
+      (free_call
+        invocation: (invocation
+          target: (identifier)
+          arguments: (argument_list
+            (identifier)))))))
+
+================================================================================
+Array extrema, sums and joins expose the complete array expression and separator
+================================================================================
+**FREE
+highest = %MAXARR(groups(i).orders(*).prices(j):fromIndex:endIndex-fromIndex+1);
+lowest = %minarr(prices);
+lowest = %MINARR(prices:3);
+sum = %xfoot(%subarr(prices:2:5) + fees);
+joined = %concatarr(*BLANKS:%split(text:',' ):*NATURAL);
+joined = %concatarr(*NONE:%char(years));
+joined = %CONCATARR('|' : %list('north':'south') : *stdcharsize);
+rowText = %concat(*BLANK : first : last);
+rowText = %CONCAT(separator : first : %trim(last) : title : *STDCHARSIZE);
+unknown = %concatarrExtra(3) + %xfootAux(2);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (array_extremum_arguments
+        projection: (array_key_projection
+          selection: (qualified_reference
+            object: (indexed_assignment_target
+              array: (identifier)
+              index: (identifier))
+            member: (array_projection_selector
+              array: (identifier)
+              index: (all_array_elements)))
+          key: (indexed_assignment_target
+            array: (identifier)
+            index: (identifier)))
+        start: (identifier)
+        count: (binary_expression
+          left: (binary_expression
+            left: (identifier)
+            right: (identifier))
+          right: (number_literal)))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (array_extremum_arguments
+        array: (identifier))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (array_extremum_arguments
+        array: (identifier)
+        start: (number_literal))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (array_sum_arguments
+        array: (binary_expression
+          left: (membership_subarray
+            array: (identifier)
+            start: (number_literal)
+            count: (number_literal))
+          right: (identifier)))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (array_concatenation_arguments
+        separator_mode: (concatenation_separator_mode)
+        array: (split_collection
+          arguments: (split_arguments
+            source: (identifier)
+            separators: (string_literal)))
+        mode: (builtin_character_mode))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (array_concatenation_arguments
+        separator_mode: (concatenation_separator_mode)
+        array: (invocation
+          target: (builtin_name)
+          arguments: (character_conversion_arguments
+            source: (identifier))))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (array_concatenation_arguments
+        separator: (string_literal)
+        array: (membership_list
+          item: (string_literal)
+          item: (string_literal))
+        mode: (builtin_character_mode))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (concatenation_arguments
+        separator_mode: (concatenation_separator_mode)
+        item: (identifier)
+        item: (identifier))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (concatenation_arguments
+        separator: (identifier)
+        item: (identifier)
+        item: (invocation
+          target: (builtin_name)
+          arguments: (trim_arguments
+            source: (identifier)))
+        item: (identifier)
+        mode: (builtin_character_mode))))
+  (free_assignment
+    target: (identifier)
+    value: (binary_expression
+      left: (invocation
+        target: (builtin_name)
+        arguments: (argument_list
+          (number_literal)))
+      right: (invocation
+        target: (builtin_name)
+        arguments: (argument_list
+          (number_literal))))))
+
+================================================================================
+Traditional calculation continues a projected field, alternate table, or join mode
+================================================================================
+     C                   EVAL      POSN = %LOOKUPNE(WANTED :
+     C                             GROUPS(N).ROWS(*).CODE : 2 : 8)
+     C                   IF        %TLOOKUPNE(WANTED : SEARCHT :
+     C                             ALTTABLE)
+     C                   EVAL      LOWIDX = %MINARR(PRICES : 2 : 5)
+     C                   EVAL      TOTAL = %XFOOT(PRICES + TAXES)
+     C                   EVAL      TEXT = %CONCATARR(', ' : NAMES :
+     C                             *STDCHARSIZE)
+     C                   ENDIF
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_assignment
+      opcode: (assignment_opcode)
+      target: (identifier)
+      value: (invocation
+        target: (lookup_not_equal)
+        arguments: (array_lookup_arguments
+          search: (identifier)
+          projection: (array_key_projection
+            selection: (qualified_reference
+              object: (indexed_assignment_target
+                array: (identifier)
+                index: (identifier))
+              member: (array_projection_selector
+                array: (identifier)
+                index: (all_array_elements)))
+            key: (identifier))
+          start: (number_literal)
+          count: (number_literal)))))
+  (fixed_if
+    header: (fixed_if_header
+      form: (calculation_form)
+      opcode: (if_opcode)
+      expression: (invocation
+        target: (lookup_not_equal)
+        arguments: (table_lookup_arguments
+          search: (identifier)
+          search_table: (identifier)
+          alternate_table: (identifier))))
+    body: (fixed_body
+      (fixed_calculation
+        form: (calculation_form)
+        operation: (fixed_assignment
+          opcode: (assignment_opcode)
+          target: (identifier)
+          value: (invocation
+            target: (builtin_name)
+            arguments: (array_extremum_arguments
+              array: (identifier)
+              start: (number_literal)
+              count: (number_literal)))))
+      (fixed_calculation
+        form: (calculation_form)
+        operation: (fixed_assignment
+          opcode: (assignment_opcode)
+          target: (identifier)
+          value: (invocation
+            target: (builtin_name)
+            arguments: (array_sum_arguments
+              array: (binary_expression
+                left: (identifier)
+                right: (identifier))))))
+      (fixed_calculation
+        form: (calculation_form)
+        operation: (fixed_assignment
+          opcode: (assignment_opcode)
+          target: (identifier)
+          value: (invocation
+            target: (builtin_name)
+            arguments: (array_concatenation_arguments
+              separator: (string_literal)
+              array: (identifier)
+              mode: (builtin_character_mode))))))
+    end: (fixed_if_end
+      form: (calculation_form)
+      opcode: (endif_opcode))))
+
+================================================================================
+Array lookup needs the collection operand
+:error
+================================================================================
+**FREE
+result = %lookup(keyValue);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Array lookup count cannot omit the start index
+:error
+================================================================================
+**FREE
+result = %lookupge(keyValue:rows::4);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Array lookup is not a lookup of one selected array element
+:error
+================================================================================
+**FREE
+result = %lookup(keyValue:rows(3));
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Array lookup cannot use a computed arithmetic value as its array name
+:error
+================================================================================
+**FREE
+result = %lookup(keyValue:rows+backup);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Ordered lookup cannot use a keyed data structure projection
+:error
+================================================================================
+**FREE
+result = %lookupgt(keyValue:rows(*).name);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A keyed array lookup uses exactly one wildcard selector
+:error
+================================================================================
+**FREE
+result = %lookupne(keyValue:groups(*).rows(*).code);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A keyed lookup needs the projected subfield after the selector
+:error
+================================================================================
+**FREE
+result = %lookup(keyValue:rows(*).);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Table lookup needs an alternate table name, not a numeric start
+:error
+================================================================================
+**FREE
+result = %tlookuple(keyValue:searchTable:4);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Table lookup cannot have an array window after its alternate table
+:error
+================================================================================
+**FREE
+result = %tlookupne(keyValue:searchTable:altTable:4);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Table lookup cannot use a projection as its search table
+:error
+================================================================================
+**FREE
+result = %tlookup(keyValue:orders(*).code);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Array extrema cannot have a count without a start
+:error
+================================================================================
+**FREE
+result = %maxarr(prices::5);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Array extrema do not accept a fourth operand
+:error
+================================================================================
+**FREE
+result = %minarr(prices:1:4:9);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+XFOOT has exactly one array expression, not a positional window
+:error
+================================================================================
+**FREE
+result = %xfoot(prices:1:4);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+CONCATARR requires an array operand after the separator
+:error
+================================================================================
+**FREE
+result = %concatarr(*NONE);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+CONCATARR cannot take an explicit third position other than a character mode
+:error
+================================================================================
+**FREE
+result = %concatarr(' ':items:5);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+CONCAT cannot substitute a character mode for a required string
+:error
+================================================================================
+**FREE
+result = %concat('|':name:*NATURAL);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+CONCAT character counting mode must be last
+:error
+================================================================================
+**FREE
+result = %concat('|':name:address:*NATURAL:city);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Runtime lookups cannot be used as declaration constants
+:error
+================================================================================
+**FREE
+dcl-c Position %LOOKUP(1:codes);
+--------------------------------------------------------------------------------

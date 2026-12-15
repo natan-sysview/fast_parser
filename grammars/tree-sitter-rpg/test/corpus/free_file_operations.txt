@@ -1,0 +1,474 @@
+================================================================================
+Keyed reads and positions retain expressions, composite parts and qualified names
+================================================================================
+**FREE
+chain(en) (order.id:seq+2) detail buffer;
+reade *key detail;
+readpe %kds(search:2) detail buffer;
+setll (company:account) detail;
+setgt account detail;
+readp files.detail buffer;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_io
+    (free_keyed_read
+      opcode: (free_keyed_read_opcode)
+      (operation_extender
+        flags: (extender_flags))
+      key: (free_composite_key
+        part: (qualified_reference
+          object: (identifier)
+          member: (identifier))
+        part: (binary_expression
+          left: (identifier)
+          right: (number_literal)))
+      target: (identifier)
+      result: (identifier)))
+  (free_io
+    (free_keyed_read
+      opcode: (free_keyed_read_opcode)
+      key: (current_file_key)
+      target: (identifier)))
+  (free_io
+    (free_keyed_read
+      opcode: (free_keyed_read_opcode)
+      key: (key_data_structure
+        structure: (identifier)
+        count: (number_literal))
+      target: (identifier)
+      result: (identifier)))
+  (free_io
+    (free_file_position
+      opcode: (free_file_position_opcode)
+      key: (free_composite_key
+        part: (identifier)
+        part: (identifier))
+      target: (identifier)))
+  (free_io
+    (free_file_position
+      opcode: (free_file_position_opcode)
+      key: (identifier)
+      target: (identifier)))
+  (free_io
+    (free_sequential_read
+      opcode: (free_sequential_read_opcode)
+      target: (qualified_reference
+        object: (identifier)
+        member: (identifier))
+      result: (identifier))))
+
+================================================================================
+DELETE and UPDATE distinguish search keys, record data and selected fields
+================================================================================
+**FREE
+delete detail;
+delete (company:account) detail;
+delete(e) rrn detail;
+update(e) detail %fields(price:quantity);
+update detail buffer;
+write detail buffer;
+exfmt(e) prompt screenData;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_io
+    (free_delete
+      target: (identifier)))
+  (free_io
+    (free_delete
+      key: (free_composite_key
+        part: (identifier)
+        part: (identifier))
+      target: (identifier)))
+  (free_io
+    (free_delete
+      (operation_extender
+        flags: (extender_flags))
+      key: (identifier)
+      target: (identifier)))
+  (free_io
+    (free_update
+      (operation_extender
+        flags: (extender_flags))
+      target: (identifier)
+      fields: (free_update_fields
+        field: (identifier)
+        field: (identifier))))
+  (free_io
+    (free_update
+      target: (identifier)
+      data: (identifier)))
+  (free_io
+    (free_write
+      target: (identifier)
+      data: (identifier)))
+  (free_io
+    (free_exchange_format
+      (operation_extender
+        flags: (extender_flags))
+      format: (identifier)
+      data: (identifier))))
+
+================================================================================
+File, transaction and workstation operations have distinct argument roles
+================================================================================
+**FREE
+open(e) detail;
+feod(n) detail;
+close detail;
+unlock detail;
+acq(e) *request screen;
+rel device screen;
+next device screen;
+post screen;
+post device screen;
+commit(e) 'BOUNDARY';
+rolbk(e);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_io
+    (free_file_lifecycle
+      opcode: (free_lifecycle_opcode)
+      (operation_extender
+        flags: (extender_flags))
+      target: (identifier)))
+  (free_io
+    (free_file_lifecycle
+      opcode: (free_lifecycle_opcode)
+      (operation_extender
+        flags: (extender_flags))
+      target: (identifier)))
+  (free_io
+    (free_file_lifecycle
+      opcode: (free_lifecycle_opcode)
+      target: (identifier)))
+  (free_io
+    (free_file_lifecycle
+      opcode: (free_lifecycle_opcode)
+      target: (identifier)))
+  (free_io
+    (free_workstation_io
+      opcode: (free_workstation_opcode)
+      (operation_extender
+        flags: (extender_flags))
+      device: (special_value)
+      file: (identifier)))
+  (free_io
+    (free_workstation_io
+      opcode: (free_workstation_opcode)
+      device: (identifier)
+      file: (identifier)))
+  (free_io
+    (free_workstation_io
+      opcode: (free_workstation_opcode)
+      device: (identifier)
+      file: (identifier)))
+  (free_io
+    (free_post
+      file: (identifier)))
+  (free_io
+    (free_post
+      device: (identifier)
+      file: (identifier)))
+  (free_io
+    (free_transaction
+      (operation_extender
+        flags: (extender_flags))
+      boundary: (string_literal)))
+  (free_io
+    (free_transaction
+      (operation_extender
+        flags: (extender_flags)))))
+
+================================================================================
+SETLL cannot accept a result structure
+:error
+================================================================================
+**FREE
+setll key file additionalResult;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+UPDATE %FIELDS needs at least one named field
+:error
+================================================================================
+**FREE
+update detail %fields();
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Key data structures, current key and file boundaries belong to their opcodes
+================================================================================
+**FREE
+CHAIN %KDS(keys) rec row;
+reade(n) %kds(config.keys:count - 1) rec;
+readpe(e) *KeY rec row;
+delete %KDS(keyTable(pos).search) rec;
+setgt %kds(keys:2) rec;
+setll %kds(keys:
+           %elem(keys)) rec;
+setll *START rec;
+setll(e) *end rec;
+setll *LOVAL rec;
+chain *keyCopy rec;
+value = %kdsCopy();
+chain(h) (price) rec;
+readpe(nr) (price - offset:branch) rec row;
+delete(me) %kds(keys) rec;
+value = (price);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_io
+    (free_keyed_read
+      opcode: (free_keyed_read_opcode)
+      key: (key_data_structure
+        structure: (identifier))
+      target: (identifier)
+      result: (identifier)))
+  (free_io
+    (free_keyed_read
+      opcode: (free_keyed_read_opcode)
+      (operation_extender
+        flags: (extender_flags))
+      key: (key_data_structure
+        structure: (qualified_reference
+          object: (identifier)
+          member: (identifier))
+        count: (binary_expression
+          left: (identifier)
+          right: (number_literal)))
+      target: (identifier)))
+  (free_io
+    (free_keyed_read
+      opcode: (free_keyed_read_opcode)
+      (operation_extender
+        flags: (extender_flags))
+      key: (current_file_key)
+      target: (identifier)
+      result: (identifier)))
+  (free_io
+    (free_delete
+      key: (key_data_structure
+        structure: (qualified_reference
+          object: (indexed_assignment_target
+            array: (identifier)
+            index: (identifier))
+          member: (identifier)))
+      target: (identifier)))
+  (free_io
+    (free_file_position
+      opcode: (free_file_position_opcode)
+      key: (key_data_structure
+        structure: (identifier)
+        count: (number_literal))
+      target: (identifier)))
+  (free_io
+    (free_file_position
+      opcode: (free_file_position_opcode)
+      key: (key_data_structure
+        structure: (identifier)
+        count: (invocation
+          target: (builtin_name)
+          arguments: (element_count_arguments
+            collection: (identifier))))
+      target: (identifier)))
+  (free_io
+    (free_file_position
+      opcode: (free_file_position_opcode)
+      key: (file_position_boundary)
+      target: (identifier)))
+  (free_io
+    (free_file_position
+      opcode: (free_file_position_opcode)
+      (operation_extender
+        flags: (extender_flags))
+      key: (file_position_boundary)
+      target: (identifier)))
+  (free_io
+    (free_file_position
+      opcode: (free_file_position_opcode)
+      key: (special_value)
+      target: (identifier)))
+  (free_io
+    (free_keyed_read
+      opcode: (free_keyed_read_opcode)
+      key: (special_value)
+      target: (identifier)))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)))
+  (free_io
+    (free_keyed_read
+      opcode: (free_keyed_read_opcode)
+      (operation_extender
+        flags: (extender_flags))
+      key: (free_composite_key
+        part: (identifier))
+      target: (identifier)))
+  (free_io
+    (free_keyed_read
+      opcode: (free_keyed_read_opcode)
+      (operation_extender
+        flags: (extender_flags))
+      key: (free_composite_key
+        part: (binary_expression
+          left: (identifier)
+          right: (identifier))
+        part: (identifier))
+      target: (identifier)
+      result: (identifier)))
+  (free_io
+    (free_delete
+      (operation_extender
+        flags: (extender_flags))
+      key: (key_data_structure
+        structure: (identifier))
+      target: (identifier)))
+  (free_assignment
+    target: (identifier)
+    value: (grouped_expression
+      expression: (identifier))))
+
+================================================================================
+KDS cannot be an empty key
+:error
+================================================================================
+**FREE
+chain %kds() rec;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+KDS takes an addressable structure, not an expression or string literal
+:error
+================================================================================
+**FREE
+chain %kds('key') rec;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+KDS cannot omit the count after a separator
+:error
+================================================================================
+**FREE
+setgt %kds(keys:) rec;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+KDS cannot take a third argument
+:error
+================================================================================
+**FREE
+delete %kds(keys:1:2) rec;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+KDS is not an ordinary builtin expression
+:error
+================================================================================
+**FREE
+value = %kds(keys:2);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+CHAIN cannot read by current key
+:error
+================================================================================
+**FREE
+chain *key rec;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+READE requires an explicit search argument in free form
+:error
+================================================================================
+**FREE
+reade rec;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+SETGT cannot use the SETLL boundary marker
+:error
+================================================================================
+**FREE
+setgt *end rec;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+File-position boundaries do not take an arithmetic suffix
+:error
+================================================================================
+**FREE
+setll *start + 1 rec;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Key conversion extenders need a list or key data structure
+:error
+================================================================================
+**FREE
+chain(h) price rec;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+File position operations do not take a no-lock extender
+:error
+================================================================================
+**FREE
+setgt(n) %kds(keys) rec;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+DELETE without a key cannot request key conversion
+:error
+================================================================================
+**FREE
+delete(r) rec;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Current-key reads do not take key conversion extenders
+:error
+================================================================================
+**FREE
+reade(m) *key rec;
+--------------------------------------------------------------------------------

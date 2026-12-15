@@ -1,0 +1,18 @@
+{
+  "grammars": [
+    {
+      "name": "rpg",
+      "camelcase": "Rpg",
+      "scope": "source.rpg",
+      "file-types": ["rpgle", "copyile"],
+      "highlights": "queries/highlights.scm",
+      "injection-regex": "^rpg$"
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "license": "Apache-2.0",
+    "description": "Tree-sitter grammar for IBM i ILE RPG"
+  },
+  "bindings": { "c": true }
+}

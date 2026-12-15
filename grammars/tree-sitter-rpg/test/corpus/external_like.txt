@@ -1,0 +1,396 @@
+================================================================================
+LIKE EXT distinguishes each of the four documented argument layouts
+================================================================================
+**FREE
+dcl-s salary like(*ext : 'EMP_SALARY' : 'HR/EMPLOYEE');
+dcl-s role like(*EXT : '"employee role"' : '*LIBL/EMPLOYEE' : 'EMPFMT') inz(*extdft);
+dcl-s shorter like(*ext : 'DESC' : 'ORDERS' : -5);
+dcl-s bigger like(*ext : 'DESC' : 'ORDERS' : 'ORDERFMT' : +10);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_variable_declaration
+    name: (identifier)
+    type: (definition_like_external
+      mode: (external_like_mode)
+      field: (string_literal)
+      file: (string_literal)))
+  (free_variable_declaration
+    name: (identifier)
+    type: (definition_like_external
+      mode: (external_like_mode)
+      field: (string_literal)
+      file: (string_literal)
+      format: (string_literal))
+    attribute: (definition_initialization
+      value: (external_default_value)))
+  (free_variable_declaration
+    name: (identifier)
+    type: (definition_like_external
+      mode: (external_like_mode)
+      field: (string_literal)
+      file: (string_literal)
+      length_adjustment: (signed_definition_number
+        number: (number_literal))))
+  (free_variable_declaration
+    name: (identifier)
+    type: (definition_like_external
+      mode: (external_like_mode)
+      field: (string_literal)
+      file: (string_literal)
+      format: (string_literal)
+      length_adjustment: (signed_definition_number
+        number: (number_literal)))))
+
+================================================================================
+LIKE EXT keeps a lone third named constant unresolved and resolves positional roles
+================================================================================
+**FREE
+dcl-c fieldName 'STATUS';
+dcl-c fileName 'DATA/ORDERS';
+dcl-c formatName 'ORDERFMT';
+dcl-c sizeDelta 3;
+dcl-enum Selection qualified;
+  orderFormat 'ORDERFMT';
+end-enum;
+dcl-s unresolvedFormat like(*ext : fieldName : fileName : formatName);
+dcl-s unresolvedLength like(*ext : fieldName : fileName : sizeDelta);
+dcl-s qualifiedFormat like(*ext : fieldName : fileName : Selection.orderFormat);
+dcl-s explicitPair like(*ext : fieldName : fileName : Selection.orderFormat : sizeDelta);
+dcl-s literalFormat like(*ext : fieldName : fileName : 'ORDERFMT' : sizeDelta);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_constant_declaration
+    name: (identifier)
+    value: (string_literal))
+  (free_constant_declaration
+    name: (identifier)
+    value: (string_literal))
+  (free_constant_declaration
+    name: (identifier)
+    value: (string_literal))
+  (free_constant_declaration
+    name: (identifier)
+    value: (number_literal))
+  (free_enumeration
+    name: (identifier)
+    qualification: (enumeration_qualification)
+    member: (free_enumeration_constant
+      name: (identifier)
+      value: (string_literal))
+    end: (enumeration_end))
+  (free_variable_declaration
+    name: (identifier)
+    type: (definition_like_external
+      mode: (external_like_mode)
+      field: (identifier)
+      file: (identifier)
+      format_or_length_adjustment: (identifier)))
+  (free_variable_declaration
+    name: (identifier)
+    type: (definition_like_external
+      mode: (external_like_mode)
+      field: (identifier)
+      file: (identifier)
+      format_or_length_adjustment: (identifier)))
+  (free_variable_declaration
+    name: (identifier)
+    type: (definition_like_external
+      mode: (external_like_mode)
+      field: (identifier)
+      file: (identifier)
+      format_or_length_adjustment: (qualified_reference
+        object: (identifier)
+        member: (identifier))))
+  (free_variable_declaration
+    name: (identifier)
+    type: (definition_like_external
+      mode: (external_like_mode)
+      field: (identifier)
+      file: (identifier)
+      format: (qualified_reference
+        object: (identifier)
+        member: (identifier))
+      length_adjustment: (identifier)))
+  (free_variable_declaration
+    name: (identifier)
+    type: (definition_like_external
+      mode: (external_like_mode)
+      field: (identifier)
+      file: (identifier)
+      format: (string_literal)
+      length_adjustment: (identifier))))
+
+================================================================================
+LIKE EXT is a derived type in subfields, prototype returns and parameters
+================================================================================
+**FREE
+dcl-ds order qualified;
+  status like(*ext : 'STATUS' : 'ORDERS') inz(*extdft);
+end-ds;
+dcl-pr resolve like(*ext : 'ID' : 'ORDERS') extproc('RESOLVE');
+  status like(*ext : 'STATUS' : 'ORDERS') const;
+end-pr;
+dcl-proc resolve;
+  dcl-pi *n like(*ext : 'ID' : 'ORDERS');
+    status like(*ext : 'STATUS' : 'ORDERS') const;
+  end-pi;
+  return 1;
+end-proc;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_data_structure
+    name: (identifier)
+    attribute: (structure_flag)
+    member: (free_subfield
+      name: (identifier)
+      type: (definition_like_external
+        mode: (external_like_mode)
+        field: (string_literal)
+        file: (string_literal))
+      attribute: (definition_initialization
+        value: (external_default_value))))
+  (free_prototype
+    name: (identifier)
+    return_type: (definition_like_external
+      mode: (external_like_mode)
+      field: (string_literal)
+      file: (string_literal))
+    binding: (prototype_procedure_binding
+      procedure: (string_literal))
+    parameter: (free_parameter
+      name: (identifier)
+      type: (definition_like_external
+        mode: (external_like_mode)
+        field: (string_literal)
+        file: (string_literal))
+      passing_mode: (parameter_passing_mode)))
+  (free_procedure
+    name: (identifier)
+    body: (free_procedure_body
+      declaration: (free_interface
+        name: (anonymous_definition_name)
+        return_type: (definition_like_external
+          mode: (external_like_mode)
+          field: (string_literal)
+          file: (string_literal))
+        parameter: (free_parameter
+          name: (identifier)
+          type: (definition_like_external
+            mode: (external_like_mode)
+            field: (string_literal)
+            file: (string_literal))
+          passing_mode: (parameter_passing_mode)))
+      (free_flow
+        value: (number_literal)))))
+
+================================================================================
+Fixed LIKE EXT spans keyword records without consuming the following field
+================================================================================
+     Damount           S                   LIKE(*EXT : 'AMOUNT'
+     D                                     : 'DATA/ORDERS' :
+     D                                     'ORDERFMT' : +2)
+     D                                     INZ(*EXTDFT)
+     Dother            S                   LIKE(amount)
+     DgetStatus        PR                  LIKE(*EXT:'CODE':'ORDERS')
+     D status                              LIKE(*EXT:'CODE':'ORDERS') CONST
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_definition_spec
+    name: (definition_name)
+    kind: (definition_type)
+    attribute: (definition_like_external
+      mode: (external_like_mode)
+      field: (string_literal)
+      file: (string_literal)
+      format: (string_literal)
+      length_adjustment: (signed_definition_number
+        number: (number_literal)))
+    continuation: (fixed_definition_keyword_line
+      attribute: (definition_initialization
+        value: (external_default_value))))
+  (fixed_definition_spec
+    name: (definition_name)
+    kind: (definition_type)
+    attribute: (fixed_definition_like
+      source: (identifier)))
+  (fixed_prototype
+    header: (fixed_prototype_header
+      name: (definition_name)
+      kind: (definition_type)
+      return_type: (definition_like_external
+        mode: (external_like_mode)
+        field: (string_literal)
+        file: (string_literal)))
+    parameter: (fixed_signature_parameter
+      name: (definition_name)
+      type: (definition_like_external
+        mode: (external_like_mode)
+        field: (string_literal)
+        file: (string_literal))
+      passing_mode: (parameter_passing_mode))))
+
+================================================================================
+Ordinary LIKE, file description EXT and display EXT are distinct
+================================================================================
+**FREE
+dcl-s longer like(base : +3);
+dcl-s same like(group.field);
+dcl-s indicatorCopy like(*inlr);
+dcl-f orders disk(*ext);
+dsply 'Ready' *ext response;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_variable_declaration
+    name: (identifier)
+    type: (definition_like
+      source: (identifier)
+      length_adjustment: (signed_definition_number
+        number: (number_literal))))
+  (free_variable_declaration
+    name: (identifier)
+    type: (definition_like
+      source: (qualified_reference
+        object: (identifier)
+        member: (identifier))))
+  (free_variable_declaration
+    name: (identifier)
+    type: (definition_like
+      source: (special_value)))
+  (free_file_declaration
+    name: (identifier)
+    device: (free_file_device
+      kind: (file_device_name)
+      description: (external_file_description)))
+  (free_display
+    message: (string_literal)
+    queue: (special_value)
+    response: (identifier)))
+
+================================================================================
+Fixed LIKE EXT can break after the opening delimiter or before the closing delimiter
+================================================================================
+     Damount           S                   LIKE(
+     D                                     *EXT : 'AMOUNT'
+     D* skip a comment while continuing the keyword
+     D                                     : 'ORDERS'
+     D                                     )
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_definition_spec
+    name: (definition_name)
+    kind: (definition_type)
+    attribute: (definition_like_external
+      mode: (external_like_mode)
+      field: (string_literal)
+      file: (string_literal))))
+
+================================================================================
+LIKE EXT must have both required names
+:error
+================================================================================
+**FREE
+dcl-s bad like(*ext);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+LIKE EXT must not fill a missing file with an empty operand
+:error
+================================================================================
+**FREE
+dcl-s bad like(*ext : 'ID' :);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+LIKE EXT requires a character name rather than a date literal
+:error
+================================================================================
+**FREE
+dcl-s bad like(*ext : 'ID' : D'2026-01-01');
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+LIKE EXT rejects a runtime procedure as an operand
+:error
+================================================================================
+**FREE
+dcl-s bad like(*ext : 'ID' : getFile());
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+LIKE EXT does not take a format after a numeric adjustment
+:error
+================================================================================
+**FREE
+dcl-s bad like(*ext : 'ID' : 'ORDERS' : 4 : 'ORDERFMT');
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+LIKE EXT does not take a second format
+:error
+================================================================================
+**FREE
+dcl-s bad like(*ext : 'ID' : 'ORDERS' : 'ORDERFMT' : 'OTHERFMT');
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+LIKE EXT does not take a fifth additional operand
+:error
+================================================================================
+**FREE
+dcl-s bad like(*ext : 'ID' : 'ORDERS' : 'ORDERFMT' : 4 : 5);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Fixed LIKE EXT must not fall back to a generic keyword
+:error
+================================================================================
+     Dbad              S                   LIKE(*EXT)
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Fixed LIKE EXT cannot continue into a named D specification
+:error
+================================================================================
+     Dbad              S                   LIKE(*EXT : 'ID' :
+     Dnext             S                   INZ('ORDERS')
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+The external default initializer is not a runtime value
+:error
+================================================================================
+**FREE
+value = *extdft;
+--------------------------------------------------------------------------------

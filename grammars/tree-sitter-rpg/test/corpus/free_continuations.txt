@@ -1,0 +1,165 @@
+================================================================================
+Fully free continuation across operators, arguments, comments and declarations
+================================================================================
+**free
+dcl-s total
+  packed(7:2)
+  inz(0);
+total =
+  source // retain this comment
+
+  + (extra
+     * factor);
+callp moveData(
+  total :
+  source
+  );
+total = total
+  / divisor;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_variable_declaration
+    name: (identifier)
+    type: (free_data_type
+      kind: (data_type_name)
+      digits: (number_literal)
+      decimals: (number_literal))
+    attribute: (definition_initialization
+      value: (number_literal)))
+  (free_assignment
+    target: (identifier)
+    value: (binary_expression
+      left: (identifier)
+      (line_comment)
+      right: (grouped_expression
+        expression: (binary_expression
+          left: (identifier)
+          right: (identifier)))))
+  (free_call
+    opcode: (free_procedure_call_opcode)
+    invocation: (invocation
+      target: (identifier)
+      arguments: (argument_list
+        (identifier)
+        (identifier))))
+  (free_assignment
+    target: (identifier)
+    value: (binary_expression
+      left: (identifier)
+      right: (identifier))))
+
+================================================================================
+Column-limited free continuation leaves neighboring fixed calculations intact
+================================================================================
+     C                   EVAL      A = 1
+      /Free
+       target =
+       source +
+00001  1;
+       data-into result
+           %data(payload)
+           %parser('PARSER');
+      /End-Free
+     C                   EVAL      B = A
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_assignment
+      opcode: (assignment_opcode)
+      target: (identifier)
+      value: (number_literal)))
+  (compiler_directive
+    (source_directive))
+  (free_assignment
+    target: (identifier)
+    value: (binary_expression
+      left: (identifier)
+      right: (number_literal)))
+  (free_data_into
+    receiver: (identifier)
+    document: (data_clause
+      value: (identifier))
+    parser: (parser_clause
+      implementation: (string_literal)))
+  (compiler_directive
+    (source_directive))
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_assignment
+      opcode: (assignment_opcode)
+      target: (identifier)
+      value: (identifier))))
+
+================================================================================
+Directive lines are still separate from continued fully free code
+================================================================================
+**FREE
+ /define debug
+ /if defined(debug)
+   debugTotal =
+       units
+       * unitPrice;
+ /endif
+// line comment
+displayTotal = debugTotal;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (compiler_directive
+    (conditional_directive
+      kind: (compiler_symbol_action)
+      symbol: (identifier)))
+  (compiler_if_group
+    branch: (compiler_if_branch
+      header: (compiler_if_header
+        condition: (compiler_defined_condition
+          symbol: (identifier)))
+      body: (compiler_branch_body
+        (free_assignment
+          target: (identifier)
+          value: (binary_expression
+            left: (identifier)
+            right: (identifier)))))
+    end: (compiler_endif))
+  (line_comment)
+  (free_assignment
+    target: (identifier)
+    value: (identifier)))
+
+================================================================================
+An unfinished free statement cannot absorb the next fixed calculation
+:error
+================================================================================
+       target =
+     C                   EVAL      B = A
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A compiler IF directive must not use the next physical line for its condition
+:error
+================================================================================
+**FREE
+ /if
+    defined(debug)
+ /endif
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A numeric literal cannot continue on a new free-form line
+:error
+================================================================================
+**FREE
+value = 12
+  34;
+--------------------------------------------------------------------------------

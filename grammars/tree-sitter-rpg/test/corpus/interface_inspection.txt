@@ -1,0 +1,493 @@
+================================================================================
+Interface queries and address operations carry distinct runtime and declaration roles
+================================================================================
+**FREE
+dcl-c boundName const(%paddr('C''PROC'));
+dcl-c workAddr const(%addr(buffer(1)));
+dcl-proc inspect;
+  dcl-pi *n int(10);
+    Payload varchar(24) const options(*omit : *nopass);
+    Count int(10) value options(*nopass);
+  end-pi;
+  if %PARMS >= %PARMNUM(Payload) and %PASSED(Payload);
+    ptr = %Addr(Payload : *Data);
+    result = %parms();
+  elseif %omitted(Payload);
+    ptr = *NULL;
+  endif;
+  ptr = %addr(group.rows(i).body);
+  pointerList = %addr(group.rows(*));
+  callback = %PADDR(handler);
+  callback = %paddr(x'4142');
+  wasNull = %nullind(rows(i).value);
+  %nullind(rows(i).value) = *OFF;
+  procName = %proc();
+  return %parmnum(Count);
+  on-exit;
+    ownerName = %PROC(*OWNER);
+    exitName = %proc(*ONEXIT);
+end-proc;
+result = %passedLater(a:2) + %parmsExtra(3);
+same = %procInfo(*data);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_constant_declaration
+    name: (identifier)
+    value: (constant_clause
+      value: (constant_builtin
+        function: (builtin_name)
+        arguments: (procedure_address_arguments
+          entry_point: (string_literal)))))
+  (free_constant_declaration
+    name: (identifier)
+    value: (constant_clause
+      value: (constant_builtin
+        function: (builtin_name)
+        arguments: (address_arguments
+          storage: (indexed_assignment_target
+            array: (identifier)
+            index: (number_literal))))))
+  (free_procedure
+    name: (identifier)
+    body: (free_procedure_body
+      declaration: (free_interface
+        name: (anonymous_definition_name)
+        return_type: (free_data_type
+          kind: (data_type_name)
+          digits: (number_literal))
+        parameter: (free_parameter
+          name: (identifier)
+          type: (free_data_type
+            kind: (data_type_name)
+            length: (number_literal))
+          passing_mode: (parameter_passing_mode)
+          options: (parameter_options
+            option: (parameter_option)
+            option: (parameter_option)))
+        parameter: (free_parameter
+          name: (identifier)
+          type: (free_data_type
+            kind: (data_type_name)
+            digits: (number_literal))
+          passing_mode: (parameter_passing_mode)
+          options: (parameter_options
+            option: (parameter_option))))
+      (free_if
+        condition: (binary_expression
+          left: (binary_expression
+            left: (invocation
+              target: (parameter_count_builtin))
+            right: (invocation
+              target: (builtin_name)
+              arguments: (parameter_query_arguments
+                parameter: (identifier))))
+          right: (invocation
+            target: (builtin_name)
+            arguments: (parameter_query_arguments
+              parameter: (identifier))))
+        body: (free_body
+          (free_assignment
+            target: (identifier)
+            value: (invocation
+              target: (builtin_name)
+              arguments: (address_arguments
+                storage: (identifier)
+                mode: (address_data_mode))))
+          (free_assignment
+            target: (identifier)
+            value: (invocation
+              target: (parameter_count_builtin))))
+        alternative: (free_else_if
+          condition: (invocation
+            target: (builtin_name)
+            arguments: (parameter_query_arguments
+              parameter: (identifier)))
+          body: (free_body
+            (free_assignment
+              target: (identifier)
+              value: (special_value)))))
+      (free_assignment
+        target: (identifier)
+        value: (invocation
+          target: (builtin_name)
+          arguments: (address_arguments
+            storage: (qualified_reference
+              object: (qualified_reference
+                object: (identifier)
+                member: (indexed_assignment_target
+                  array: (identifier)
+                  index: (identifier)))
+              member: (identifier)))))
+      (free_assignment
+        target: (identifier)
+        value: (invocation
+          target: (builtin_name)
+          arguments: (address_arguments
+            storage: (qualified_reference
+              object: (identifier)
+              member: (indexed_assignment_target
+                array: (identifier)
+                index: (all_array_elements))))))
+      (free_assignment
+        target: (identifier)
+        value: (invocation
+          target: (builtin_name)
+          arguments: (procedure_address_arguments
+            reference: (identifier))))
+      (free_assignment
+        target: (identifier)
+        value: (invocation
+          target: (builtin_name)
+          arguments: (procedure_address_arguments
+            entry_point: (string_literal))))
+      (free_assignment
+        target: (identifier)
+        value: (invocation
+          target: (builtin_name)
+          arguments: (null_indicator_arguments
+            storage: (qualified_reference
+              object: (indexed_assignment_target
+                array: (identifier)
+                index: (identifier))
+              member: (identifier)))))
+      (free_assignment
+        target: (null_indicator_target
+          storage: (qualified_reference
+            object: (indexed_assignment_target
+              array: (identifier)
+              index: (identifier))
+            member: (identifier)))
+        value: (special_value))
+      (free_assignment
+        target: (identifier)
+        value: (invocation
+          target: (procedure_identity_builtin)))
+      (free_flow
+        value: (invocation
+          target: (builtin_name)
+          arguments: (parameter_query_arguments
+            parameter: (identifier)))))
+    on_exit: (free_on_exit
+      body: (free_body
+        (free_assignment
+          target: (identifier)
+          value: (invocation
+            target: (procedure_identity_builtin)
+            arguments: (procedure_query_arguments
+              scope: (procedure_query_scope))))
+        (free_assignment
+          target: (identifier)
+          value: (invocation
+            target: (procedure_identity_builtin)
+            arguments: (procedure_query_arguments
+              scope: (procedure_query_scope)))))))
+  (free_assignment
+    target: (identifier)
+    value: (binary_expression
+      left: (invocation
+        target: (builtin_name)
+        arguments: (argument_list
+          (identifier)
+          (number_literal)))
+      right: (invocation
+        target: (builtin_name)
+        arguments: (argument_list
+          (number_literal)))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (argument_list
+        (special_value)))))
+
+================================================================================
+Extended Factor 2 retains introspection roles across physical records
+================================================================================
+     C                   IF        %PARMS >= %PARMNUM(PAYLOAD)
+     C                             AND %PASSED(PAYLOAD)
+     C                   EVAL      POINTER = %ADDR(BUFFER:
+     C                             *DATA)
+     C                   ELSEIF    %OMITTED(PAYLOAD)
+     C                   EVAL      WASNULL = %NULLIND(RECORD.VALUE)
+     C                   ENDIF
+     C                   EVAL      CALLBACK = %PADDR('Routine')
+     C                   EVAL      COUNT = %PARMS()
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_if
+    header: (fixed_if_header
+      form: (calculation_form)
+      opcode: (if_opcode)
+      expression: (binary_expression
+        left: (binary_expression
+          left: (invocation
+            target: (parameter_count_builtin))
+          right: (invocation
+            target: (builtin_name)
+            arguments: (parameter_query_arguments
+              parameter: (identifier))))
+        right: (invocation
+          target: (builtin_name)
+          arguments: (parameter_query_arguments
+            parameter: (identifier)))))
+    body: (fixed_body
+      (fixed_calculation
+        form: (calculation_form)
+        operation: (fixed_assignment
+          opcode: (assignment_opcode)
+          target: (identifier)
+          value: (invocation
+            target: (builtin_name)
+            arguments: (address_arguments
+              storage: (identifier)
+              mode: (address_data_mode))))))
+    alternative: (fixed_else_if
+      form: (calculation_form)
+      opcode: (elseif_opcode)
+      expression: (invocation
+        target: (builtin_name)
+        arguments: (parameter_query_arguments
+          parameter: (identifier)))
+      body: (fixed_body
+        (fixed_calculation
+          form: (calculation_form)
+          operation: (fixed_assignment
+            opcode: (assignment_opcode)
+            target: (identifier)
+            value: (invocation
+              target: (builtin_name)
+              arguments: (null_indicator_arguments
+                storage: (qualified_reference
+                  object: (identifier)
+                  member: (identifier))))))))
+    end: (fixed_if_end
+      form: (calculation_form)
+      opcode: (endif_opcode)))
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_assignment
+      opcode: (assignment_opcode)
+      target: (identifier)
+      value: (invocation
+        target: (builtin_name)
+        arguments: (procedure_address_arguments
+          entry_point: (string_literal)))))
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_assignment
+      opcode: (assignment_opcode)
+      target: (identifier)
+      value: (invocation
+        target: (parameter_count_builtin)))))
+
+================================================================================
+PARMS does not accept an argument
+:error
+================================================================================
+**FREE
+count = %parms(value);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+PARMS is not a standalone procedure call
+:error
+================================================================================
+**FREE
+%parms();
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+PARMNUM needs one named parameter
+:error
+================================================================================
+**FREE
+count = %parmnum();
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+PASSED cannot query a data structure member
+:error
+================================================================================
+**FREE
+visible = %passed(container.member);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+OMITTED cannot query an indexed element
+:error
+================================================================================
+**FREE
+absent = %omitted(items(1));
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+PARMNUM cannot take a parameter ordinal literal
+:error
+================================================================================
+**FREE
+count = %parmnum(1);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+PASSED cannot take a text literal
+:error
+================================================================================
+**FREE
+visible = %passed('value');
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+An actual omission marker is not a parameter name
+:error
+================================================================================
+**FREE
+absent = %omitted(*OMIT);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A parameter query cannot take two operands
+:error
+================================================================================
+**FREE
+visible = %passed(first:second);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+ADDR cannot take literal storage
+:error
+================================================================================
+**FREE
+ptr = %addr('text');
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+ADDR cannot take an arbitrary data mode
+:error
+================================================================================
+**FREE
+ptr = %addr(text : *keep);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+ADDR data mode must be last
+:error
+================================================================================
+**FREE
+ptr = %addr(text : *data : 1);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+PADDR cannot take a procedure invocation
+:error
+================================================================================
+**FREE
+ptr = %paddr(handler());
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+PADDR cannot take a date literal as an entry point
+:error
+================================================================================
+**FREE
+ptr = %paddr(d'2020-01-01');
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A pointer constant cannot use a second PADDR operand
+:error
+================================================================================
+**FREE
+dcl-c ptr const(%paddr('first':'second'));
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+NULLIND read cannot take multiple arguments
+:error
+================================================================================
+**FREE
+state = %nullind(field:2);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+NULLIND read cannot take a literal
+:error
+================================================================================
+**FREE
+state = %nullind('field');
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+PROC requires parentheses
+:error
+================================================================================
+**FREE
+name = %proc;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+PROC scope is limited to its two documented modes
+:error
+================================================================================
+**FREE
+name = %proc(*data);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+PROC cannot combine owner and handler scopes
+:error
+================================================================================
+**FREE
+name = %proc(*owner : *onexit);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A runtime parameter query is not a constant definition
+:error
+================================================================================
+**FREE
+dcl-c defaultValue const(%parmnum(input));
+--------------------------------------------------------------------------------

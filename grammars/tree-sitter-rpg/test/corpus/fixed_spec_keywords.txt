@@ -1,0 +1,379 @@
+================================================================================
+Fixed controls distinguish format, debugging features and activation bindings
+================================================================================
+     H DATEDIT(*YMD/) DEBUG(*DUMP:*XMLSAX)
+     H DFTACTGRP(*NO) ACTGRP('ORDERS') BNDDIR('CORE':'APP/API')
+     H OPTION(*SRCSTMT:*NODEBUGIO) ALWNULL(*USRCTL) MAIN(runOrders)
+     H DEBUG
+     H DEBUG(*NO)
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_control_spec
+    attribute: (control_date_edit
+      format: (control_date_edit_format)
+      separator: (definition_datetime_separator))
+    attribute: (control_debug
+      feature: (control_debug_feature)
+      feature: (control_debug_feature)))
+  (fixed_control_spec
+    attribute: (control_activation_group
+      default_group: (control_switch))
+    attribute: (control_activation_group
+      group: (string_literal))
+    attribute: (control_binding_directories
+      directory: (string_literal)
+      directory: (string_literal)))
+  (fixed_control_spec
+    attribute: (control_compiler_options
+      option: (special_value)
+      option: (special_value))
+    attribute: (control_null_access
+      mode: (control_null_mode))
+    attribute: (control_entry_point
+      procedure: (identifier)))
+  (fixed_control_spec
+    attribute: (control_debug))
+  (fixed_control_spec
+    attribute: (control_debug
+      mode: (control_switch))))
+
+================================================================================
+Fixed file keywords expose local record formats, subfile RRN and open policy
+================================================================================
+     FORDERS    IF   E             DISK   RENAME(ORDFMT:LOCAL) PREFIX('X_':2)
+     FSCREEN    IF   E             WORKSTNSFILE(LINES:rowNo) USROPN
+     FLOGFILE   IF   E             DISK   EXTFILE('APP/LOG') INFDS(fileState)
+     FEXCEPTIONSIF   E             DISK   INFSR(*PSSR) INCLUDE(FMT1:FMT2)
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_file_spec
+    name: (file_name)
+    usage: (file_type)
+    designation: (file_designation)
+    format: (file_format)
+    device: (device)
+    attribute: (file_format_rename
+      external: (identifier)
+      local: (identifier))
+    attribute: (file_prefix
+      prefix: (string_literal)
+      replace_length: (number_literal)))
+  (fixed_file_spec
+    name: (file_name)
+    usage: (file_type)
+    designation: (file_designation)
+    format: (file_format)
+    device: (device)
+    attribute: (file_subfile
+      format: (identifier)
+      rrn: (identifier))
+    attribute: (file_user_open))
+  (fixed_file_spec
+    name: (file_name)
+    usage: (file_type)
+    designation: (file_designation)
+    format: (file_format)
+    device: (device)
+    attribute: (file_external_binding
+      file: (string_literal))
+    attribute: (file_feedback
+      information: (identifier)))
+  (fixed_file_spec
+    name: (file_name)
+    usage: (file_type)
+    designation: (file_designation)
+    format: (file_format)
+    device: (device)
+    attribute: (file_feedback
+      handler: (program_error_subroutine))
+    attribute: (file_format_filter
+      format: (identifier)
+      format: (identifier))))
+
+================================================================================
+Fixed definition keywords retain layout bindings and per-member attributes
+================================================================================
+     Dlimit            C                   CONST(-25)
+     Dtable            S              8A   DIM(10) CTDATA PERRCD(2)
+     Drow            E DS                  EXTNAME(ORDERS:HEAD:*INPUT)
+     Ddue                      1     10D   DATFMT(*YMD-)
+     Dlogged                          8T   TIMFMT(*HMS:)
+     Dlabels                          8A   DIM(6) INZ('N/A')
+     D                                     DIM(2)
+     Dslots            DS                  OCCURS(6)
+     DtempArea        UDS                  DTAARA(QTEMP/ORDERS)
+     DrunArea         UDS                  DTAARA(*VAR:whichArea)
+     DlocalArea       UDS                  DTAARA(*LDA)
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_definition_spec
+    name: (definition_name)
+    kind: (definition_type)
+    attribute: (constant_clause
+      value: (signed_definition_number
+        number: (number_literal))))
+  (fixed_definition_spec
+    name: (definition_name)
+    kind: (definition_type)
+    length_or_end: (to_position_or_length)
+    type: (data_type_code)
+    attribute: (definition_dimension
+      elements: (number_literal))
+    attribute: (definition_compile_time_data)
+    attribute: (definition_field_setting
+      elements_per_record: (number_literal)))
+  (fixed_data_structure
+    header: (fixed_structure_header
+      name: (definition_name)
+      external: (external_description)
+      kind: (definition_type)
+      attribute: (structure_external_name
+        file: (identifier)
+        format: (identifier)
+        extraction: (record_extraction)))
+    member: (fixed_structure_member
+      name: (definition_name)
+      from: (from_position)
+      length_or_end: (to_position_or_length)
+      type: (data_type_code)
+      attribute: (definition_date_format
+        kind: (definition_format_kind)
+        format: (date_format
+          name: (storage_datetime_format_name)
+          separator: (definition_datetime_separator))))
+    member: (fixed_structure_member
+      name: (definition_name)
+      length: (fixed_member_length)
+      type: (data_type_code)
+      attribute: (definition_time_format
+        kind: (definition_format_kind)
+        format: (time_format
+          name: (storage_datetime_format_name)
+          separator: (definition_datetime_separator))))
+    member: (fixed_structure_member
+      name: (definition_name)
+      length: (fixed_member_length)
+      type: (data_type_code)
+      attribute: (definition_dimension
+        elements: (number_literal))
+      attribute: (definition_initialization
+        value: (string_literal))
+      continuation: (fixed_definition_keyword_line
+        attribute: (definition_dimension
+          elements: (number_literal)))))
+  (fixed_data_structure
+    header: (fixed_structure_header
+      name: (definition_name)
+      kind: (definition_type)
+      attribute: (structure_occurrences
+        occurrences: (number_literal))))
+  (fixed_data_structure
+    header: (fixed_structure_header
+      name: (definition_name)
+      structure: (data_structure_type)
+      kind: (definition_type)
+      attribute: (fixed_definition_data_area
+        object: (qualified_data_area
+          library: (identifier)
+          name: (identifier)))))
+  (fixed_data_structure
+    header: (fixed_structure_header
+      name: (definition_name)
+      structure: (data_structure_type)
+      kind: (definition_type)
+      attribute: (fixed_definition_data_area
+        mode: (data_area_variable_mode)
+        variable: (identifier))))
+  (fixed_data_structure
+    header: (fixed_structure_header
+      name: (definition_name)
+      structure: (data_structure_type)
+      kind: (definition_type)
+      attribute: (fixed_definition_data_area
+        object: (special_value)))))
+
+================================================================================
+An unmodeled option or a keyword in another context stays generic
+================================================================================
+     H OPTIMIZE(*FULL)
+     H RENAME(before:after)
+     H DEBUGIO(*NO)
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_control_spec
+    attribute: (spec_keyword
+      name: (identifier)
+      arguments: (argument_list
+        (special_value))))
+  (fixed_control_spec
+    attribute: (spec_keyword
+      name: (identifier)
+      arguments: (argument_list
+        (identifier)
+        (identifier))))
+  (fixed_control_spec
+    attribute: (spec_keyword
+      name: (identifier)
+      arguments: (argument_list
+        (special_value)))))
+
+================================================================================
+File rename requires an internal format
+:error
+================================================================================
+     FORDERS    IF   E             DISK   RENAME(ORDFMT)
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Fixed varying dimension requires a capacity
+:error
+================================================================================
+     Dvalues           S              8A   DIM(*VAR)
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+DEBUG cannot combine the compatibility toggle with individual features
+:error
+================================================================================
+     H DEBUG(*YES:*DUMP)
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Fixed variable DTAARA needs a source variable
+:error
+================================================================================
+     DrunArea         UDS                  DTAARA(*VAR:)
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Legacy array I/O, varying prefix width and bound prototype parameters
+================================================================================
+     DloadRows         S             46A   DIM(100) FROMFILE(INPUTF)
+     D                                     TOFILE(OUTPUTF)
+     Dpayload          S             20A   VARYING(4) STATIC(*ALLTHREAD)
+     Dcurrent          S              5A   LIKE(existingCode)
+     DdosCall          PR             5I 0 EXTPROC(*CL:'CLI_INTERFACE')
+     Ditem                            4A   OPTIONS(*NOPASS) CONST
+     Dconv             PR                  OVERLOAD(convertDate:convertTime)
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_definition_spec
+    name: (definition_name)
+    kind: (definition_type)
+    length_or_end: (to_position_or_length)
+    type: (data_type_code)
+    attribute: (definition_dimension
+      elements: (number_literal))
+    attribute: (fixed_array_file
+      source_file: (identifier))
+    continuation: (fixed_definition_keyword_line
+      attribute: (fixed_array_file
+        destination_file: (identifier))))
+  (fixed_definition_spec
+    name: (definition_name)
+    kind: (definition_type)
+    length_or_end: (to_position_or_length)
+    type: (data_type_code)
+    attribute: (fixed_definition_varying
+      prefix_size: (varying_prefix_size))
+    attribute: (definition_static
+      scope: (all_thread_storage)))
+  (fixed_definition_spec
+    name: (definition_name)
+    kind: (definition_type)
+    length_or_end: (to_position_or_length)
+    type: (data_type_code)
+    attribute: (fixed_definition_like
+      source: (identifier)))
+  (fixed_prototype
+    header: (fixed_prototype_header
+      name: (definition_name)
+      kind: (definition_type)
+      return_type: (fixed_signature_type
+        length: (to_position_or_length)
+        code: (data_type_code)
+        decimals: (definition_decimals))
+      binding: (prototype_procedure_binding
+        convention: (native_call_convention)
+        procedure: (string_literal)))
+    parameter: (fixed_signature_parameter
+      name: (definition_name)
+      type: (fixed_signature_type
+        length: (fixed_member_length)
+        code: (data_type_code))
+      options: (parameter_options
+        option: (parameter_option))
+      passing_mode: (parameter_passing_mode)))
+  (fixed_overloaded_prototype
+    name: (definition_name)
+    kind: (definition_type)
+    overloads: (prototype_overloads
+      candidate: (identifier)
+      candidate: (identifier))))
+
+================================================================================
+An invalid varying prefix width cannot fall back to a generic keyword
+:error
+================================================================================
+     Dpayload          S             20A   VARYING(3)
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+An overloaded prototype lists ordered candidates without an END-PR block
+================================================================================
+**FREE
+/overload detail
+dcl-pr formatted varchar(32) overload(fromDate:fromTime:fromText);
+displayValue = formatted(today);
+/overload nodetail
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (compiler_directive
+    (overload_listing_directive
+      mode: (overload_listing_mode)))
+  (free_overloaded_prototype
+    name: (identifier)
+    return_type: (free_data_type
+      kind: (data_type_name)
+      length: (number_literal))
+    overloads: (prototype_overloads
+      candidate: (identifier)
+      candidate: (identifier)
+      candidate: (identifier)))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (identifier)
+      arguments: (argument_list
+        (identifier))))
+  (compiler_directive
+    (overload_listing_directive
+      mode: (overload_listing_mode))))
+
+================================================================================
+An overloaded prototype does not open a block for parameters
+:error
+================================================================================
+**FREE
+dcl-pr formatted varchar(32) overload(fromDate:fromTime);
+  value date;
+end-pr;
+--------------------------------------------------------------------------------

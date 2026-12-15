@@ -1,0 +1,421 @@
+================================================================================
+Decimal conversion separates inherited attributes, explicit precision and datetime format
+================================================================================
+**FREE
+dcl-s amount packed(11:3);
+dcl-c Scale %decpos(amount);
+dcl-c Caption %editflt(-1.25);
+same = %DEC(amount);
+value = %dec('45.125' : Limits.Width : Scale);
+rounded = %dech(%float('-5.2E-1') : 9 : 2);
+dateKey = %dec(dateValue : *DMYY);
+timeKey = %dec(t'23.59.58' : *hms0);
+stampKey = %dec(z'2026-12-15-23.59.58.123');
+count = %dec(amount : %elem(template) : 0);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_variable_declaration
+    name: (identifier)
+    type: (free_data_type
+      kind: (data_type_name)
+      digits: (number_literal)
+      decimals: (number_literal)))
+  (free_constant_declaration
+    name: (identifier)
+    value: (constant_builtin
+      function: (builtin_name)
+      arguments: (decimal_position_arguments
+        number: (identifier))))
+  (free_constant_declaration
+    name: (identifier)
+    value: (constant_builtin
+      function: (builtin_name)
+      arguments: (float_edit_arguments
+        number: (signed_definition_number
+          number: (number_literal)))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (decimal_conversion_arguments
+        source: (identifier))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (decimal_conversion_arguments
+        source: (string_literal)
+        precision: (qualified_reference
+          object: (identifier)
+          member: (identifier))
+        scale: (identifier))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (decimal_conversion_arguments
+        source: (invocation
+          target: (builtin_name)
+          arguments: (numeric_conversion_arguments
+            source: (string_literal)))
+        precision: (number_literal)
+        scale: (number_literal))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (decimal_conversion_arguments
+        source: (identifier)
+        format: (decimal_datetime_format
+          name: (decimal_datetime_format_name)))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (decimal_conversion_arguments
+        source: (string_literal)
+        format: (decimal_datetime_format
+          name: (decimal_datetime_format_name)
+          separator: (definition_datetime_separator)))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (decimal_conversion_arguments
+        source: (string_literal))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (decimal_conversion_arguments
+        source: (identifier)
+        precision: (constant_builtin
+          function: (builtin_name)
+          arguments: (element_count_arguments
+            collection: (identifier)))
+        scale: (number_literal)))))
+
+================================================================================
+Scalar conversions and inspection keep their inputs and preserve surrounding arithmetic
+================================================================================
+**FREE
+value = %int(amount + delta) + %INTH('12.7');
+other = %uns(+amount) ** %unsh(14.5) + %float(1 / 3);
+displayText = %editflt(samples(i).number - 4E4);
+places = %decpos(amount * ratio);
+generic = %decimalText(1) + %floatLabel(2) + %unspecified(3);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_assignment
+    target: (identifier)
+    value: (binary_expression
+      left: (invocation
+        target: (builtin_name)
+        arguments: (numeric_conversion_arguments
+          source: (binary_expression
+            left: (identifier)
+            right: (identifier))))
+      right: (invocation
+        target: (builtin_name)
+        arguments: (numeric_conversion_arguments
+          source: (string_literal)))))
+  (free_assignment
+    target: (identifier)
+    value: (binary_expression
+      left: (binary_expression
+        left: (invocation
+          target: (builtin_name)
+          arguments: (numeric_conversion_arguments
+            source: (unary_expression
+              operand: (identifier))))
+        right: (invocation
+          target: (builtin_name)
+          arguments: (numeric_conversion_arguments
+            source: (number_literal))))
+      right: (invocation
+        target: (builtin_name)
+        arguments: (numeric_conversion_arguments
+          source: (binary_expression
+            left: (number_literal)
+            right: (number_literal))))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (float_edit_arguments
+        number: (binary_expression
+          left: (qualified_reference
+            object: (invocation
+              target: (identifier)
+              arguments: (argument_list
+                (identifier)))
+            member: (identifier))
+          right: (number_literal)))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (decimal_position_arguments
+        number: (binary_expression
+          left: (identifier)
+          right: (identifier)))))
+  (free_assignment
+    target: (identifier)
+    value: (binary_expression
+      left: (binary_expression
+        left: (invocation
+          target: (builtin_name)
+          arguments: (argument_list
+            (number_literal)))
+        right: (invocation
+          target: (builtin_name)
+          arguments: (argument_list
+            (number_literal))))
+      right: (invocation
+        target: (builtin_name)
+        arguments: (argument_list
+          (number_literal))))))
+
+================================================================================
+Fixed numeric conversions retain continued precision and format operands
+================================================================================
+     C                   EVAL      RESULT = %DEC(AMOUNT :
+     C                             LIMITS.WIDTH : 2)
+     C                   EVAL      DATEKEY = %DEC(BUSDATE :
+     C                             *LONGJOBRUN)
+     C                   EVAL      ROUNDED = %DECH(%FLOAT(RAW) :
+     C                             9 : 3)
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_assignment
+      opcode: (assignment_opcode)
+      target: (identifier)
+      value: (invocation
+        target: (builtin_name)
+        arguments: (decimal_conversion_arguments
+          source: (identifier)
+          precision: (qualified_reference
+            object: (identifier)
+            member: (identifier))
+          scale: (number_literal)))))
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_assignment
+      opcode: (assignment_opcode)
+      target: (identifier)
+      value: (invocation
+        target: (builtin_name)
+        arguments: (decimal_conversion_arguments
+          source: (identifier)
+          format: (decimal_datetime_format
+            name: (decimal_datetime_format_name))))))
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_assignment
+      opcode: (assignment_opcode)
+      target: (identifier)
+      value: (invocation
+        target: (builtin_name)
+        arguments: (decimal_conversion_arguments
+          source: (invocation
+            target: (builtin_name)
+            arguments: (numeric_conversion_arguments
+              source: (identifier)))
+          precision: (number_literal)
+          scale: (number_literal))))))
+
+================================================================================
+DEC requires a source operand
+:error
+================================================================================
+**FREE
+result = %dec();
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+DEC precision and scale must appear together
+:error
+================================================================================
+**FREE
+result = %dec(amount:9);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+DEC datetime format does not take a scale
+:error
+================================================================================
+**FREE
+result = %dec(day:*ISO:0);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+DEC datetime format must be a recognized format identifier
+:error
+================================================================================
+**FREE
+result = %dec(day:*TODAY);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+HMS does not use a slash separator
+:error
+================================================================================
+**FREE
+result = %dec(timeValue:*HMS/);
+--------------------------------------------------------------------------------
+
+
+================================================================================
+DEC does not support the USA time representation
+:error
+================================================================================
+**FREE
+result = %dec(timeValue:*USA:);
+--------------------------------------------------------------------------------
+
+
+================================================================================
+The no-separator marker must be attached to the format name
+:error
+================================================================================
+**FREE
+result = %dec(day:*ISO 0);
+--------------------------------------------------------------------------------
+
+
+================================================================================
+DEC cannot use a fraction as the scale
+:error
+================================================================================
+**FREE
+result = %dec(amount:9:1.2);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+DEC cannot use an arithmetic expression as precision
+:error
+================================================================================
+**FREE
+result = %dec(amount:base+1:2);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+DEC cannot use LEN directly as precision
+:error
+================================================================================
+**FREE
+result = %dec(amount:%len(amount):2);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+DECH cannot use DECPOS directly as scale
+:error
+================================================================================
+**FREE
+result = %dech(amount:9:%decpos(amount));
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+DECH cannot inherit precision and scale
+:error
+================================================================================
+**FREE
+result = %dech(amount);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+DECH does not have a datetime format overload
+:error
+================================================================================
+**FREE
+result = %dech(busDate:*ISO);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+INT cannot take precision
+:error
+================================================================================
+**FREE
+result = %int(amount:9);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+UNSH requires one source operand
+:error
+================================================================================
+**FREE
+result = %unsh();
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+EDITFLT cannot take an edit word
+:error
+================================================================================
+**FREE
+result = %editflt(amount:'X');
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+DECPOS cannot be an independent call statement
+:error
+================================================================================
+**FREE
+%decpos(amount);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+FLOAT may not fall back to an ordinary declaration constant
+:error
+================================================================================
+**FREE
+dcl-c RuntimeFloat %float(1);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+INTH may not fall back to an enumeration constant
+:error
+================================================================================
+**FREE
+dcl-enum Number;
+  Rounded const(%inth(1.7));
+end-enum;
+--------------------------------------------------------------------------------

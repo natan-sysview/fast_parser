@@ -1,0 +1,292 @@
+================================================================================
+Free SELECT owns equality, range, ordered list, array and subarray branches
+================================================================================
+**FREE
+select orders(idx).code;
+  when-is defaultCode + 1;
+    recordCode(defaultCode);
+  when-in %range(lowerBound : upperBound);
+    chooseBand();
+  when-in %list('OPEN' : getCode() : 'CLOSED');
+    recordCategory();
+  when-in allowed.codes;
+    acceptCode();
+  when-in %subarr(recentCodes : firstCode : count);
+    acceptRecent();
+  other;
+    rejectCode();
+endsl;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_select
+    selector: (qualified_reference
+      object: (invocation
+        target: (identifier)
+        arguments: (argument_list
+          (identifier)))
+      member: (identifier))
+    case: (free_when_is
+      value: (binary_expression
+        left: (identifier)
+        right: (number_literal))
+      body: (free_body
+        (free_call
+          invocation: (invocation
+            target: (identifier)
+            arguments: (argument_list
+              (identifier))))))
+    case: (free_when_in
+      collection: (membership_range
+        lower: (identifier)
+        upper: (identifier))
+      body: (free_body
+        (free_call
+          invocation: (invocation
+            target: (identifier)))))
+    case: (free_when_in
+      collection: (membership_list
+        item: (string_literal)
+        item: (invocation
+          target: (identifier))
+        item: (string_literal))
+      body: (free_body
+        (free_call
+          invocation: (invocation
+            target: (identifier)))))
+    case: (free_when_in
+      collection: (qualified_reference
+        object: (identifier)
+        member: (identifier))
+      body: (free_body
+        (free_call
+          invocation: (invocation
+            target: (identifier)))))
+    case: (free_when_in
+      collection: (membership_subarray
+        array: (identifier)
+        start: (identifier)
+        count: (identifier))
+      body: (free_body
+        (free_call
+          invocation: (invocation
+            target: (identifier)))))
+    default: (free_other
+      body: (free_body
+        (free_call
+          invocation: (invocation
+            target: (identifier)))))))
+
+================================================================================
+Fixed SELECT and WHEN-IN preserve Extended Factor 2 continuations
+================================================================================
+     C                   SELECT    STATUS +
+     C                             OFFSET
+     C                   WHEN-IS   READY
+     C                   EVAL      OUTPUT = 1
+     C                   WHEN-IN   %RANGE(LOWVAL:
+     C                             HIGHVAL)
+     C                   EVAL      OUTPUT = 2
+     C                   WHEN-IN   %SUBARR(VALUES : FIRST)
+     C                   EVAL      OUTPUT = 3
+     C                   OTHER
+     C                   EVAL      OUTPUT = 0
+     C                   ENDSL
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_select
+    form: (calculation_form)
+    opcode: (select_opcode)
+    selector: (binary_expression
+      left: (identifier)
+      right: (identifier))
+    case: (fixed_when_is
+      form: (calculation_form)
+      opcode: (when_is_opcode)
+      value: (identifier)
+      body: (fixed_body
+        (fixed_calculation
+          form: (calculation_form)
+          operation: (fixed_assignment
+            opcode: (assignment_opcode)
+            target: (identifier)
+            value: (number_literal)))))
+    case: (fixed_when_in
+      form: (calculation_form)
+      opcode: (when_in_opcode)
+      collection: (membership_range
+        lower: (identifier)
+        upper: (identifier))
+      body: (fixed_body
+        (fixed_calculation
+          form: (calculation_form)
+          operation: (fixed_assignment
+            opcode: (assignment_opcode)
+            target: (identifier)
+            value: (number_literal)))))
+    case: (fixed_when_in
+      form: (calculation_form)
+      opcode: (when_in_opcode)
+      collection: (membership_subarray
+        array: (identifier)
+        start: (identifier))
+      body: (fixed_body
+        (fixed_calculation
+          form: (calculation_form)
+          operation: (fixed_assignment
+            opcode: (assignment_opcode)
+            target: (identifier)
+            value: (number_literal)))))
+    default: (fixed_other
+      form: (calculation_form)
+      opcode: (other_opcode)
+      body: (fixed_body
+        (fixed_calculation
+          form: (calculation_form)
+          operation: (fixed_assignment
+            opcode: (assignment_opcode)
+            target: (identifier)
+            value: (number_literal)))))
+    end: (fixed_select_end
+      form: (calculation_form)
+      opcode: (endsl_opcode))))
+
+================================================================================
+A selected branch can contain a separate Boolean SELECT without capturing its cases
+================================================================================
+       select index;
+         when-in %list(1);
+           select;
+             when ready;
+               process();
+           endsl;
+         when-is 2;
+       endsl;
+--------------------------------------------------------------------------------
+
+(source_file
+  (free_select
+    selector: (identifier)
+    case: (free_when_in
+      collection: (membership_list
+        item: (number_literal))
+      body: (free_body
+        (free_select
+          case: (free_when
+            condition: (identifier)
+            body: (free_body
+              (free_call
+                invocation: (invocation
+                  target: (identifier))))))))
+    case: (free_when_is
+      value: (number_literal)
+      body: (free_body))))
+
+================================================================================
+Free SELECT with an operand does not accept WHEN
+:error
+================================================================================
+**FREE
+select index;
+when index = 1;
+endsl;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Free Boolean SELECT does not accept WHEN-IS
+:error
+================================================================================
+**FREE
+select;
+when-is 1;
+endsl;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Fixed Boolean SELECT does not accept WHEN-IN
+:error
+================================================================================
+     C                   SELECT
+     C                   WHEN-IN   %LIST(1)
+     C                   ENDSL
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Fixed SELECT with an operand does not accept comparison opcodes
+:error
+================================================================================
+     C                   SELECT    AMOUNT
+     C     AMOUNT        WHENGT    ZERO
+     C                   ENDSL
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Range membership requires a lower and an upper bound
+:error
+================================================================================
+**FREE
+select val;
+when-in %range(start);
+endsl;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A membership list cannot be empty
+:error
+================================================================================
+**FREE
+select val;
+when-in %list();
+endsl;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A subarray may have an optional count but not a fourth argument
+:error
+================================================================================
+**FREE
+select val;
+when-in %subarr(items:1:2:3);
+endsl;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+WHEN-IN does not use a scalar sum as the collection
+:error
+================================================================================
+**FREE
+select val;
+when-in 1 + 2;
+endsl;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+No new selected case follows OTHER
+:error
+================================================================================
+**FREE
+select val;
+when-is 1;
+other;
+when-is 2;
+endsl;
+--------------------------------------------------------------------------------

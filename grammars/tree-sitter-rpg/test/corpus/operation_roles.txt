@@ -1,0 +1,161 @@
+================================================================================
+Fixed clear and reset carry the documented flags and target
+================================================================================
+     C     *NOKEY        CLEAR     *ALL          REC
+     C                   CLEAR                   WORK             10 2
+     C     *NOKEY        RESET(E)                REC
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_initialization
+    form: (calculation_form)
+    preserve_keys: (fixed_preserve_keys)
+    operation: (fixed_clear
+      opcode: (clear_opcode)
+      all: (fixed_all_occurrences)
+      target: (result_field
+        value: (fixed_operand_name))))
+  (fixed_initialization
+    form: (calculation_form)
+    operation: (fixed_clear
+      opcode: (clear_opcode)
+      target: (result_field
+        value: (fixed_operand_name))
+      length: (field_length)
+      decimals: (decimal_positions)))
+  (fixed_initialization
+    form: (calculation_form)
+    preserve_keys: (fixed_preserve_keys)
+    operation: (fixed_reset
+      opcode: (reset_opcode)
+      (operation_extender
+        flags: (extender_flags))
+      target: (result_field
+        value: (fixed_operand_name)))))
+
+================================================================================
+Occurrence modes preserve the structure and write-back separately
+================================================================================
+     C     2             OCCUR     RECORDS                              99
+     C                   OCCUR(E)  RECORDS       CURRENT
+     C     SOURCE        OCCUR     RECORDS       CURRENT
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_occurrence
+    form: (calculation_form)
+    operation: (fixed_occurrence_set
+      occurrence: (factor_1
+        value: (fixed_operand_number))
+      opcode: (occur_opcode)
+      structure: (factor_2
+        value: (fixed_operand_name))
+      error: (low_indicator)))
+  (fixed_occurrence
+    form: (calculation_form)
+    operation: (fixed_occurrence_get
+      opcode: (occur_opcode)
+      (operation_extender
+        flags: (extender_flags))
+      structure: (factor_2
+        value: (fixed_operand_name))
+      destination: (result_field
+        value: (fixed_operand_name))))
+  (fixed_occurrence
+    form: (calculation_form)
+    operation: (fixed_occurrence_set
+      occurrence: (factor_1
+        value: (fixed_operand_name))
+      opcode: (occur_opcode)
+      structure: (factor_2
+        value: (fixed_operand_name))
+      destination: (result_field
+        value: (fixed_operand_name)))))
+
+================================================================================
+LIKE and DTAARA definitions keep their two distinct sources
+================================================================================
+     C     *LIKE         DEFINE    ORIGINAL      COPY          +   7
+     C     *DTAARA       DEFINE    *LDA          CONTROL
+     C     *DTAARA       DEFINE                  AREA
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_field_definition
+    form: (calculation_form)
+    declaration: (fixed_like_definition
+      mode: (define_like)
+      opcode: (define_opcode)
+      source: (factor_2
+        value: (fixed_operand_name))
+      name: (result_field
+        value: (fixed_operand_name))
+      length_adjustment: (field_length)))
+  (fixed_field_definition
+    form: (calculation_form)
+    declaration: (fixed_data_area_definition
+      mode: (define_data_area)
+      opcode: (define_opcode)
+      external_name: (factor_2
+        value: (fixed_operand_special))
+      name: (result_field
+        value: (fixed_operand_name))))
+  (fixed_field_definition
+    form: (calculation_form)
+    declaration: (fixed_data_area_definition
+      mode: (define_data_area)
+      opcode: (define_opcode)
+      name: (result_field
+        value: (fixed_operand_name)))))
+
+================================================================================
+Occurrence requires a source occurrence or destination
+:error
+================================================================================
+     C                   OCCUR     RECORDS
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+LIKE definition requires an existing field
+:error
+================================================================================
+     C     *LIKE         DEFINE                  COPY
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+CLEAR does not accept a numeric value in the all-occurrences slot
+:error
+================================================================================
+     C                   CLEAR     2             REC
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Free CLEAR and RESET keep their optional flags and qualified target
+================================================================================
+**free
+clear *NoKey *All state.record;
+reset(e) *all state.record;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_initialization
+    preserve_keys: (free_preserve_keys)
+    all: (free_all_occurrences)
+    target: (qualified_reference
+      object: (identifier)
+      member: (identifier)))
+  (free_initialization
+    (operation_extender
+      flags: (extender_flags))
+    all: (free_all_occurrences)
+    target: (qualified_reference
+      object: (identifier)
+      member: (identifier))))

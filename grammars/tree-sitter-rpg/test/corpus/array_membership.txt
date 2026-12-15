@@ -1,0 +1,351 @@
+================================================================================
+Membership binds at comparison precedence, below unary and arithmetic
+================================================================================
+**FREE
+flag = not ready in accepted;
+flag = not (ready in accepted) and shipped or cancelled;
+ok = quantity + delta in %range(lower : upper) and permitted;
+score = -base ** 2 ** power;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_assignment
+    target: (identifier)
+    value: (membership_expression
+      element: (unary_expression
+        operand: (identifier))
+      collection: (identifier)))
+  (free_assignment
+    target: (identifier)
+    value: (binary_expression
+      left: (binary_expression
+        left: (unary_expression
+          operand: (grouped_expression
+            expression: (membership_expression
+              element: (identifier)
+              collection: (identifier))))
+        right: (identifier))
+      right: (identifier)))
+  (free_assignment
+    target: (identifier)
+    value: (binary_expression
+      left: (membership_expression
+        element: (binary_expression
+          left: (identifier)
+          right: (identifier))
+        collection: (membership_range
+          lower: (identifier)
+          upper: (identifier)))
+      right: (identifier)))
+  (free_assignment
+    target: (identifier)
+    value: (binary_expression
+      left: (unary_expression
+        operand: (identifier))
+      right: (binary_expression
+        left: (number_literal)
+        right: (identifier)))))
+
+================================================================================
+Fixed FOR-EACH and IN preserve continuation, array bounds and loop ownership
+================================================================================
+     C                   IF        CODE IN %RANGE(MINCODE:
+     C                             MAXCODE)
+     C                   FOR-EACH(H) PRICE IN %SUBARR(ROWS:FIRST:
+     C                             COUNT)
+     C                   EVAL      TOTAL = TOTAL + PRICE
+     C                   ENDFOR
+     C                   ENDIF
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_if
+    header: (fixed_if_header
+      form: (calculation_form)
+      opcode: (if_opcode)
+      expression: (membership_expression
+        element: (identifier)
+        collection: (membership_range
+          lower: (identifier)
+          upper: (identifier))))
+    body: (fixed_body
+      (fixed_for_each
+        header: (fixed_for_each_header
+          form: (calculation_form)
+          opcode: (for_each_opcode)
+          (operation_extender
+            flags: (extender_flags))
+          element: (identifier)
+          collection: (membership_subarray
+            array: (identifier)
+            start: (identifier)
+            count: (identifier)))
+        body: (fixed_body
+          (fixed_calculation
+            form: (calculation_form)
+            operation: (fixed_assignment
+              opcode: (assignment_opcode)
+              target: (identifier)
+              value: (binary_expression
+                left: (identifier)
+                right: (identifier)))))
+        end: (fixed_for_each_end
+          form: (calculation_form)
+          opcode: (endfor_opcode))))
+    end: (fixed_if_end
+      form: (calculation_form)
+      opcode: (endif_opcode))))
+
+================================================================================
+Free FOR-EACH retains writable items and different collection forms
+================================================================================
+**FREE
+for-each(h) resultItems(i) in %list(10 : 20);
+  store(resultItems(i));
+endfor;
+for-each record.kind in allowed.codes;
+endfor;
+for-each part in %split(text : ',' : *allsep : *natural);
+  store(part);
+endfor;
+for-each part in %split(text);
+  store(part);
+endfor;
+for-each currentState in state_enum;
+endfor;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_for_each
+    (operation_extender
+      flags: (extender_flags))
+    element: (indexed_assignment_target
+      array: (identifier)
+      index: (identifier))
+    collection: (membership_list
+      item: (number_literal)
+      item: (number_literal))
+    body: (free_body
+      (free_call
+        invocation: (invocation
+          target: (identifier)
+          arguments: (argument_list
+            (invocation
+              target: (identifier)
+              arguments: (argument_list
+                (identifier))))))))
+  (free_for_each
+    element: (qualified_reference
+      object: (identifier)
+      member: (identifier))
+    collection: (qualified_reference
+      object: (identifier)
+      member: (identifier))
+    body: (free_body))
+  (free_for_each
+    element: (identifier)
+    collection: (split_collection
+      arguments: (split_arguments
+        source: (identifier)
+        separators: (string_literal)
+        all_separators: (split_all_separators)
+        mode: (builtin_character_mode)))
+    body: (free_body
+      (free_call
+        invocation: (invocation
+          target: (identifier)
+          arguments: (argument_list
+            (identifier))))))
+  (free_for_each
+    element: (identifier)
+    collection: (split_collection
+      arguments: (split_arguments
+        source: (identifier)))
+    body: (free_body
+      (free_call
+        invocation: (invocation
+          target: (identifier)
+          arguments: (argument_list
+            (identifier))))))
+  (free_for_each
+    element: (identifier)
+    collection: (identifier)
+    body: (free_body)))
+
+================================================================================
+Value-producing array calls retain named arguments and exact built-in spellings
+================================================================================
+**FREE
+items = %list('A' : defaultValue());
+items = %subarr(record.values : first : count);
+tokens = %split(buffer : *stdcharsize);
+tokens = %split(buffer : *blanks : *allsep);
+ok = name in %split(buffer : ',' : *natural);
+stamp = %rangeDescription(key) + %splitter(key);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_assignment
+    target: (identifier)
+    value: (membership_list
+      item: (string_literal)
+      item: (invocation
+        target: (identifier))))
+  (free_assignment
+    target: (identifier)
+    value: (membership_subarray
+      array: (qualified_reference
+        object: (identifier)
+        member: (identifier))
+      start: (identifier)
+      count: (identifier)))
+  (free_assignment
+    target: (identifier)
+    value: (split_collection
+      arguments: (split_arguments
+        source: (identifier)
+        mode: (builtin_character_mode))))
+  (free_assignment
+    target: (identifier)
+    value: (split_collection
+      arguments: (split_arguments
+        source: (identifier)
+        separators: (special_value)
+        all_separators: (split_all_separators))))
+  (free_assignment
+    target: (identifier)
+    value: (membership_expression
+      element: (identifier)
+      collection: (split_collection
+        arguments: (split_arguments
+          source: (identifier)
+          separators: (string_literal)
+          mode: (builtin_character_mode)))))
+  (free_assignment
+    target: (identifier)
+    value: (binary_expression
+      left: (invocation
+        target: (builtin_name)
+        arguments: (argument_list
+          (identifier)))
+      right: (invocation
+        target: (builtin_name)
+        arguments: (argument_list
+          (identifier))))))
+
+================================================================================
+RANGE is a collection operand, not an independent value
+:error
+================================================================================
+**FREE
+flag = %RaNgE(1 : 9);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+RANGE cannot provide an iteration collection
+:error
+================================================================================
+**FREE
+for-each key in %range(1 : 9);
+endfor;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+An IN expression needs its collection
+:error
+================================================================================
+**FREE
+flag = key in;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+The IN operator is not a generic scalar comparison
+:error
+================================================================================
+**FREE
+flag = key in 4;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+The iteration item must be writable storage rather than a function call
+:error
+================================================================================
+**FREE
+for-each cursor() in items;
+endfor;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+FOR-EACH does not accept an error extender
+:error
+================================================================================
+**FREE
+for-each(e) key in items;
+endfor;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Fixed FOR-EACH must use ENDFOR rather than generic END
+:error
+================================================================================
+     C                   FOR-EACH  ITEM IN ITEMS
+     C                   END
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+LIST cannot return an empty temporary array
+:error
+================================================================================
+**FREE
+items = %list();
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+SUBARR needs the first index
+:error
+================================================================================
+**FREE
+items = %subarr(values);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+ALLSEP cannot replace the separator argument of SPLIT
+:error
+================================================================================
+**FREE
+tokens = %split(buffer : *ALLSEP);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+The SPLIT character count mode must come last
+:error
+================================================================================
+**FREE
+tokens = %split(buffer : ':' : *natural : *allsep);
+--------------------------------------------------------------------------------

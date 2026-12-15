@@ -1,0 +1,244 @@
+================================================================================
+Free declarations and enumerations expose distinct date and time storage formats
+================================================================================
+**FREE
+dcl-f journal disk(80) usage(*input) datfmt(*MDY&) timfmt(*HMS:);
+dcl-s posted date;
+dcl-s paid date(*USA/);
+dcl-s timeEntered time(*ISO.);
+dcl-s recorded timestamp(0);
+dcl-enum EventTime time(*JIS:);
+  opening t'09:00:00';
+end-enum;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_file_declaration
+    name: (identifier)
+    device: (free_file_device
+      kind: (file_device_name)
+      record_length: (number_literal))
+    attribute: (file_usage
+      mode: (file_usage_mode))
+    attribute: (file_date_format
+      kind: (definition_format_kind)
+      format: (date_format
+        name: (storage_datetime_format_name)
+        separator: (definition_datetime_separator)))
+    attribute: (file_time_format
+      kind: (definition_format_kind)
+      format: (time_format
+        name: (storage_datetime_format_name)
+        separator: (definition_datetime_separator))))
+  (free_variable_declaration
+    name: (identifier)
+    type: (free_data_type
+      kind: (data_type_name)))
+  (free_variable_declaration
+    name: (identifier)
+    type: (free_data_type
+      kind: (data_type_name)
+      format: (date_format
+        name: (storage_datetime_format_name)
+        separator: (definition_datetime_separator))))
+  (free_variable_declaration
+    name: (identifier)
+    type: (free_data_type
+      kind: (data_type_name)
+      format: (time_format
+        name: (storage_datetime_format_name)
+        separator: (definition_datetime_separator))))
+  (free_variable_declaration
+    name: (identifier)
+    type: (free_data_type
+      kind: (data_type_name)
+      fractional_seconds: (number_literal)))
+  (free_enumeration
+    name: (identifier)
+    type: (enumeration_type
+      kind: (data_type_name)
+      format: (time_format
+        name: (storage_datetime_format_name)
+        separator: (definition_datetime_separator)))
+    member: (free_enumeration_constant
+      name: (identifier)
+      value: (string_literal))
+    end: (enumeration_end)))
+
+================================================================================
+Fixed file formats, continued field options and return formats have separate owners
+================================================================================
+     FREPORT    O    F  132        PRINTER DATFMT(*DMY/) TIMFMT(*ISO.)
+     Drequest          DS
+     Dday                             D
+     D                                     DATFMT(*ISO-)
+     Dnormalize        PR               D   DATFMT(*EUR.)
+     Dclock                            T   TIMFMT(*USA:) CONST
+     DselectDate       PR               D   DATFMT(*JUL/) OVERLOAD(normalize)
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_file_spec
+    name: (file_name)
+    usage: (file_type)
+    format: (file_format)
+    record_length: (record_length)
+    device: (device)
+    attribute: (file_date_format
+      kind: (definition_format_kind)
+      format: (date_format
+        name: (storage_datetime_format_name)
+        separator: (definition_datetime_separator)))
+    attribute: (file_time_format
+      kind: (definition_format_kind)
+      format: (time_format
+        name: (storage_datetime_format_name)
+        separator: (definition_datetime_separator))))
+  (fixed_data_structure
+    header: (fixed_structure_header
+      name: (definition_name)
+      kind: (definition_type))
+    member: (fixed_structure_member
+      name: (definition_name)
+      length: (fixed_member_length)
+      continuation: (fixed_definition_keyword_line
+        attribute: (definition_date_format
+          kind: (definition_format_kind)
+          format: (date_format
+            name: (storage_datetime_format_name)
+            separator: (definition_datetime_separator))))))
+  (fixed_prototype
+    header: (fixed_prototype_header
+      name: (definition_name)
+      kind: (definition_type)
+      return_type: (fixed_signature_type
+        decimals: (definition_decimals))
+      attribute: (definition_date_format
+        kind: (definition_format_kind)
+        format: (date_format
+          name: (storage_datetime_format_name)
+          separator: (definition_datetime_separator))))
+    parameter: (fixed_signature_parameter
+      name: (definition_name)
+      type: (fixed_signature_type
+        code: (data_type_code))
+      attribute: (definition_time_format
+        kind: (definition_format_kind)
+        format: (time_format
+          name: (storage_datetime_format_name)
+          separator: (definition_datetime_separator)))
+      passing_mode: (parameter_passing_mode)))
+  (fixed_overloaded_prototype
+    name: (definition_name)
+    kind: (definition_type)
+    return_type: (fixed_signature_type
+      decimals: (definition_decimals))
+    return_attributes: (fixed_overload_return_attributes
+      attribute: (definition_date_format
+        kind: (definition_format_kind)
+        format: (date_format
+          name: (storage_datetime_format_name)
+          separator: (definition_datetime_separator))))
+    overloads: (prototype_overloads
+      candidate: (identifier))))
+
+================================================================================
+Timestamp storage supports named precision and compile-time alternatives
+================================================================================
+**FREE
+dcl-c Fraction 4;
+dcl-s stamp timestamp(
+ /if defined(EXTRA)
+   12
+ /else
+   Fraction
+ /endif
+);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_constant_declaration
+    name: (identifier)
+    value: (number_literal))
+  (free_variable_declaration
+    name: (identifier)
+    type: (free_data_type
+      kind: (data_type_name)
+      fractional_seconds: (type_number_conditional
+        branch: (declaration_if_branch
+          condition: (compiler_defined_condition
+            symbol: (identifier))
+          value: (number_literal))
+        branch: (declaration_else_branch
+          value: (identifier))))))
+
+================================================================================
+An RPG date field cannot use the time-only HMS format
+:error
+================================================================================
+**FREE
+dcl-s observation date(*HMS:);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Free date declarations specify their format on DATE, not DATFMT
+:error
+================================================================================
+**FREE
+dcl-s observation date datfmt(*ISO);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+File time defaults reject a date-only format
+:error
+================================================================================
+     FREPORT    O    F  132        PRINTER TIMFMT(*DMY)
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Fixed field keywords cannot fall back to a generic format
+:error
+================================================================================
+     Ddue              S               D   DATFMT(*WHATEVER)
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Conversion-only format without separators is not a stored date layout
+:error
+================================================================================
+     Ddue              S               D   DATFMT(*ISO0)
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A stored timestamp does not take more than twelve fractional digits
+:error
+================================================================================
+**FREE
+dcl-s observation timestamp(13);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Timestamp precision cannot be a decimal value
+:error
+================================================================================
+**FREE
+dcl-enum Sample timestamp(1.2);
+  start z'2025-02-27-01.02.03';
+end-enum;
+--------------------------------------------------------------------------------

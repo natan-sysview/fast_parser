@@ -1,0 +1,539 @@
+================================================================================
+A standalone declaration owns the alternative type, length and initial value
+================================================================================
+**FREE
+dcl-s descriptor
+  /if defined(WIDE)
+    char(72) inz('ready')
+  /elseif not defined(LEGACY)
+    varchar(32) inz('waiting')
+  /else
+    like(defaultDescriptor:+4)
+  /endif
+  dim(2);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_variable_declaration
+    name: (identifier)
+    type: (definition_type_conditional
+      branch: (declaration_if_branch
+        condition: (compiler_defined_condition
+          symbol: (identifier))
+        type: (free_data_type
+          kind: (data_type_name)
+          length: (number_literal))
+        attribute: (definition_initialization
+          value: (string_literal)))
+      branch: (declaration_elseif_branch
+        condition: (compiler_defined_condition
+          negation: (compiler_condition_not)
+          symbol: (identifier))
+        type: (free_data_type
+          kind: (data_type_name)
+          length: (number_literal))
+        attribute: (definition_initialization
+          value: (string_literal)))
+      branch: (declaration_else_branch
+        type: (definition_like
+          source: (identifier)
+          length_adjustment: (signed_definition_number
+            number: (number_literal)))))
+    attribute: (definition_dimension
+      elements: (number_literal))))
+
+================================================================================
+Nested type choices preserve branch order and a missing fallback stays absent
+================================================================================
+**FREE
+dcl-s count
+  /if defined(PRECISE)
+    /if defined(WIDE)
+      packed(15:4)
+    /else
+      packed(9:2)
+    /endif
+  /else
+    int(10)
+  /endif
+;
+dcl-s optionalText
+  /if defined(WITH_TEXT)
+    char(10)
+  /endif
+;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_variable_declaration
+    name: (identifier)
+    type: (definition_type_conditional
+      branch: (declaration_if_branch
+        condition: (compiler_defined_condition
+          symbol: (identifier))
+        type: (definition_type_conditional
+          branch: (declaration_if_branch
+            condition: (compiler_defined_condition
+              symbol: (identifier))
+            type: (free_data_type
+              kind: (data_type_name)
+              digits: (number_literal)
+              decimals: (number_literal)))
+          branch: (declaration_else_branch
+            type: (free_data_type
+              kind: (data_type_name)
+              digits: (number_literal)
+              decimals: (number_literal)))))
+      branch: (declaration_else_branch
+        type: (free_data_type
+          kind: (data_type_name)
+          digits: (number_literal)))))
+  (free_variable_declaration
+    name: (identifier)
+    type: (definition_type_conditional
+      branch: (declaration_if_branch
+        condition: (compiler_defined_condition
+          symbol: (identifier))
+        type: (free_data_type
+          kind: (data_type_name)
+          length: (number_literal))))))
+
+================================================================================
+Constant alternatives retain direct and explicit CONST values
+================================================================================
+**FREE
+dcl-c buildCode
+  /if defined(PRODUCTION)
+    const('P')
+  /else
+    'D'
+  /endif
+;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_constant_declaration
+    name: (identifier)
+    value: (constant_value_conditional
+      branch: (declaration_if_branch
+        condition: (compiler_defined_condition
+          symbol: (identifier))
+        value: (constant_clause
+          value: (string_literal)))
+      branch: (declaration_else_branch
+        value: (string_literal)))))
+
+================================================================================
+A conditional return type and parameter type keep their distinct passing and binding roles
+================================================================================
+**FREE
+dcl-pr load
+  /if defined(EXTENDED)
+    varchar(120) extproc('LOAD_LONG')
+  /else
+    char(48) extproc('LOAD_SHORT')
+  /endif
+;
+  dcl-parm filter
+    /if defined(EXTENDED)
+      char(32) const options(*rightadj)
+    /else
+      likeds(defaultFilter) options(*nopass)
+    /endif
+  ;
+end-pr load;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_prototype
+    name: (identifier)
+    return_type: (return_type_conditional
+      branch: (declaration_if_branch
+        condition: (compiler_defined_condition
+          symbol: (identifier))
+        return_type: (free_data_type
+          kind: (data_type_name)
+          length: (number_literal))
+        binding: (prototype_procedure_binding
+          procedure: (string_literal)))
+      branch: (declaration_else_branch
+        return_type: (free_data_type
+          kind: (data_type_name)
+          length: (number_literal))
+        binding: (prototype_procedure_binding
+          procedure: (string_literal))))
+    parameter: (free_parameter
+      name: (identifier)
+      type: (parameter_type_conditional
+        branch: (declaration_if_branch
+          condition: (compiler_defined_condition
+            symbol: (identifier))
+          type: (free_data_type
+            kind: (data_type_name)
+            length: (number_literal))
+          passing_mode: (parameter_passing_mode)
+          options: (parameter_options
+            option: (parameter_option)))
+        branch: (declaration_else_branch
+          type: (definition_like_structure
+            structure: (identifier))
+          options: (parameter_options
+            option: (parameter_option)))))
+    end_name: (identifier)))
+
+================================================================================
+Attributes can vary without reclassifying a parameter or a subfield type
+================================================================================
+**FREE
+dcl-pi *n;
+  sourceText varchar(30)
+    /if defined(BY_REFERENCE)
+      const
+    /else
+      value
+    /endif
+  ;
+end-pi;
+dcl-ds layout qualified;
+  dcl-subf description char(12)
+    /if defined(EXTERNAL_LAYOUT)
+      pos(5)
+    /else
+      pos(1)
+    /endif
+  ;
+end-ds;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_interface
+    name: (anonymous_definition_name)
+    parameter: (free_parameter
+      name: (identifier)
+      type: (free_data_type
+        kind: (data_type_name)
+        length: (number_literal))
+      attribute: (parameter_option_conditional
+        branch: (declaration_if_branch
+          condition: (compiler_defined_condition
+            symbol: (identifier))
+          passing_mode: (parameter_passing_mode))
+        branch: (declaration_else_branch
+          passing_mode: (parameter_passing_mode)))))
+  (free_data_structure
+    name: (identifier)
+    attribute: (structure_flag)
+    member: (free_subfield
+      name: (identifier)
+      type: (free_data_type
+        kind: (data_type_name)
+        length: (number_literal))
+      attribute: (subfield_option_conditional
+        branch: (declaration_if_branch
+          condition: (compiler_defined_condition
+            symbol: (identifier))
+          attribute: (subfield_position
+            start: (number_literal)))
+        branch: (declaration_else_branch
+          attribute: (subfield_position
+            start: (number_literal)))))))
+
+================================================================================
+A column-limited subfield can choose a derived or explicit type
+================================================================================
+       dcl-ds layout qualified;
+         dcl-subf amount
+       /if defined(TEMPLATE)
+           likeds(amountTemplate)
+       /else
+           packed(11:2) inz(0)
+       /endif
+         ;
+       end-ds;
+--------------------------------------------------------------------------------
+
+(source_file
+  (free_data_structure
+    name: (identifier)
+    attribute: (structure_flag)
+    member: (free_subfield
+      name: (identifier)
+      type: (subfield_type_conditional
+        branch: (declaration_if_branch
+          condition: (compiler_defined_condition
+            symbol: (identifier))
+          type: (definition_like_structure
+            structure: (identifier)))
+        branch: (declaration_else_branch
+          type: (free_data_type
+            kind: (data_type_name)
+            digits: (number_literal)
+            decimals: (number_literal))
+          attribute: (definition_initialization
+            value: (number_literal)))))))
+
+================================================================================
+Numeric fragments retain their role inside a type
+================================================================================
+**FREE
+dcl-s amount packed(
+  /if defined(HIGH_PRECISION)
+    15
+  /else
+    defaultDigits
+  /endif
+  :
+  /if defined(CURRENCY)
+    4
+  /else
+    2
+  /endif
+);
+dcl-s label varchar(12:
+  /if defined(LARGE_PREFIX)
+    4
+  /else
+    2
+  /endif
+);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_variable_declaration
+    name: (identifier)
+    type: (free_data_type
+      kind: (data_type_name)
+      digits: (type_number_conditional
+        branch: (declaration_if_branch
+          condition: (compiler_defined_condition
+            symbol: (identifier))
+          value: (number_literal))
+        branch: (declaration_else_branch
+          value: (identifier)))
+      decimals: (type_number_conditional
+        branch: (declaration_if_branch
+          condition: (compiler_defined_condition
+            symbol: (identifier))
+          value: (number_literal))
+        branch: (declaration_else_branch
+          value: (number_literal)))))
+  (free_variable_declaration
+    name: (identifier)
+    type: (free_data_type
+      kind: (data_type_name)
+      length: (number_literal)
+      prefix_size: (type_prefix_conditional
+        branch: (declaration_if_branch
+          condition: (compiler_defined_condition
+            symbol: (identifier))
+          value: (varying_prefix_size))
+        branch: (declaration_else_branch
+          value: (varying_prefix_size))))))
+
+================================================================================
+A derived data structure chooses a template and retains branch layout attributes
+================================================================================
+**FREE
+dcl-ds recordCopy
+  /if defined(FROM_FILE)
+    likerec(Header:*input) dim(2)
+  /else
+    likeds(StandardHeader) dim(5)
+  /endif
+;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_data_structure
+    name: (identifier)
+    template: (structure_template_conditional
+      branch: (declaration_if_branch
+        condition: (compiler_defined_condition
+          symbol: (identifier))
+        template: (definition_like_record
+          record: (identifier)
+          extraction: (record_extraction))
+        attribute: (definition_dimension
+          elements: (number_literal)))
+      branch: (declaration_else_branch
+        template: (definition_like_structure
+          structure: (identifier))
+        attribute: (definition_dimension
+          elements: (number_literal))))))
+
+================================================================================
+Prototype binding and file device alternatives stay typed without replacing the declaration
+================================================================================
+**FREE
+dcl-pr dispatch int(10)
+  /if defined(SERVICE)
+    extproc('DISPATCH')
+  /else
+    extpgm('DISPATCH')
+  /endif
+;
+end-pr dispatch;
+dcl-f events
+  /if defined(SCREEN)
+    workstn
+  /else
+    disk(80) usage(*input)
+  /endif
+;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_prototype
+    name: (identifier)
+    return_type: (free_data_type
+      kind: (data_type_name)
+      digits: (number_literal))
+    attribute: (signature_option_conditional
+      branch: (declaration_if_branch
+        condition: (compiler_defined_condition
+          symbol: (identifier))
+        binding: (prototype_procedure_binding
+          procedure: (string_literal)))
+      branch: (declaration_else_branch
+        binding: (prototype_program_binding
+          program: (string_literal))))
+    end_name: (identifier))
+  (free_file_declaration
+    name: (identifier)
+    attribute: (file_conditional
+      branch: (file_if_branch
+        condition: (compiler_defined_condition
+          symbol: (identifier))
+        device: (free_file_device
+          kind: (file_device_name)))
+      branch: (file_else_branch
+        device: (free_file_device
+          kind: (file_device_name)
+          record_length: (number_literal))
+        attribute: (file_usage
+          mode: (file_usage_mode))))))
+
+================================================================================
+An invalid varying prefix size cannot hide in a compiler branch
+:error
+================================================================================
+**FREE
+dcl-s label varchar(12:
+  /if defined(WIDE)
+    3
+  /else
+    2
+  /endif
+);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A derived structure template branch cannot introduce a record definition
+:error
+================================================================================
+**FREE
+dcl-ds recordCopy
+  /if defined(TYPED)
+    likeds(Template)
+  /else
+    dcl-s shadow char(5);
+  /endif
+;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+The semicolon after a conditional type must follow ENDIF
+:error
+================================================================================
+**FREE
+dcl-s recipient
+  /if defined(LONG)
+    char(40);
+  /else
+    varchar(20)
+  /endif
+;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Attributes alone cannot supply an alternative standalone field's type
+:error
+================================================================================
+**FREE
+dcl-s recipient
+  /if defined(LONG)
+    inz('none')
+  /else
+    dim(2)
+  /endif
+;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A runtime assignment cannot supply a type alternative
+:error
+================================================================================
+**FREE
+dcl-s recipient
+  /if defined(LONG)
+    recipient = 'VALUE'
+  /else
+    char(12)
+  /endif
+;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A parameter option cannot serve as a conditional return binding
+:error
+================================================================================
+**FREE
+dcl-pr lookup int(10)
+  /if defined(OPTIONAL)
+    options(*nopass)
+  /endif
+;
+end-pr lookup;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+A compiler COPY is not a fragment of a type clause
+:error
+================================================================================
+**FREE
+dcl-s recipient
+  /if defined(LONG)
+    /copy FORMATS,RECIPIENT
+  /else
+    char(12)
+  /endif
+;
+--------------------------------------------------------------------------------

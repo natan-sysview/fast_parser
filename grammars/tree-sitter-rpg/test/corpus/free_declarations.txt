@@ -1,0 +1,704 @@
+================================================================================
+Standalone field types preserve dimensions precision format and initialization
+================================================================================
+**FREE
+dcl-s amount packed(11:3) inz(-42.75);
+dcl-s text varchar(maxLen:4) ccsid(1208);
+dcl-s yearDay date(*YMD&) inz(d'2026-12-15');
+dcl-s whenSaved timestamp(9);
+dcl-s atTime time(*HMS.);
+dcl-s action pointer(*proc) inz(*null);
+dcl-s boxed object(*java:'java.lang.Integer');
+dcl-s seen ind inz;
+dcl-s raw float(8);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_variable_declaration
+    name: (identifier)
+    type: (free_data_type
+      kind: (data_type_name)
+      digits: (number_literal)
+      decimals: (number_literal))
+    attribute: (definition_initialization
+      value: (unary_expression
+        operand: (number_literal))))
+  (free_variable_declaration
+    name: (identifier)
+    type: (free_data_type
+      kind: (data_type_name)
+      length: (identifier)
+      prefix_size: (varying_prefix_size))
+    attribute: (definition_ccsid
+      value: (number_literal)))
+  (free_variable_declaration
+    name: (identifier)
+    type: (free_data_type
+      kind: (data_type_name)
+      format: (date_format
+        name: (storage_datetime_format_name)
+        separator: (definition_datetime_separator)))
+    attribute: (definition_initialization
+      value: (string_literal)))
+  (free_variable_declaration
+    name: (identifier)
+    type: (free_data_type
+      kind: (data_type_name)
+      fractional_seconds: (number_literal)))
+  (free_variable_declaration
+    name: (identifier)
+    type: (free_data_type
+      kind: (data_type_name)
+      format: (time_format
+        name: (storage_datetime_format_name)
+        separator: (definition_datetime_separator))))
+  (free_variable_declaration
+    name: (identifier)
+    type: (free_data_type
+      kind: (data_type_name)
+      pointer_kind: (procedure_pointer))
+    attribute: (definition_initialization
+      value: (special_value)))
+  (free_variable_declaration
+    name: (identifier)
+    type: (free_data_type
+      kind: (data_type_name)
+      runtime: (java_runtime)
+      class: (string_literal)))
+  (free_variable_declaration
+    name: (identifier)
+    type: (free_data_type
+      kind: (data_type_name))
+    attribute: (definition_initialization))
+  (free_variable_declaration
+    name: (identifier)
+    type: (free_data_type
+      kind: (data_type_name)
+      bytes: (number_literal))))
+
+================================================================================
+Derived fields preserve their source length adjustment and storage roles
+================================================================================
+**FREE
+dcl-s derived inz(0) like(defaults.amount:+2) static;
+dcl-s labels char(12) dim(*auto:capacity) ascend;
+dcl-s rows char(4) dim(5) ctdata perrcd(2);
+dcl-s shared char(25) import(*dclcase);
+dcl-s memo char(64) based(address) dtaara('APP/CACHE');
+dcl-s rowId sqltype(rowid);
+dcl-s payload sqltype(clob:1000);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_variable_declaration
+    name: (identifier)
+    attribute: (definition_initialization
+      value: (number_literal))
+    type: (definition_like
+      source: (qualified_reference
+        object: (identifier)
+        member: (identifier))
+      length_adjustment: (signed_definition_number
+        number: (number_literal)))
+    attribute: (definition_static))
+  (free_variable_declaration
+    name: (identifier)
+    type: (free_data_type
+      kind: (data_type_name)
+      length: (number_literal))
+    attribute: (definition_dimension
+      allocation: (definition_array_allocation)
+      capacity: (identifier))
+    attribute: (definition_flag))
+  (free_variable_declaration
+    name: (identifier)
+    type: (free_data_type
+      kind: (data_type_name)
+      length: (number_literal))
+    attribute: (definition_dimension
+      elements: (number_literal))
+    attribute: (definition_compile_time_data)
+    attribute: (definition_field_setting
+      elements_per_record: (number_literal)))
+  (free_variable_declaration
+    name: (identifier)
+    type: (free_data_type
+      kind: (data_type_name)
+      length: (number_literal))
+    attribute: (definition_storage
+      external_name: (special_value)))
+  (free_variable_declaration
+    name: (identifier)
+    type: (free_data_type
+      kind: (data_type_name)
+      length: (number_literal))
+    attribute: (definition_based
+      pointer: (identifier))
+    attribute: (definition_data_area
+      name: (string_literal)))
+  (free_variable_declaration
+    name: (identifier)
+    type: (definition_sql_type
+      name: (identifier)))
+  (free_variable_declaration
+    name: (identifier)
+    type: (definition_sql_type
+      name: (identifier)
+      length: (number_literal))))
+
+================================================================================
+Named constants preserve direct and explicit CONST values
+================================================================================
+**FREE
+dcl-c retryLimit -3;
+dcl-c region const('MX');
+dcl-c runtimeName const(%trim('A  '));
+dcl-c inactive *off;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_constant_declaration
+    name: (identifier)
+    value: (signed_definition_number
+      number: (number_literal)))
+  (free_constant_declaration
+    name: (identifier)
+    value: (constant_clause
+      value: (string_literal)))
+  (free_constant_declaration
+    name: (identifier)
+    value: (constant_clause
+      value: (constant_builtin
+        function: (builtin_name)
+        arguments: (argument_list
+          (string_literal)))))
+  (free_constant_declaration
+    name: (identifier)
+    value: (special_value)))
+
+================================================================================
+Compile time variable attributes and compile time length expressions retain their parts
+================================================================================
+**FREE
+dcl-s workingDate date(*iso)
+  /if defined(MAIN)
+    export inz(*sys)
+  /else
+    import
+  /endif
+  ;
+dcl-s padding char(%len('AB'));
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_variable_declaration
+    name: (identifier)
+    type: (free_data_type
+      kind: (data_type_name)
+      format: (date_format
+        name: (storage_datetime_format_name)))
+    attribute: (definition_conditional
+      branch: (definition_if_branch
+        condition: (compiler_defined_condition
+          symbol: (identifier))
+        attribute: (definition_storage)
+        attribute: (definition_initialization
+          value: (special_value)))
+      branch: (definition_else_branch
+        attribute: (definition_storage))))
+  (free_variable_declaration
+    name: (identifier)
+    type: (free_data_type
+      kind: (data_type_name)
+      length: (constant_builtin
+        function: (builtin_name)
+        arguments: (length_query_arguments
+          source: (string_literal))))))
+
+================================================================================
+Prototype distinguishes return type external procedure and ordered parameter modes
+================================================================================
+**FREE
+dcl-pr calculate packed(11:3) extproc(*cwiden:'CALCULATE');
+  dcl-parm amount packed(11:3) const;
+  label varchar(32) value options(*trim:*rightadj);
+  detail likerec(ORDERHDR:*input) options(*nopass:*omit);
+end-pr;
+dcl-pr notify extpgm('LIB/NOTIFY') end-pr;
+dcl-pr entryAddr pointer(*proc) extproc end-pr;
+dcl-pr compare int(10) extproc(*java:'java.lang.String':'compareTo');
+  other object(*java:'java.lang.String') value;
+end-pr;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_prototype
+    name: (identifier)
+    return_type: (free_data_type
+      kind: (data_type_name)
+      digits: (number_literal)
+      decimals: (number_literal))
+    binding: (prototype_procedure_binding
+      convention: (native_call_convention)
+      procedure: (string_literal))
+    parameter: (free_parameter
+      name: (identifier)
+      type: (free_data_type
+        kind: (data_type_name)
+        digits: (number_literal)
+        decimals: (number_literal))
+      passing_mode: (parameter_passing_mode))
+    parameter: (free_parameter
+      name: (identifier)
+      type: (free_data_type
+        kind: (data_type_name)
+        length: (number_literal))
+      passing_mode: (parameter_passing_mode)
+      options: (parameter_options
+        option: (parameter_option)
+        option: (parameter_option)))
+    parameter: (free_parameter
+      name: (identifier)
+      type: (definition_like_record
+        record: (identifier)
+        extraction: (record_extraction))
+      options: (parameter_options
+        option: (parameter_option)
+        option: (parameter_option))))
+  (free_prototype
+    name: (identifier)
+    binding: (prototype_program_binding
+      program: (string_literal)))
+  (free_prototype
+    name: (identifier)
+    return_type: (free_data_type
+      kind: (data_type_name)
+      pointer_kind: (procedure_pointer))
+    binding: (prototype_procedure_binding))
+  (free_prototype
+    name: (identifier)
+    return_type: (free_data_type
+      kind: (data_type_name)
+      digits: (number_literal))
+    binding: (prototype_procedure_binding
+      convention: (java_runtime)
+      class: (string_literal)
+      method: (string_literal))
+    parameter: (free_parameter
+      name: (identifier)
+      type: (free_data_type
+        kind: (data_type_name)
+        runtime: (java_runtime)
+        class: (string_literal))
+      passing_mode: (parameter_passing_mode))))
+
+================================================================================
+Procedure interface distinguishes inline and expanded signatures with derived returns
+================================================================================
+**FREE
+dcl-proc formatResult export;
+  dcl-pi *n likeds(ResultType) extproc(*dclcase);
+    reqId like(NumberType) const;
+    flags ind dim(4) options(*exact);
+  end-pi;
+end-proc;
+dcl-proc ping;
+  dcl-pi ping ind end-pi;
+end-proc;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_procedure
+    name: (identifier)
+    attribute: (procedure_export)
+    body: (free_procedure_body
+      declaration: (free_interface
+        name: (anonymous_definition_name)
+        return_type: (definition_like_structure
+          structure: (identifier))
+        binding: (prototype_procedure_binding
+          procedure: (special_value))
+        parameter: (free_parameter
+          name: (identifier)
+          type: (definition_like
+            source: (identifier))
+          passing_mode: (parameter_passing_mode))
+        parameter: (free_parameter
+          name: (identifier)
+          type: (free_data_type
+            kind: (data_type_name))
+          attribute: (definition_dimension
+            elements: (number_literal))
+          options: (parameter_options
+            option: (parameter_option))))))
+  (free_procedure
+    name: (identifier)
+    body: (free_procedure_body
+      declaration: (free_interface
+        name: (identifier)
+        return_type: (free_data_type
+          kind: (data_type_name))))))
+
+================================================================================
+File devices, keys, external object bindings and record formats have distinct roles
+================================================================================
+**FREE
+dcl-f inputFile;
+dcl-f head disk(*ext) usage(*input:*update)
+  extdesc('LIB/ORDERS') extfile(*extdesc) extmbr('DAILY')
+  rename(ORDFMT:ORDERHDR) include(ORDFMT:TAXFMT) prefix('SRC_':2)
+  infds(fileFeedback) infsr(onFailure) commit(useCommit) alias qualified;
+dcl-f indexed disk(120) usage(*update) keyed(*char:10) keyloc(4);
+dcl-f display workstn sfile(LINES:rrn) indds(Indicators);
+dcl-f copy likefile(head);
+dcl-f listing printer(132) oflind(pageEnded) prtctl(printState:*compat);
+dcl-f pipe special(80) pgmname('IOPGM') recno(buffer.rrn);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_file_declaration
+    name: (identifier))
+  (free_file_declaration
+    name: (identifier)
+    device: (free_file_device
+      kind: (file_device_name)
+      description: (external_file_description))
+    attribute: (file_usage
+      mode: (file_usage_mode)
+      mode: (file_usage_mode))
+    attribute: (file_external_binding
+      description: (string_literal))
+    attribute: (file_external_binding
+      file: (special_value))
+    attribute: (file_external_binding
+      member: (string_literal))
+    attribute: (file_format_rename
+      external: (identifier)
+      local: (identifier))
+    attribute: (file_format_filter
+      format: (identifier)
+      format: (identifier))
+    attribute: (file_prefix
+      prefix: (string_literal)
+      replace_length: (number_literal))
+    attribute: (file_feedback
+      information: (identifier))
+    attribute: (file_feedback
+      handler: (identifier))
+    attribute: (file_runtime_option
+      condition: (identifier))
+    attribute: (file_flag)
+    attribute: (file_flag))
+  (free_file_declaration
+    name: (identifier)
+    device: (free_file_device
+      kind: (file_device_name)
+      record_length: (number_literal))
+    attribute: (file_usage
+      mode: (file_usage_mode))
+    attribute: (file_keyed
+      key_type: (file_key_type)
+      key_length: (number_literal))
+    attribute: (file_setting
+      value: (number_literal)))
+  (free_file_declaration
+    name: (identifier)
+    device: (free_file_device
+      kind: (file_device_name))
+    attribute: (file_subfile
+      format: (identifier)
+      rrn: (identifier))
+    attribute: (file_feedback
+      indicators: (identifier)))
+  (free_file_declaration
+    name: (identifier)
+    template: (file_template
+      file: (identifier)))
+  (free_file_declaration
+    name: (identifier)
+    device: (free_file_device
+      kind: (file_device_name)
+      record_length: (number_literal))
+    attribute: (file_runtime_option
+      overflow: (identifier))
+    attribute: (file_feedback
+      printer_data: (identifier)))
+  (free_file_declaration
+    name: (identifier)
+    device: (free_file_device
+      kind: (file_device_name)
+      record_length: (number_literal))
+    attribute: (file_runtime_option
+      program: (string_literal))
+    attribute: (file_runtime_option
+      record_number: (qualified_reference
+        object: (identifier)
+        member: (identifier)))))
+
+================================================================================
+Compile time conditions inside a file declaration retain attributes under each branch
+================================================================================
+**FREE
+dcl-f orders disk
+  /if defined(DEBUG)
+    extfile('DEV/ORDERS')
+    /if defined(LOCAL)
+      extmbr('LOCAL')
+    /endif
+  /elseif defined(VERIFY)
+    extfile('TEST/ORDERS')
+  /else
+    extfile('APP/ORDERS')
+  /endif
+  usage(*input);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_file_declaration
+    name: (identifier)
+    device: (free_file_device
+      kind: (file_device_name))
+    attribute: (file_conditional
+      branch: (file_if_branch
+        condition: (compiler_defined_condition
+          symbol: (identifier))
+        attribute: (file_external_binding
+          file: (string_literal))
+        attribute: (file_conditional
+          branch: (file_if_branch
+            condition: (compiler_defined_condition
+              symbol: (identifier))
+            attribute: (file_external_binding
+              member: (string_literal)))))
+      branch: (file_elseif_branch
+        condition: (compiler_defined_condition
+          symbol: (identifier))
+        attribute: (file_external_binding
+          file: (string_literal)))
+      branch: (file_else_branch
+        attribute: (file_external_binding
+          file: (string_literal))))
+    attribute: (file_usage
+      mode: (file_usage_mode))))
+
+================================================================================
+Standalone variable requires a type or a derived definition
+:error
+================================================================================
+**FREE
+dcl-s flag inz(*on);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+An explicit data type must precede other standalone options
+:error
+================================================================================
+**FREE
+dcl-s flag inz(*on) ind;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Packed data cannot specify a third precision component
+:error
+================================================================================
+**FREE
+dcl-s amount packed(11:3:1);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Named constant does not accept field declaration options
+:error
+================================================================================
+**FREE
+dcl-c region const('MX') inz('US');
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+An explicit file device must be the first keyword
+:error
+================================================================================
+**FREE
+dcl-f orders usage(*input) disk;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+File USAGE rejects unsupported modes and requires at least one
+:error
+================================================================================
+**FREE
+dcl-f orders usage(*append);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+File USAGE requires a mode
+:error
+================================================================================
+**FREE
+dcl-f orders usage();
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Record format rename requires the local name
+:error
+================================================================================
+**FREE
+dcl-f orders rename(ORDFMT);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+An open compile time condition cannot hide a missing ENDIF
+:error
+================================================================================
+**FREE
+dcl-f orders disk
+  /if defined(DEBUG)
+    extfile('DEV/ORDERS')
+  usage(*input);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Compile time array dimensions and default null indicators preserve explicit choices
+================================================================================
+**FREE
+dcl-s labels char(8) dim(*ctdata);
+dcl-s customerCode char(8) nullind(missingCode);
+dcl-s due date nullind;
+**CTDATA labels
+First
+Second
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_variable_declaration
+    name: (identifier)
+    type: (free_data_type
+      kind: (data_type_name)
+      length: (number_literal))
+    attribute: (definition_compile_time_dimension
+      count_from: (compile_time_dimension_source)))
+  (free_variable_declaration
+    name: (identifier)
+    type: (free_data_type
+      kind: (data_type_name)
+      length: (number_literal))
+    attribute: (definition_null_indicator
+      indicator: (identifier)))
+  (free_variable_declaration
+    name: (identifier)
+    type: (free_data_type
+      kind: (data_type_name))
+    attribute: (definition_null_indicator))
+  (compile_time_data
+    (compile_data_section
+      header: (compile_named_array
+        (compile_array_marker)
+        array: (identifier))
+      (compile_data_record)
+      (compile_data_record))))
+
+================================================================================
+Open Access handler separates the target from the communication area
+================================================================================
+**FREE
+dcl-f events disk(100) handler('LIB/READER':connection.state);
+dcl-f records disk(*ext) data(*nocvt) charcount(*natural);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_file_declaration
+    name: (identifier)
+    device: (free_file_device
+      kind: (file_device_name)
+      record_length: (number_literal))
+    attribute: (file_open_access
+      target: (string_literal)
+      communication_area: (qualified_reference
+        object: (identifier)
+        member: (identifier))))
+  (free_file_declaration
+    name: (identifier)
+    device: (free_file_device
+      kind: (file_device_name)
+      description: (external_file_description))
+    attribute: (file_setting
+      conversion: (file_data_conversion))
+    attribute: (file_setting
+      counting_mode: (character_count_mode))))
+
+================================================================================
+Compile time dimension cannot take a capacity
+:error
+================================================================================
+**FREE
+dcl-s labels char(8) dim(*ctdata:10);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Open Access handler requires a target
+:error
+================================================================================
+**FREE
+dcl-f events disk(100) handler(:state);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+External Java binding requires both class and method
+:error
+================================================================================
+**FREE
+dcl-pr compare int(10) extproc(*java:'java.lang.String') end-pr;
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Parameter options cannot be arbitrary expressions
+:error
+================================================================================
+**FREE
+dcl-pr adjust;
+  label char(8) options(*trim:2);
+end-pr;
+--------------------------------------------------------------------------------

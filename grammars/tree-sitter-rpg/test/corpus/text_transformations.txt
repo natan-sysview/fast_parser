@@ -1,0 +1,611 @@
+================================================================================
+Character checks separate the allowed set, base, explicit start and character mode
+================================================================================
+**FREE
+position = %check(allowed:'áxç');
+position = %CHECK(allowed:source:*NATURAL);
+position = %CHECKR('0123456789':source:last-1:*STDCHARSIZE);
+if %checkr(allowed:source:finish) > 0;
+  recordInvalid(source);
+endif;
+generic = %checkOther(1) + %checkrExtended(2);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (text_check_arguments
+        comparator: (identifier)
+        base: (string_literal))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (text_check_arguments
+        comparator: (identifier)
+        base: (identifier)
+        mode: (builtin_character_mode))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (text_check_arguments
+        comparator: (string_literal)
+        base: (identifier)
+        start: (binary_expression
+          left: (identifier)
+          right: (number_literal))
+        mode: (builtin_character_mode))))
+  (free_if
+    condition: (binary_expression
+      left: (invocation
+        target: (builtin_name)
+        arguments: (text_check_arguments
+          comparator: (identifier)
+          base: (identifier)
+          start: (identifier)))
+      right: (number_literal))
+    body: (free_body
+      (free_call
+        invocation: (invocation
+          target: (identifier)
+          arguments: (argument_list
+            (identifier))))))
+  (free_assignment
+    target: (identifier)
+    value: (binary_expression
+      left: (invocation
+        target: (builtin_name)
+        arguments: (argument_list
+          (number_literal)))
+      right: (invocation
+        target: (builtin_name)
+        arguments: (argument_list
+          (number_literal))))))
+
+================================================================================
+Search replacement, positional replacement and translation keep their different operand roles
+================================================================================
+**FREE
+result = %scanrpl('a':'':source);
+result = %scanrpl(search:newText:source:*NATURAL);
+result = %SCANRPL(search:newText:source:first+1:*STDCHARSIZE);
+result = %scanrpl(search:newText:source:first:remainingLength);
+result = %scanrpl(search:newText:source:first:remainingLength:*NATURAL);
+result = %replace(newText:source);
+result = %replace(newText:source:*STDCHARSIZE);
+result = %replace(newText:source:first);
+result = %replace(newText:source:first:*NATURAL);
+result = %REPLACE('':source:first:count);
+result = %replace(prefix:source:first:0:*NATURAL);
+result = %xlate(upperSet:lowerSet:source);
+result = %xlate(upperSet:lowerSet:source:*NATURAL);
+result = %xlate('áéíóú':'aeiou':source:3);
+result = %xlate(upperSet:lowerSet:source:first:*STDCHARSIZE);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (scan_replace_arguments
+        search: (string_literal)
+        replacement: (string_literal)
+        source: (identifier))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (scan_replace_arguments
+        search: (identifier)
+        replacement: (identifier)
+        source: (identifier)
+        mode: (builtin_character_mode))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (scan_replace_arguments
+        search: (identifier)
+        replacement: (identifier)
+        source: (identifier)
+        start: (binary_expression
+          left: (identifier)
+          right: (number_literal))
+        mode: (builtin_character_mode))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (scan_replace_arguments
+        search: (identifier)
+        replacement: (identifier)
+        source: (identifier)
+        start: (identifier)
+        scan_length: (identifier))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (scan_replace_arguments
+        search: (identifier)
+        replacement: (identifier)
+        source: (identifier)
+        start: (identifier)
+        scan_length: (identifier)
+        mode: (builtin_character_mode))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (positional_replace_arguments
+        replacement: (identifier)
+        source: (identifier))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (positional_replace_arguments
+        replacement: (identifier)
+        source: (identifier)
+        mode: (builtin_character_mode))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (positional_replace_arguments
+        replacement: (identifier)
+        source: (identifier)
+        start: (identifier))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (positional_replace_arguments
+        replacement: (identifier)
+        source: (identifier)
+        start: (identifier)
+        mode: (builtin_character_mode))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (positional_replace_arguments
+        replacement: (string_literal)
+        source: (identifier)
+        start: (identifier)
+        remove_length: (identifier))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (positional_replace_arguments
+        replacement: (identifier)
+        source: (identifier)
+        start: (identifier)
+        remove_length: (number_literal)
+        mode: (builtin_character_mode))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (text_translation_arguments
+        from: (identifier)
+        to: (identifier)
+        source: (identifier))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (text_translation_arguments
+        from: (identifier)
+        to: (identifier)
+        source: (identifier)
+        mode: (builtin_character_mode))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (text_translation_arguments
+        from: (string_literal)
+        to: (string_literal)
+        source: (identifier)
+        start: (number_literal))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (text_translation_arguments
+        from: (identifier)
+        to: (identifier)
+        source: (identifier)
+        start: (identifier)
+        mode: (builtin_character_mode)))))
+
+================================================================================
+Case conversion windows and left and right edge lengths remain distinct
+================================================================================
+**FREE
+result = %lower('ÅNGSTRÖM');
+result = %lower(source:*NATURAL);
+result = %UPPER(source:startIndex);
+result = %upper(source:startIndex:*STDCHARSIZE);
+result = %upper(source:startIndex:0);
+result = %upper(source:startIndex:count:*NATURAL);
+result = %left(source:last-first+1);
+result = %left(source:last-first+1:*STDCHARSIZE);
+result = %RIGHT(%trim(source):count);
+result = %right(source:count:*NATURAL);
+generic = %lowerASCII(1) + %rightExtended(2) + %scanrplLater(3);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (text_case_arguments
+        source: (string_literal))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (text_case_arguments
+        source: (identifier)
+        mode: (builtin_character_mode))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (text_case_arguments
+        source: (identifier)
+        start: (identifier))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (text_case_arguments
+        source: (identifier)
+        start: (identifier)
+        mode: (builtin_character_mode))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (text_case_arguments
+        source: (identifier)
+        start: (identifier)
+        length: (number_literal))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (text_case_arguments
+        source: (identifier)
+        start: (identifier)
+        length: (identifier)
+        mode: (builtin_character_mode))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (text_edge_arguments
+        source: (identifier)
+        length: (binary_expression
+          left: (binary_expression
+            left: (identifier)
+            right: (identifier))
+          right: (number_literal)))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (text_edge_arguments
+        source: (identifier)
+        length: (binary_expression
+          left: (binary_expression
+            left: (identifier)
+            right: (identifier))
+          right: (number_literal))
+        mode: (builtin_character_mode))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (text_edge_arguments
+        source: (invocation
+          target: (builtin_name)
+          arguments: (trim_arguments
+            source: (identifier)))
+        length: (identifier))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (builtin_name)
+      arguments: (text_edge_arguments
+        source: (identifier)
+        length: (identifier)
+        mode: (builtin_character_mode))))
+  (free_assignment
+    target: (identifier)
+    value: (binary_expression
+      left: (binary_expression
+        left: (invocation
+          target: (builtin_name)
+          arguments: (argument_list
+            (number_literal)))
+        right: (invocation
+          target: (builtin_name)
+          arguments: (argument_list
+            (number_literal))))
+      right: (invocation
+        target: (builtin_name)
+        arguments: (argument_list
+          (number_literal))))))
+
+================================================================================
+Traditional extended calculations retain transform operands across continuations
+================================================================================
+     C                   EVAL      POSITION = %CHECKR(ALLOWED :
+     C                             SOURCE : FIRST : *NATURAL)
+     C                   EVAL      LABEL = %SCANRPL(OLD : NEW :
+     C                             LABEL : START : WIDTH)
+     C                   EVAL      AREA = %REPLACE(HEADER : AREA :
+     C                             START + 1 : 0)
+     C                   EVAL      MAPPED = %XLATE(FROMSET : TOSET :
+     C                             SOURCE : *STDCHARSIZE)
+     C                   EVAL      UPPERED = %UPPER(SOURCE : 1)
+     C                   EVAL      TAIL = %RIGHT(SOURCE :
+     C                             WIDTH : *NATURAL)
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_assignment
+      opcode: (assignment_opcode)
+      target: (identifier)
+      value: (invocation
+        target: (builtin_name)
+        arguments: (text_check_arguments
+          comparator: (identifier)
+          base: (identifier)
+          start: (identifier)
+          mode: (builtin_character_mode)))))
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_assignment
+      opcode: (assignment_opcode)
+      target: (identifier)
+      value: (invocation
+        target: (builtin_name)
+        arguments: (scan_replace_arguments
+          search: (identifier)
+          replacement: (identifier)
+          source: (identifier)
+          start: (identifier)
+          scan_length: (identifier)))))
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_assignment
+      opcode: (assignment_opcode)
+      target: (identifier)
+      value: (invocation
+        target: (builtin_name)
+        arguments: (positional_replace_arguments
+          replacement: (identifier)
+          source: (identifier)
+          start: (binary_expression
+            left: (identifier)
+            right: (number_literal))
+          remove_length: (number_literal)))))
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_assignment
+      opcode: (assignment_opcode)
+      target: (identifier)
+      value: (invocation
+        target: (builtin_name)
+        arguments: (text_translation_arguments
+          from: (identifier)
+          to: (identifier)
+          source: (identifier)
+          mode: (builtin_character_mode)))))
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_assignment
+      opcode: (assignment_opcode)
+      target: (identifier)
+      value: (invocation
+        target: (builtin_name)
+        arguments: (text_case_arguments
+          source: (identifier)
+          start: (number_literal)))))
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_assignment
+      opcode: (assignment_opcode)
+      target: (identifier)
+      value: (invocation
+        target: (builtin_name)
+        arguments: (text_edge_arguments
+          source: (identifier)
+          length: (identifier)
+          mode: (builtin_character_mode))))))
+
+================================================================================
+CHECK requires its base operand
+:error
+================================================================================
+**FREE
+result = %check(allowed);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+CHECKR does not accept a substring length after the start
+:error
+================================================================================
+**FREE
+result = %checkr(allowed:source:1:4);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+SCANRPL requires a source after the search and replacement
+:error
+================================================================================
+**FREE
+result = %scanrpl(search:newText);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+SCANRPL cannot use the character mode as its source
+:error
+================================================================================
+**FREE
+result = %scanrpl(search:newText:*NATURAL);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+SCANRPL cannot skip the start before supplying a length
+:error
+================================================================================
+**FREE
+result = %scanrpl(search:newText:source::count);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+SCANRPL mode must come after the scan window
+:error
+================================================================================
+**FREE
+result = %scanrpl(search:newText:source:first:*NATURAL:count);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+REPLACE requires a replacement and a source
+:error
+================================================================================
+**FREE
+result = %replace(newText);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+REPLACE cannot take an extra numeric operand after the removal length
+:error
+================================================================================
+**FREE
+result = %replace(newText:source:first:count:4);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+XLATE cannot omit the translation output set
+:error
+================================================================================
+**FREE
+result = %xlate(sourceSet::source);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+XLATE takes a start but no length to translate
+:error
+================================================================================
+**FREE
+result = %xlate(sourceSet:targetSet:source:2:4);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+LOWER cannot take another argument after the character counting mode
+:error
+================================================================================
+**FREE
+result = %lower(source:*NATURAL:5);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+UPPER cannot take a length without a start
+:error
+================================================================================
+**FREE
+result = %upper(source::count);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+LEFT needs an explicit length
+:error
+================================================================================
+**FREE
+result = %left(source);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+RIGHT cannot use a mode in place of the required length
+:error
+================================================================================
+**FREE
+result = %right(source:*NATURAL);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+LEFT cannot take both a start and a length
+:error
+================================================================================
+**FREE
+result = %left(source:2:5);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Runtime text transformations are not procedure names
+:error
+================================================================================
+**FREE
+%upper(source);
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+XLATE cannot fall back to an ordinary declaration constant
+:error
+================================================================================
+**FREE
+dcl-c Caption %xlate('a':'A':'abc');
+--------------------------------------------------------------------------------

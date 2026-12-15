@@ -1,0 +1,189 @@
+================================================================================
+Traditional operands keep qualified fields and array indexes inside their roles
+================================================================================
+     C     FieldTotal.AmtADD       values(Ñindex)box.amt           9 2
+     C                   MOVEL     items(*)      dest(*)
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_calculation
+    form: (calculation_form)
+    factor_1: (factor_1
+      value: (fixed_qualified_operand
+        object: (fixed_operand_name)
+        member: (fixed_operand_name)))
+    operation: (fixed_numeric
+      opcode: (numeric_opcode)
+      operand: (factor_2
+        value: (fixed_indexed_operand
+          array: (fixed_operand_name)
+          index: (fixed_operand_name)))
+      destination: (result_field
+        value: (fixed_qualified_operand
+          object: (fixed_operand_name)
+          member: (fixed_operand_name)))
+      length: (field_length)
+      decimals: (decimal_positions)))
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_move
+      opcode: (move_opcode)
+      source: (factor_2
+        value: (fixed_indexed_operand
+          array: (fixed_operand_name)
+          index: (fixed_all_index)))
+      destination: (result_field
+        value: (fixed_indexed_operand
+          array: (fixed_operand_name)
+          index: (fixed_all_index))))))
+
+================================================================================
+Traditional program targets expose literal and library-qualified alternatives
+================================================================================
+     C                   CALL      PAYLIB/UPDATE
+     C                   CALL      *LIBL/PRINT
+     C                   CALL      'APP/EXPORT'
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_call_statement
+    form: (calculation_form)
+    operation: (fixed_call
+      opcode: (program_call_opcode)
+      target: (factor_2
+        value: (fixed_library_reference
+          library: (fixed_operand_name)
+          object: (fixed_operand_name)))))
+  (fixed_call_statement
+    form: (calculation_form)
+    operation: (fixed_call
+      opcode: (program_call_opcode)
+      target: (factor_2
+        value: (fixed_library_reference
+          library: (fixed_library_list)
+          object: (fixed_operand_name)))))
+  (fixed_call_statement
+    form: (calculation_form)
+    operation: (fixed_call
+      opcode: (program_call_opcode)
+      target: (factor_2
+        value: (fixed_operand_string)))))
+
+================================================================================
+Traditional operands distinguish signs quoted delimiters and repeated literals
+================================================================================
+     C                   MOVE      *ALLX'F0'     target
+     C                   MOVE      'Kim''s: A'   label
+     C                   Z-ADD     21,5-         total
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_move
+      opcode: (move_opcode)
+      source: (factor_2
+        value: (fixed_figurative_fill
+          pattern: (fixed_operand_string)))
+      destination: (result_field
+        value: (fixed_operand_name))))
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_move
+      opcode: (move_opcode)
+      source: (factor_2
+        value: (fixed_operand_string))
+      destination: (result_field
+        value: (fixed_operand_name))))
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_numeric
+      opcode: (numeric_opcode)
+      operand: (factor_2
+        value: (fixed_operand_number))
+      destination: (result_field
+        value: (fixed_operand_name)))))
+
+================================================================================
+Traditional indicators distinguish fixed and indexed targets
+================================================================================
+     C                   MOVE      *ON           *INLR
+     C                   MOVE      *OFF          *IN(90)
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_move
+      opcode: (move_opcode)
+      source: (factor_2
+        value: (fixed_operand_special))
+      destination: (result_field
+        value: (fixed_indicator_reference
+          indicator: (fixed_indicator_name)))))
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_move
+      opcode: (move_opcode)
+      source: (factor_2
+        value: (fixed_operand_special))
+      destination: (result_field
+        value: (fixed_indicator_reference
+          array: (fixed_indicator_array)
+          index: (fixed_operand_number))))))
+
+================================================================================
+A traditional split factor preserves both the literal colon and the outer colon
+================================================================================
+     C     'A:B':3       SCAN      value(I):2    index
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_split_first
+    form: (calculation_form)
+    operation: (fixed_string_scan
+      comparator: (factor_1_left
+        value: (fixed_operand_string))
+      comparator_length: (factor_1_right
+        value: (fixed_operand_number))
+      opcode: (scan_opcode)
+      base: (factor_2_left
+        value: (fixed_indexed_operand
+          array: (fixed_operand_name)
+          index: (fixed_operand_name)))
+      start: (factor_2_right
+        value: (fixed_operand_number))
+      position: (result_field
+        value: (fixed_operand_name)))))
+
+================================================================================
+Unsupported traditional operands stay raw without claiming deeper semantics
+================================================================================
+     C                   MOVE      items(I+1)    dest(1.5)
+     C                   MOVE      *IN()         dest
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_move
+      opcode: (move_opcode)
+      source: (factor_2
+        value: (fixed_raw_operand))
+      destination: (result_field
+        value: (fixed_raw_operand))))
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_move
+      opcode: (move_opcode)
+      source: (factor_2
+        value: (fixed_raw_operand))
+      destination: (result_field
+        value: (fixed_operand_name)))))
+
+================================================================================
+An unclosed quote cannot create a partial typed split factor
+:error
+================================================================================
+     C     'A:B:3        SCAN      value:2       index
+--------------------------------------------------------------------------------
