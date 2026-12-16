@@ -1,0 +1,129 @@
+=================================================
+Grid rectangles retain scope and parameter origin
+=================================================
+
+     A                                      DSPSIZ(*DS3 *DS4)
+     A          R BOXES                     GRDRCD
+     A                                      GRDBOX((*POS (&ROW 2 8 30)); +
+     A                                      (*TYPE HRZ &ROW); (*CONTROL &CTL))
+     A            ROW            3S 0P
+     A            CTL            1S 0P
+     A          R CLEARALL                  GRDRCD
+     A                                      GRDCLR
+     A          R CLEARPART                 GRDRCD
+     A                                      GRDCLR((*POS (*DS4 1 2 10 30) +
+     A                                      (*DS3 1 2 8 18)));
+
+---
+
+(source_file
+  (keyword_line
+    (form_type)
+    (function_area
+      (display_size_keyword
+        (named_display_size)
+        (named_display_size))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name))
+      (function_area
+        (grid_record_keyword)))
+    (keyword_line
+      (form_type)
+      (function_area
+        (grid_box_keyword
+          (grid_box_positions
+            (grid_box_geometry
+              (grid_program_extent
+                (field_parameter
+                  (parameter_field_name)))
+              (grid_fixed_extent
+                (positive_integer))
+              (grid_fixed_extent
+                (positive_integer))
+              (grid_fixed_extent
+                (positive_integer))))
+          (grid_clause_separator)
+          (grid_box_type
+            (grid_box_kind)
+            (grid_program_extent
+              (field_parameter
+                (parameter_field_name))))
+          (grid_clause_separator)
+          (grid_control_clause
+            (field_parameter
+              (parameter_field_name))))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (zoned_or_signed_code))
+          (decimal_positions
+            (absolute_scale))
+          (field_usage
+            (program_to_system_usage)))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (zoned_or_signed_code))
+          (decimal_positions
+            (absolute_scale))
+          (field_usage
+            (program_to_system_usage))))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name))
+      (function_area
+        (grid_record_keyword)))
+    (keyword_line
+      (form_type)
+      (function_area
+        (grid_clear_keyword
+          (grid_clear_all)))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name))
+      (function_area
+        (grid_record_keyword)))
+    (keyword_line
+      (form_type)
+      (function_area
+        (grid_clear_keyword
+          (grid_clear_region
+            (grid_box_positions
+              (grid_box_geometry
+                (named_display_size)
+                (grid_fixed_extent
+                  (positive_integer))
+                (grid_fixed_extent
+                  (positive_integer))
+                (grid_fixed_extent
+                  (positive_integer))
+                (grid_fixed_extent
+                  (positive_integer)))
+              (grid_box_geometry
+                (named_display_size)
+                (grid_fixed_extent
+                  (positive_integer))
+                (grid_fixed_extent
+                  (positive_integer))
+                (grid_fixed_extent
+                  (positive_integer))
+                (grid_fixed_extent
+                  (positive_integer)))))
+          (trailing_semicolon))))))

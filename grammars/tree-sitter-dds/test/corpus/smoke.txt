@@ -1,0 +1,173 @@
+===============
+PF columns and field attributes
+===============
+      * Comment with no form type
+00001A                                      UNIQUE
+00002A          R TESTFMT
+     A            AMOUNT         7P 2       TEXT('Owner''s amount')
+     A                                      COLHDG('Net' 'Amount')
+                K AMOUNT                    DESCEND
+---
+
+(source_file
+  (comment_line
+    (comment))
+  (keyword_line
+    (sequence_number)
+    (form_type)
+    (function_area
+      (access_path_keyword
+        (unique_keys))))
+  (record_format
+    (record_line
+      (sequence_number)
+      (form_type)
+      (record_specification
+        (specification_name)))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (packed_decimal_type))
+          (decimal_positions
+            (absolute_scale)))
+        (function_area
+          (text_keyword
+            (description_literal
+              (description_segment)
+              (description_escaped_quote)
+              (description_segment)))))
+      (keyword_line
+        (form_type)
+        (function_area
+          (column_heading_keyword
+            (first_column_heading
+              (column_heading_line
+                (heading_text_segment)))
+            (second_column_heading
+              (column_heading_line
+                (heading_text_segment)))))))
+    (key_definition
+      (key_line
+        (key_specification
+          (specification_name))
+        (function_area
+          (key_order_keyword
+            (key_sort_direction)))))))
+
+===============
+LF reference and select omit
+===============
+     A          R SALESFMT                  PFILE(APP/SALES)
+     A          K PRICE
+     A          S PRICE                     COMP(LT 0)
+     A          O PRICE                     RANGE(10 20)
+---
+
+(source_file
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name))
+      (function_area
+        (physical_file_keyword
+          (qualified_name
+            (identifier)
+            (identifier)))))
+    (key_definition
+      (key_line
+        (form_type)
+        (key_specification
+          (specification_name))))
+    (selection_clause
+      (select_line
+        (form_type)
+        (select_specification
+          (specification_name))
+        (function_area
+          (comparison_keyword
+            (comparison_operator
+              (less_than))
+            (integer
+              (whole_digits))))))
+    (omission_clause
+      (omit_line
+        (form_type)
+        (omit_specification
+          (specification_name))
+        (function_area
+          (range_keyword
+            (integer
+              (whole_digits))
+            (integer
+              (whole_digits))))))))
+
+===============
+DSPF indicators, coordinates and continued literal
+===============
+     A          R SCREEN                    CF03(03 'Exit')
+     A N01        TESTFIELD      5A  B  2  8DSPATR(RI)
+     AO 02                              4  8'One-
+     A                                      two'
+---
+
+(source_file
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name))
+      (function_area
+        (response_key_keyword
+          (response_key
+            (command_function_prefix)
+            (response_key_number))
+          (response_indicator)
+          (response_indicator_comment
+            (description_segment)))))
+    (field_definition
+      (field_line
+        (form_type)
+        (condition
+          (condition_term
+            (indicator_test
+              (negation)
+              (indicator_number))))
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (character_code))
+          (field_usage
+            (both_usage))
+          (display_location
+            (display_row)
+            (display_column)))
+        (function_area
+          (display_attribute_keyword
+            (display_attribute
+              (reverse_image))))))
+    (constant_field_definition
+      (constant_field_line
+        (form_type)
+        (condition
+          (or_connector)
+          (condition_term
+            (indicator_test
+              (indicator_number))))
+        (constant_field_specification
+          (display_location
+            (display_row)
+            (display_column)))
+        (function_area
+          (implicit_display_default
+            (display_constant_literal
+              (description_segment)
+              (description_preserve_continuation)
+              (description_segment))))))))

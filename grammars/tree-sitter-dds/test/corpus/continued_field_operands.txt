@@ -1,0 +1,38 @@
+==================
+Continued REF and REFFLD retain format and field roles
+==================
+
+     A                                      REF(BA+
+     A                                        SE RE+
+     A                                        C)
+     A          R TARGET
+     A            CODE      R               REFFLD(RE+
+     A                                        C/CO+
+     A                                        DE BASE)
+
+---
+
+(source_file
+  (keyword_line
+    (form_type)
+    (function_area
+      (reference_keyword
+        (continued_identifier)
+        (continued_identifier))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name)))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (reference_flag))
+        (function_area
+          (reference_field_keyword
+            (record_qualified_field
+              (continued_identifier)
+              (continued_identifier))
+            (identifier)))))))

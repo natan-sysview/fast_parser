@@ -1,0 +1,146 @@
+===============
+PF inheritance separates library file and record field names
+===============
+     A                                      REF(APP/MASTER COMMON)
+     A          R ORDERS
+     A            LOCALAMT  R               REFFLD(COMMON/AMOUNT APP/MASTER)
+     A            LOCALB    R
+     A                                      REFFLD(ORDERS/LOCALAMT *SRC)
+     A            VALUE          2H         DFT(X'00FA') ALWNULL
+---
+
+(source_file
+  (keyword_line
+    (form_type)
+    (function_area
+      (reference_keyword
+        (qualified_name
+          (identifier)
+          (identifier))
+        (identifier))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name)))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (reference_flag))
+        (function_area
+          (reference_field_keyword
+            (record_qualified_field
+              (identifier)
+              (identifier))
+            (qualified_name
+              (identifier)
+              (identifier))))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (reference_flag)))
+      (keyword_line
+        (form_type)
+        (function_area
+          (reference_field_keyword
+            (record_qualified_field
+              (identifier)
+              (identifier))
+            (same_source_file)))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (hexadecimal_type)))
+        (function_area
+          (default_keyword
+            (default_hexadecimal
+              (hexadecimal_literal
+                (hexadecimal_byte)
+                (hexadecimal_byte))))
+          (allow_null_keyword))))))
+
+===============
+LF duplicate files preserve relative join operands and sequencing
+===============
+     A                                      JDFTVAL
+     A          R JOINREC                   JFILE(APP/BASE APP/BASE)
+     A          J                           JOIN(1 2)
+     A                                      JFLD(MANAGER ID)
+     A                                      JDUPSEQ(STATUS *DESCEND)
+     A            MGR                       RENAME(ID) JREF(2)
+     A            IDPART                    SST(ID 1 2)
+---
+
+(source_file
+  (keyword_line
+    (form_type)
+    (function_area
+      (join_default_values_keyword)))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name))
+      (function_area
+        (join_file_keyword
+          (qualified_name
+            (identifier)
+            (identifier))
+          (qualified_name
+            (identifier)
+            (identifier)))))
+    (join_definition
+      (join_line
+        (form_type)
+        (join_specification)
+        (function_area
+          (join_sources_keyword
+            (relative_file_number)
+            (relative_file_number))))
+      (keyword_line
+        (form_type)
+        (function_area
+          (join_pair_keyword
+            (join_from_field
+              (identifier))
+            (join_to_field
+              (identifier)))))
+      (keyword_line
+        (form_type)
+        (function_area
+          (join_duplicate_order_keyword
+            (identifier)
+            (join_duplicate_order)))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name))
+        (function_area
+          (rename_keyword
+            (renamed_physical_field
+              (identifier)))
+          (join_reference_keyword
+            (relative_file_number)))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name))
+        (function_area
+          (substring_keyword
+            (substring_source_field
+              (identifier))
+            (substring_start_position
+              (positive_integer))
+            (substring_explicit_length
+              (positive_integer))))))))

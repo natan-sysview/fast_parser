@@ -1,0 +1,40 @@
+===============
+Window preserves dynamic row, fixed column and positive interior dimensions
+===============
+     A          R DIALOG
+     A                                      WINDOW(&TOP 4 8 3+
+     A                                        2 *NOMSG-
+     A                                      LIN)
+     A            TOP            2S 0P
+---
+
+(source_file
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name)))
+    (keyword_line
+      (form_type)
+      (function_area
+        (window_keyword
+          (window_definition
+            (window_coordinate_field
+              (parameter_field_name))
+            (window_fixed_coordinate)
+            (window_height)
+            (window_width)
+            (window_message_line (display_message_line))))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (zoned_or_signed_code))
+          (decimal_positions
+            (absolute_scale))
+          (field_usage
+            (program_to_system_usage)))))))

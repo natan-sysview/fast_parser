@@ -1,0 +1,22 @@
+================================================================================
+Continued current library and quoted file names have separate spans
+================================================================================
+     A                                      REF(*CUR+
+     A                                        LIB/"Ba-
+     A                                      se.1")
+     A          R RECORD
+--------------------------------------------------------------------------------
+
+(source_file
+  (keyword_line
+    (form_type)
+    (function_area
+      (reference_keyword
+        (qualified_name
+          (library_search
+            (current_library_selector (continued_current_library_selector)))
+          (quoted_object_name (continued_quoted_object_name))))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification (specification_name)))))

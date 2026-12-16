@@ -1,0 +1,65 @@
+===============
+Relative positions preserve the gap and the field owner
+===============
+     A                                      DSPSIZ(*DS3 *DS4)
+     A          R SCREEN
+     A            FIRST         21A  O  2 70
+     A            NEXT          10A  O   +10
+     A *DS4                              +99
+     A                                    +1'Caption'
+---
+
+(source_file
+  (keyword_line
+    (form_type)
+    (function_area
+      (display_size_keyword
+        (named_display_size)
+        (named_display_size))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name)))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (character_code))
+          (field_usage
+            (output_usage))
+          (display_location
+            (display_row)
+            (display_column)))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (character_code))
+          (field_usage
+            (output_usage))
+          (relative_display_location
+            (relative_display_gap))))
+      (alternate_display_location
+        (form_type)
+        (display_size_name)
+        (relative_display_location
+          (relative_display_gap))))
+    (constant_field_definition
+      (constant_field_line
+        (form_type)
+        (constant_field_specification
+          (relative_display_location
+            (relative_display_gap)))
+        (function_area
+          (implicit_display_default
+            (display_constant_literal
+              (description_segment))))))))

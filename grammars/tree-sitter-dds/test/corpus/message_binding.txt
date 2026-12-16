@@ -1,0 +1,70 @@
+===============
+Message constants bind at creation while named fields can supply runtime references
+===============
+     A          R SCREEN
+     A                                  1  1DATE
+     A                                  2  1
+     A                                      MSGCON(132 ABC00AB *LIBL/MSGF)
+     A            MSG                       MSGID(ABC &NUM &LIB/&FILE)
+     A            LEGACY                    MSGID(ABC0+
+     A                                        0AB *PG-
+     A                                      M2)
+---
+
+(source_file
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name)))
+    (constant_field_definition
+      (constant_field_line
+        (form_type)
+        (constant_field_specification
+          (display_location
+            (display_row)
+            (display_column)))
+        (function_area
+          (date_keyword))))
+    (constant_field_definition
+      (constant_field_line
+        (form_type)
+        (constant_field_specification
+          (display_location
+            (display_row)
+            (display_column))))
+      (keyword_line
+        (form_type)
+        (function_area
+          (message_constant_keyword
+            (message_constant_length)
+            (message_identifier (message_prefix) (message_suffix (message_group_code) (message_subtype_code)))
+            (qualified_name
+              (library_search (library_list_selector))
+              (identifier))))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name))
+        (function_area
+          (message_id_keyword
+            (dynamic_message_id
+              (message_prefix)
+              (field_parameter
+                (parameter_field_name)))
+            (message_file_reference
+              (message_library_field
+                (parameter_field_name))
+              (message_file_field
+                (parameter_field_name)))))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name))
+        (function_area
+          (message_id_keyword
+            (message_identifier (message_prefix) (message_suffix (message_group_code) (message_subtype_code)))
+            (message_file_reference
+              (system36_message_file))))))))

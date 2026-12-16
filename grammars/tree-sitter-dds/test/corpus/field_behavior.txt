@@ -1,0 +1,66 @@
+===============
+Field behavior distinguishes program values, system values and HTML sources
+===============
+     A          R FIRST                     ALTNAME('R( 2).a')
+     A            WHEN            L  B  1  2MAPVAL((*CUR *BLANK) +
+     A                                      ('2000-01-01' *CUR))
+     A                                  7 20HTML(&TAG);
+     A            TAG           20A  P
+---
+
+(source_file
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name))
+      (function_area
+        (alternate_record_name_keyword
+          (alternate_record_name))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (data_type
+            (date_type))
+          (field_usage
+            (both_usage))
+          (display_location
+            (display_row)
+            (display_column)))
+        (function_area
+          (map_display_values_keyword
+            (display_value_mapping
+              (mapped_display_special_value
+                (map_current_value))
+              (mapped_display_special_value
+                (map_blank_value)))
+            (display_value_mapping
+              (mapped_display_literal
+                (string))
+              (mapped_display_special_value
+                (map_current_value)))))))
+    (constant_field_definition
+      (constant_field_line
+        (form_type)
+        (constant_field_specification
+          (display_location
+            (display_row)
+            (display_column)))
+        (function_area
+          (html_keyword
+            (field_parameter
+              (parameter_field_name))
+            (trailing_semicolon)))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (character_code))
+          (field_usage
+            (program_to_system_usage)))))))

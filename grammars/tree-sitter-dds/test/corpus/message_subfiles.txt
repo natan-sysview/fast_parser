@@ -1,0 +1,41 @@
+===============
+Message subfiles distinguish queue capacity and message activation from response
+===============
+     A          R DETAIL                    SFL SFLMSGRCD(3)
+     A            KEY                       SFLMSGKEY
+     A            QUEUE                     SFLPGMQ(276)
+     A          R CONTROL                   SFLCTL(DETAIL)
+     A N22                                  SFLMSG('Message' 35)
+     A            QUEUE                     SFLPGMQ(276)
+---
+
+(source_file
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification (specification_name))
+      (function_area (subfile_switch (subfile_detail_declaration)) (subfile_message_record_keyword (message_subfile_start_row))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification (specification_name))
+        (function_area (subfile_message_key_keyword))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification (specification_name))
+        (function_area (subfile_program_queue_keyword (extended_program_queue_capacity))))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification (specification_name))
+      (function_area (subfile_control_keyword (identifier))))
+    (keyword_line
+      (form_type)
+      (condition (condition_term (indicator_test (negation) (indicator_number))))
+      (function_area (subfile_message_keyword (output_message_text (description_segment)) (response_indicator))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification (specification_name))
+        (function_area (subfile_program_queue_keyword (extended_program_queue_capacity)))))))

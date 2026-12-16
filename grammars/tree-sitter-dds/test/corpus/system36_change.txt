@@ -1,0 +1,34 @@
+================================================================================
+System/36 CHANGE belongs to a record while indicator CHANGE also belongs to fields
+================================================================================
+     A                                      USRDSPMGT
+     A          R FIRST                     CHANGE
+     A          R SECOND
+     A                                      CHANGE RETKEY RETCMDKEY
+     A            ENTRY                     CHANGE(17)
+--------------------------------------------------------------------------------
+
+(source_file
+  (keyword_line
+    (form_type)
+    (function_area (user_display_management_keyword)))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification (specification_name))
+      (function_area (input_changed_keyword (system36_changed_record)))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification (specification_name)))
+    (keyword_line
+      (form_type)
+      (function_area
+        (input_changed_keyword (system36_changed_record))
+        (retain_keys_keyword (retained_key_family (retained_function_keys)))
+        (retain_keys_keyword (retained_key_family (retained_command_keys)))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification (specification_name))
+        (function_area (input_changed_keyword (response_indicator)))))))

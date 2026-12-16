@@ -1,0 +1,39 @@
+================================================================================
+Qualified source keeps independently continued library and member
+================================================================================
+     A          R R                         PFILE(LI+
+     A                                        B/BA-
+     A                                      SE)
+--------------------------------------------------------------------------------
+
+(source_file
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification (specification_name))
+      (function_area
+        (physical_file_keyword
+          (qualified_name
+            (continued_identifier)
+            (continued_identifier)))))))
+
+================================================================================
+Continued slash keeps both names and the separator independently queryable
+================================================================================
+     A          R R                         PFILE(LI+
+     A                                        B+
+     A                                        /FI-
+     A                                      LE)
+--------------------------------------------------------------------------------
+
+(source_file
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification (specification_name))
+      (function_area
+        (physical_file_keyword
+          (qualified_name
+            (continued_identifier)
+            (continued_qualification_separator)
+            (continued_identifier)))))))

@@ -1,0 +1,58 @@
+===============
+Command key family, key number and response indicator are distinct
+===============
+     A                                      CA03(99 'Exit')
+     A          R SCREEN                    CF04 CF04EXT
+     A N02                                  CF12(42 'Show')
+     A                                      MOUBTN(*ULP CF07)
+---
+
+(source_file
+  (keyword_line
+    (form_type)
+    (function_area
+      (response_key_keyword
+        (response_key
+          (command_attention_prefix)
+          (response_key_number))
+        (response_indicator)
+        (response_indicator_comment
+          (description_segment)))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name))
+      (function_area
+        (response_key_keyword
+          (response_key
+            (command_function_prefix)
+            (response_key_number)))
+        (keyword_invocation
+          (identifier))))
+    (keyword_line
+      (form_type)
+      (condition
+        (condition_term
+          (indicator_test
+            (negation)
+            (indicator_number))))
+      (function_area
+        (response_key_keyword
+          (response_key
+            (command_function_prefix)
+            (response_key_number))
+          (response_indicator)
+          (response_indicator_comment
+            (description_segment)))))
+    (keyword_line
+      (form_type)
+      (function_area
+        (mouse_button_keyword
+          (pointer_event
+            (pointer_unshifted)
+            (pointer_left_button)
+            (pointer_press))
+          (response_key
+            (command_function_prefix)
+            (response_key_number)))))))

@@ -1,0 +1,258 @@
+===============
+Legacy comments and blank form line
+===============
+    *A                                      UNIQUE
+     ********                               TEXT('Disabled')
+00001A          R PFREC
+     A
+     A            FIELD1         3S 0       DFT(0)
+                                            EDTCDE(1 *)
+                K FIELD1                    DESCEND
+---
+
+(source_file
+  (comment_line
+    (legacy_comment))
+  (comment_line
+    (legacy_comment))
+  (record_format
+    (record_line
+      (sequence_number)
+      (form_type)
+      (record_specification
+        (specification_name)))
+    (empty_form_line
+      (form_type))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (zoned_or_signed_code))
+          (decimal_positions
+            (absolute_scale)))
+        (function_area
+          (default_keyword
+            (default_number
+              (integer
+                (whole_digits))))))
+      (keyword_line
+        (function_area
+          (edit_code_keyword
+            (edit_code
+              (numeric_edit_code
+                (no_negative_sign
+                  (grouped_show_zero))))
+            (asterisk_fill)))))
+    (key_definition
+      (key_line
+        (key_specification
+          (specification_name))
+        (function_area
+          (key_order_keyword
+            (key_sort_direction)))))))
+
+===============
+Multi-file references, joins and omitted values
+===============
+     A          R LFREC                     JFILE(LIB/FIRST LIB/SECOND)
+     A          J                           JOIN(FIRST SECOND)
+     A                                      JFLD(ID LINK)
+     A            FLD1
+     A          K FLD1
+     A          S FLD1                      CMP(GE 12)
+     A          O FLD1                      VALUES(-1 0 1)
+---
+
+(source_file
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name))
+      (function_area
+        (join_file_keyword
+          (qualified_name
+            (identifier)
+            (identifier))
+          (qualified_name
+            (identifier)
+            (identifier)))))
+    (join_definition
+      (join_line
+        (form_type)
+        (join_specification)
+        (function_area
+          (join_sources_keyword
+            (identifier)
+            (identifier))))
+      (keyword_line
+        (form_type)
+        (function_area
+          (join_pair_keyword
+            (join_from_field
+              (identifier))
+            (join_to_field
+              (identifier))))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name))))
+    (key_definition
+      (key_line
+        (form_type)
+        (key_specification
+          (specification_name))))
+    (selection_clause
+      (select_line
+        (form_type)
+        (select_specification
+          (specification_name))
+        (function_area
+          (comparison_keyword
+            (comparison_operator
+              (greater_than_or_equal))
+            (integer
+              (whole_digits))))))
+    (omission_clause
+      (omit_line
+        (form_type)
+        (omit_specification
+          (specification_name))
+        (function_area
+          (values_keyword
+            (integer
+              (numeric_sign)
+              (whole_digits))
+            (integer
+              (whole_digits))
+            (integer
+              (whole_digits))))))))
+
+===============
+Display size, split attributes, scroll and subfile
+===============
+     A                                      DSPSIZ(24 80 *DS3 -
+     A                                             27 132 *DS4)
+     A          R WINDOWFMT                 WINDOW(*DFT 15 50 *NOMSGLIN)
+     A                                      WDWTITLE((*TEXT &TITLE) (*DSP-
+     A                                      ATR H-
+     A                                      I RI) *CENTER *TOP)
+     A                                      RTNCSRLOC(&REC &FLD &POS)
+     A          R SUBREC                    SFL
+     A          R SUBCTL                    SFLCTL(SUBREC)
+     A                                      SFLPAG(8) SFLSIZ(16)
+     A  22                                  ROLLUP(22)
+---
+
+(source_file
+  (keyword_line
+    (form_type)
+    (function_area
+      (display_size_keyword
+        (explicit_display_size
+          (integer)
+          (integer)
+          (named_display_size))
+        (explicit_display_size
+          (integer)
+          (integer)
+          (named_display_size)))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name))
+      (function_area
+        (window_keyword
+          (window_definition
+            (default_position)
+            (window_height)
+            (window_width)
+            (window_message_line (display_message_line))))))
+    (keyword_line
+      (form_type)
+      (function_area
+        (window_title_keyword
+          (window_title_text
+            (window_title_field
+              (parameter_field_name)))
+          (window_title_attributes
+            (continued_title_attribute)
+            (entry_display_attribute))
+          (window_title_alignment)
+          (window_title_edge))))
+    (keyword_line
+      (form_type)
+      (function_area
+        (cursor_location_keyword
+          (cursor_name_receiver
+            (parameter_field_name))
+          (cursor_name_receiver
+            (parameter_field_name))
+          (cursor_offset_receiver
+            (parameter_field_name))))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name))
+      (function_area
+        (subfile_switch
+          (subfile_detail_declaration)))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name))
+      (function_area
+        (subfile_control_keyword
+          (identifier))))
+    (keyword_line
+      (form_type)
+      (function_area
+        (subfile_page_keyword
+          (subfile_page_count))
+        (subfile_size_keyword
+          (subfile_capacity_count))))
+    (keyword_line
+      (form_type)
+      (condition
+        (condition_term
+          (indicator_test
+            (indicator_number))))
+      (function_area
+        (scroll_keyword
+          (scroll_direction
+            (page_down_action))
+          (response_indicator))))))
+
+===============
+Unknown keyword is structured and stays distinct from known names
+===============
+     A          R TESTREC
+     A                                      TEXTUAL('not TEXT' (3 &PTR))
+---
+
+(source_file
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name)))
+    (keyword_line
+      (form_type)
+      (function_area
+        (keyword_invocation
+          (identifier)
+          (argument_list
+            (string)
+            (argument_list
+              (integer
+                (whole_digits))
+              (field_parameter
+                (parameter_field_name)))))))))

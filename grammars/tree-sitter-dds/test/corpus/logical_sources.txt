@@ -1,0 +1,80 @@
+===============
+Logical file keeps a key placeholder and ordered select/omit conjunctions
+===============
+     A          R RECORD
+     A                                      PFILE(BASE OTHER)
+     A          K *NONE
+     A          S SKU                       COMP(NE 'X')
+     A            QTY                       RANGE(1 99)
+     A          O QTY                       COMP(LT 1)
+     A            SKU                       COMP(EQ 'Y')
+     A          O                           ALL
+---
+
+(source_file
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name)))
+    (keyword_line
+      (form_type)
+      (function_area
+        (physical_file_keyword
+          (identifier)
+          (identifier))))
+    (key_definition
+      (key_line
+        (form_type)
+        (key_specification
+          (no_key_field))))
+    (selection_clause
+      (select_line
+        (form_type)
+        (select_specification
+          (specification_name))
+        (function_area
+          (comparison_keyword
+            (comparison_operator
+              (not_equal_to))
+            (comparison_text_literal
+              (description_segment)))))
+      (filter_and_clause
+        (filter_and_line
+          (form_type)
+          (filter_and_specification
+            (specification_name))
+          (function_area
+            (range_keyword
+              (integer
+                (whole_digits))
+              (integer
+                (whole_digits)))))))
+    (omission_clause
+      (omit_line
+        (form_type)
+        (omit_specification
+          (specification_name))
+        (function_area
+          (comparison_keyword
+            (comparison_operator
+              (less_than))
+            (integer
+              (whole_digits)))))
+      (filter_and_clause
+        (filter_and_line
+          (form_type)
+          (filter_and_specification
+            (specification_name))
+          (function_area
+            (comparison_keyword
+              (comparison_operator
+                (equal_to))
+              (comparison_text_literal
+                (description_segment)))))))
+    (omission_clause
+      (omit_line
+        (form_type)
+        (omit_specification)
+        (function_area
+          (all_remaining_keyword))))))

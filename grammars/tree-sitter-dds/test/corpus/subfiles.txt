@@ -1,0 +1,154 @@
+===============
+Dynamic subfile size, cursor and guarded scroll field
+===============
+     A          R ITEMREC                   SFL
+     A            CHOICEKEY                 SFLCHCCTL
+     A          R ITEMS                     SFLCTL(ITEMREC)
+     A                                      SFLSIZ(&CAPACITY); SFLPAG(12)
+     A                                      SFLMODE(&MODE) SFLCSRRRN(&RRN)
+     A                                      SFLEND(*SCRBAR *PLUS)
+     A N21        TOPREC                    SFLSCROLL
+---
+
+(source_file
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name))
+      (function_area
+        (subfile_switch
+          (subfile_detail_declaration))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name))
+        (function_area
+          (subfile_choice_control_keyword)))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name))
+      (function_area
+        (subfile_control_keyword
+          (identifier))))
+    (keyword_line
+      (form_type)
+      (function_area
+        (subfile_size_keyword
+          (subfile_capacity_source
+            (parameter_field_name))
+          (trailing_semicolon))
+        (subfile_page_keyword
+          (subfile_page_count))))
+    (keyword_line
+      (form_type)
+      (function_area
+        (subfile_mode_keyword
+          (subfile_mode_receiver
+            (parameter_field_name)))
+        (subfile_cursor_rrn_keyword
+          (subfile_rrn_receiver
+            (parameter_field_name)))))
+    (keyword_line
+      (form_type)
+      (function_area
+        (subfile_end_keyword
+          (subfile_scroll_bar)
+          (subfile_end_mode
+            (subfile_more_plus_sign)))))
+    (field_definition
+      (field_line
+        (form_type)
+        (condition
+          (condition_term
+            (indicator_test
+              (negation)
+              (indicator_number))))
+        (field_specification
+          (specification_name))
+        (function_area
+          (subfile_scroll_keyword))))))
+
+===============
+Selection options, dynamic messages and nested color attributes
+===============
+     A          R EDITMENU                  PULLDOWN(*NOSLTIND)
+     A            ACTION         2Y 0B  1  2SNGCHCFLD
+     A                                      CHOICE(1 '>Edit')
+     A                                      CHCACCEL(1 'F4')
+     A                                      CHCCTL(1 &CTRL &ID &LIB/&MF)
+     A                                      CHCSLT((*COLOR RED) -
+     A                                         (*DSPATR HI RI))
+---
+
+(source_file
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name))
+      (function_area
+        (pull_down_keyword
+          (pull_down_indicators
+            (selection_indicator_mode)))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (display_keyboard_shift))
+          (decimal_positions
+            (absolute_scale))
+          (field_usage
+            (both_usage))
+          (display_location
+            (display_row)
+            (display_column)))
+        (function_area
+          (single_choice_field_keyword)))
+      (keyword_line
+        (form_type)
+        (function_area
+          (choice_definition_keyword
+            (choice_number)
+            (choice_literal_label
+              (choice_mnemonic
+                (choice_mnemonic_mark)
+                (choice_mnemonic_character))
+              (choice_label_segment)))))
+      (keyword_line
+        (form_type)
+        (function_area
+          (choice_accelerator_keyword
+            (choice_number)
+            (string))))
+      (keyword_line
+        (form_type)
+        (function_area
+          (choice_control_keyword
+            (choice_number)
+            (field_parameter
+              (parameter_field_name))
+            (choice_control_message
+              (field_parameter
+                (parameter_field_name))
+              (dynamic_choice_message_file
+                (field_parameter
+                  (parameter_field_name))
+                (field_parameter
+                  (parameter_field_name)))))))
+      (keyword_line
+        (form_type)
+        (function_area
+          (choice_selected_keyword
+            (choice_color
+              (display_color (display_red)))
+            (choice_attributes
+              (choice_attribute)
+              (choice_attribute))))))))

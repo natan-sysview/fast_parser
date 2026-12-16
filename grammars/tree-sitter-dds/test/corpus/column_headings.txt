@@ -1,0 +1,59 @@
+===============
+Column headings preserve the order and physical extent of their lines
+===============
+     A          R RECORD
+     A            ITEM          20A         COLHDG('Owner''s' '' +
+     A                                      'Code')
+     A            OTHER         10A
+     A                                      COLHDG('Left -
+     A                                        right' 'End')
+---
+
+(source_file
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name)))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (character_code)))
+        (function_area
+          (column_heading_keyword
+            (first_column_heading
+              (column_heading_line
+                (heading_text_segment)
+                (heading_escaped_quote)
+                (heading_text_segment)))
+            (second_column_heading
+              (column_heading_line))
+            (third_column_heading
+              (column_heading_line
+                (heading_text_segment)))))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (character_code))))
+      (keyword_line
+        (form_type)
+        (function_area
+          (column_heading_keyword
+            (first_column_heading
+              (column_heading_line
+                (heading_text_segment)
+                (heading_preserve_continuation)
+                (heading_text_segment)))
+            (second_column_heading
+              (column_heading_line
+                (heading_text_segment)))))))))

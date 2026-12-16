@@ -1,0 +1,91 @@
+==============================================
+Help areas keep size and quote-aware path roles
+==============================================
+
+     A                                      DSPSIZ(*DS3 *DS4)
+     A          R SCREEN                    HELP
+     A *DS3     H                           HLPARA(1 1 24 80)
+     A *DS4                                 HLPARA(1 1 27 132)
+     A                                      HLPDOC('START(1)' 'DOC''S.HLP' +
+     A                                      'ROOT/PART(1)')
+     A          H                           HLPARA(*NONE)
+     A                                      HLPRCD(GENERAL)
+     A          R GENERAL
+
+---
+
+(source_file
+  (keyword_line
+    (form_type)
+    (function_area
+      (display_size_keyword
+        (named_display_size)
+        (named_display_size))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name))
+      (function_area
+        (help_key_keyword)))
+    (help_definition
+      (help_line
+        (form_type)
+        (condition
+          (condition_term
+            (display_size_test
+              (display_size_name))))
+        (help_specification)
+        (function_area
+          (help_area_keyword
+            (help_rectangle
+              (help_screen_row
+                (positive_integer))
+              (help_screen_column)
+              (help_screen_row
+                (positive_integer))
+              (help_screen_column)))))
+      (keyword_line
+        (form_type)
+        (condition
+          (condition_term
+            (display_size_test
+              (display_size_name))))
+        (function_area
+          (help_area_keyword
+            (help_rectangle
+              (help_screen_row
+                (positive_integer))
+              (help_screen_column)
+              (help_screen_row
+                (positive_integer))
+              (help_screen_column)))))
+      (keyword_line
+        (form_type)
+        (function_area
+          (help_document_keyword
+            (help_document_label
+              (help_quoted_label))
+            (help_document_name
+              (help_quoted_document_name))
+            (help_folder_path
+              (help_quoted_folder_name)
+              (help_quoted_folder_name))))))
+    (help_definition
+      (help_line
+        (form_type)
+        (help_specification)
+        (function_area
+          (help_area_keyword
+            (help_area_mode
+              (help_no_primary_area)))))
+      (keyword_line
+        (form_type)
+        (function_area
+          (help_record_keyword
+            (identifier))))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name)))))

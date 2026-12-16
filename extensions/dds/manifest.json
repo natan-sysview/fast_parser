@@ -1,0 +1,20 @@
+{
+  "extensionKind": "fastparse-language",
+  "language": "dds",
+  "displayName": "IBM i Data Description Specifications",
+  "version": "0.1.0-preview.1",
+  "extensionAbi": 1,
+  "coreAbi": "fastparse-c-api/0.5.0",
+  "binarySchemaVersion": 1,
+  "grammar": {
+    "name": "tree-sitter-dds",
+    "source": "grammars/tree-sitter-dds",
+    "revision": "sha256:064e70368e6775ee6d2a814a5166613501693623614e35de45459928bdb76252"
+  },
+  "symbols": {
+    "descriptor": "fastparse_language_extension_descriptor",
+    "treeSitterLanguage": "tree_sitter_dds"
+  },
+  "fileExtensions": [".pf", ".lf", ".dspf"],
+  "status": "preview"
+}

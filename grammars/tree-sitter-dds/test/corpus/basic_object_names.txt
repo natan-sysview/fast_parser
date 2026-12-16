@@ -1,0 +1,21 @@
+================================================================================
+Object names preserve periods and independent continued library and file ranges
+================================================================================
+     A                                      REF(APP.V2_+
+     A                                        007/#File.0-
+     A                                      010)
+     A          R RECORD
+--------------------------------------------------------------------------------
+
+(source_file
+  (keyword_line
+    (form_type)
+    (function_area
+      (reference_keyword
+        (qualified_name
+          (continued_identifier)
+          (continued_identifier)))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification (specification_name)))))

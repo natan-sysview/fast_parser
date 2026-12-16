@@ -1,0 +1,35 @@
+===============
+Date and time formats retain fixed separators, job defaults and projection roles
+===============
+     A          R HEADER
+     A            DUE             L         DATFMT(*ISO)
+     A            CLOCK           T         TIMFMT(*HMS)
+     A                                      TIMSEP(' ')
+     A            PERIOD         4A         DATFMT(*MY)
+     A            CREATED         L         DATFMT(*JOB)
+---
+
+(source_file
+  (record_format
+    (record_line (form_type) (record_specification (specification_name)))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification (specification_name) (data_type (date_type)))
+        (function_area (date_format_keyword (storage_date_format (fixed_separator_format))))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification (specification_name) (data_type (time_type)))
+        (function_area (time_format_keyword (storage_time_format (configurable_time_format)))))
+      (keyword_line (form_type) (function_area (time_separator_keyword (time_separator)))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification (specification_name) (field_length (absolute_length)) (data_type (character_code)))
+        (function_area (date_format_keyword (logical_pseudo_date_format (month_year_date_projection))))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification (specification_name) (data_type (date_type)))
+        (function_area (date_format_keyword (storage_date_format (job_date_format))))))))

@@ -1,0 +1,30 @@
+===============
+Input default scope distinguishes suppressing underlining from setting attributes and controls
+===============
+     A                                      CHGINPDFT(BL LC)
+     A          R SCREEN                    CHGINPDFT
+     A            INPUT          5A  B      CHGINPDFT(RI FE +
+     A                                      CS MF)
+---
+
+(source_file
+  (keyword_line
+    (form_type)
+    (function_area (change_input_defaults_keyword
+      (input_default_attribute (blink_input_attribute))
+      (input_default_control (allow_lowercase)))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification (specification_name))
+      (function_area (change_input_defaults_keyword (remove_input_underline))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification (specification_name) (field_length (absolute_length))
+          (data_type (character_code)) (field_usage (both_usage)))
+        (function_area (change_input_defaults_keyword
+          (input_default_attribute (input_reverse_image))
+          (input_default_control (field_exit_check))
+          (input_default_attribute (input_column_separators))
+          (input_default_control (mandatory_fill))))))))

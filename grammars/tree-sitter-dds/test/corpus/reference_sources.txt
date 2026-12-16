@@ -1,0 +1,84 @@
+===============
+Reference declarations distinguish default, local, explicit, and shared format targets
+===============
+     A                                      REF(BASE LAYOUT)
+     A          R HEADER
+     A            LOCAL         10S 3
+     A            PRICE     R
+     A            COPY      R   +2 -1
+     A                                      REFFLD(HEADER/LOCAL *SRC)
+     A            OVERRIDE  R               REFFLD(ALTREC/PRICE ALT)
+     A          R LAYOUT
+     A                                      FORMAT(BASE)
+---
+
+(source_file
+  (keyword_line
+    (form_type)
+    (function_area
+      (reference_keyword
+        (identifier)
+        (identifier))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name)))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (zoned_or_signed_code))
+          (decimal_positions
+            (absolute_scale)))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (reference_flag))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (reference_flag)
+          (field_length
+            (length_increase))
+          (decimal_positions
+            (scale_decrease))))
+      (keyword_line
+        (form_type)
+        (function_area
+          (reference_field_keyword
+            (record_qualified_field
+              (identifier)
+              (identifier))
+            (same_source_file)))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (reference_flag))
+        (function_area
+          (reference_field_keyword
+            (record_qualified_field
+              (identifier)
+              (identifier))
+            (identifier))))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name)))
+    (keyword_line
+      (form_type)
+      (function_area
+        (format_keyword
+          (shared_format_file_reference
+            (identifier)))))))

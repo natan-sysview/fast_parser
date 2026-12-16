@@ -1,0 +1,41 @@
+===============
+Output-only builtins distinguish system date, four-digit year and identity
+===============
+     A          R SCREEN
+     A  10                              2  1DATE(*SYS +
+     A                                      *YY)
+     A                                  3  1
+     A                                      TIME
+     A                                  4  1USER
+     A                                  5  1SYSNAME
+---
+
+(source_file
+  (record_format
+    (record_line (form_type) (record_specification (specification_name)))
+    (constant_field_definition
+      (constant_field_line
+        (form_type)
+        (condition (condition_term (indicator_test (indicator_number))))
+        (constant_field_specification (display_location (display_row) (display_column)))
+        (function_area
+          (date_keyword
+            (date_source (system_date_source))
+            (date_year_width (four_digit_year))))))
+    (constant_field_definition
+      (constant_field_line
+        (form_type)
+        (constant_field_specification (display_location (display_row) (display_column))))
+      (keyword_line
+        (form_type)
+        (function_area (time_keyword))))
+    (constant_field_definition
+      (constant_field_line
+        (form_type)
+        (constant_field_specification (display_location (display_row) (display_column)))
+        (function_area (user_name_keyword))))
+    (constant_field_definition
+      (constant_field_line
+        (form_type)
+        (constant_field_specification (display_location (display_row) (display_column)))
+        (function_area (system_name_keyword))))))

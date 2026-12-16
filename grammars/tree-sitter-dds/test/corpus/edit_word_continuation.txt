@@ -1,0 +1,53 @@
+===============
+Edit word continuation distinguishes stripped spaces and literal punctuation
+===============
+     A          R SCREEN
+     A            FIRST          5Y 2B  2  2EDTWRD('  0. +
+     A                                        &CR')
+     A            SECOND         5Y 2B  3  2EDTWRD('  0.-
+     A                                        -CR')
+---
+
+(source_file
+  (record_format
+    (record_line (form_type) (record_specification (specification_name)))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length (absolute_length))
+          (data_type (display_keyboard_shift))
+          (decimal_positions (absolute_scale))
+          (field_usage (both_usage))
+          (display_location (display_row) (display_column)))
+        (function_area
+          (edit_word_keyword
+            (edit_word_pattern
+              (edit_word_digit_slots)
+              (edit_word_zero)
+              (edit_word_punctuation (edit_word_dot))
+              (edit_word_digit_slots)
+              (edit_word_strip_continuation)
+              (edit_word_inserted_blanks)
+              (edit_word_text))))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length (absolute_length))
+          (data_type (display_keyboard_shift))
+          (decimal_positions (absolute_scale))
+          (field_usage (both_usage))
+          (display_location (display_row) (display_column)))
+        (function_area
+          (edit_word_keyword
+            (edit_word_pattern
+              (edit_word_digit_slots)
+              (edit_word_zero)
+              (edit_word_punctuation (edit_word_dot))
+              (edit_word_preserve_continuation)
+              (edit_word_digit_slots)
+              (edit_word_punctuation (edit_word_minus))
+              (edit_word_text))))))))

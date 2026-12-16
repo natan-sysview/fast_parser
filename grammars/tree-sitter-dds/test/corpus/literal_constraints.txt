@@ -1,0 +1,40 @@
+===============
+Ranges keep leading-dot bounds and value lists keep ordered literal kinds
+===============
+     A          R SCREEN
+     A            AMOUNT                    RANGE(-.25 .50)
+     A            STATUS                    VALUES('A' +
+     A                                      X'F2')
+---
+
+(source_file
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name)))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name))
+        (function_area
+          (range_keyword
+            (decimal
+              (numeric_sign)
+              (numeric_decimal_separator)
+              (fraction_digits))
+            (decimal
+              (numeric_decimal_separator)
+              (fraction_digits))))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name))
+        (function_area
+          (values_keyword
+            (comparison_text_literal
+              (description_segment))
+            (hexadecimal_literal
+              (hexadecimal_byte))))))))

@@ -1,0 +1,17 @@
+{
+  "grammars": [
+    {
+      "name": "dds",
+      "camelcase": "DDS",
+      "scope": "source.dds",
+      "path": ".",
+      "file-types": ["pf", "lf", "dspf"]
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "description": "IBM i Data Description Specifications",
+    "license": "Apache-2.0"
+  },
+  "bindings": { "c": true }
+}

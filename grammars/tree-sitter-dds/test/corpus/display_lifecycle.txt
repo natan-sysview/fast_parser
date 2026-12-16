@@ -1,0 +1,68 @@
+===============
+Screen lifecycle distinguishes affected records, line count and input flags
+===============
+     A                                      PASSRCD(OLD)
+     A          R CURRENT                   OVERLAY ERASE(OLD +
+     A                                       OTHER)
+     A                                      CLRL(12)
+     A                                      ERASEINP(*MDTON)
+     A                                      MDTOFF(*UNPR)
+     A  12                                  UNLOCK(*MDTOFF *ERASE)
+     A          R OLD
+     A          R OTHER
+---
+
+(source_file
+  (keyword_line
+    (form_type)
+    (function_area
+      (passed_record_keyword
+        (passed_input_format
+          (record_format_reference)))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name))
+      (function_area
+        (overlay_display_keyword)
+        (erase_records_keyword
+          (record_format_reference)
+          (record_format_reference))))
+    (keyword_line
+      (form_type)
+      (function_area
+        (clear_lines_keyword
+          (clear_line_count))))
+    (keyword_line
+      (form_type)
+      (function_area
+        (erase_input_keyword
+          (erase_input_scope
+            (erase_modified_input)))))
+    (keyword_line
+      (form_type)
+      (function_area
+        (modified_data_tag_off_keyword
+          (modified_data_tag_scope
+            (reset_unprotected_tags)))))
+    (keyword_line
+      (form_type)
+      (condition
+        (condition_term
+          (indicator_test
+            (indicator_number))))
+      (function_area
+        (unlock_keyboard_keyword
+          (unlock_reset_tags)
+          (unlock_erase)))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name)))))

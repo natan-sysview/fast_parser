@@ -1,0 +1,27 @@
+================================================================================
+Continued hexadecimal prefix, nibble pair and byte boundary
+================================================================================
+     A          R RECORD
+     A            DATA                      DFT(X+
+     A                                        '0-
+     A                                      1+
+     A                                        AF')
+--------------------------------------------------------------------------------
+
+(source_file
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification (specification_name)))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification (specification_name))
+        (function_area
+          (default_keyword
+            (default_hexadecimal
+              (hexadecimal_literal
+                (continued_hexadecimal_open)
+                (hexadecimal_byte (continued_hexadecimal_byte))
+                (hexadecimal_continuation)
+                (hexadecimal_byte)))))))))

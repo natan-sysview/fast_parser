@@ -1,0 +1,42 @@
+===============
+CHECK separates cursor movement, keyboard action, and validity check timing
+===============
+     A                                      CHECK(RLTB AB)
+     A          R FIRST                     CHECK(RL AB)
+     A            KEY                       CHECK(M10F +
+     A                                      ME)
+     A            NEXT                      CHECK(M11) CHECK(LC RB)
+---
+
+(source_file
+  (keyword_line
+    (form_type)
+    (function_area
+      (check_keyword
+        (cursor_check_option (right_to_left_between_fields))
+        (validity_check_option (allow_blank_input)))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification (specification_name))
+      (function_area
+        (check_keyword
+          (cursor_check_option (right_to_left_within_field))
+          (validity_check_option (allow_blank_input)))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification (specification_name))
+        (function_area
+          (check_keyword
+            (validity_check_option (modulus_check (modulus_10_while_typing)))
+            (validity_check_option (mandatory_enter))))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification (specification_name))
+        (function_area
+          (check_keyword (validity_check_option (modulus_check (modulus_11))))
+          (check_keyword
+            (keyboard_check_option (allow_lowercase))
+            (keyboard_check_option (right_align_blank_fill))))))))

@@ -1,0 +1,74 @@
+======================================================
+Derived fields retain operand order and slice position
+======================================================
+
+     A          R ORDERREC                  PFILE(BASE)
+     A            BASEID                    RENAME(ID)
+     A            MIX                       CONCAT(BRANCH +
+     A                                      ACCOUNT BRANCH)
+     A            SHORT          4   I       SST(NAME 2)
+     A            OTHER              I       SST(NAME 4 3)
+
+---
+
+(source_file
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name))
+      (function_area
+        (physical_file_keyword
+          (identifier))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name))
+        (function_area
+          (rename_keyword
+            (renamed_physical_field
+              (identifier))))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name))
+        (function_area
+          (concatenation_keyword
+            (concatenation_source_anchor
+              (identifier))
+            (concatenated_physical_field
+              (identifier))
+            (concatenated_physical_field
+              (identifier))))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (field_usage
+            (input_usage)))
+        (function_area
+          (substring_keyword
+            (substring_source_field
+              (identifier))
+            (substring_start_position
+              (positive_integer))))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_usage
+            (input_usage)))
+        (function_area
+          (substring_keyword
+            (substring_source_field
+              (identifier))
+            (substring_start_position
+              (positive_integer))
+            (substring_explicit_length
+              (positive_integer))))))))

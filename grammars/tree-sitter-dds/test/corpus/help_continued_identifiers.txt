@@ -1,0 +1,49 @@
+===============
+Help sequencing and help area retain continued names separately from numeric operands
+===============
+     A          R SCREEN                    HLPSEQ(HELP-
+     A                                      GROUP 01)
+     A          H                           HLPARA(*FLD CHO+
+     A                                        ICE 2)
+     A                                      HLPRCD(DETAIL)
+     A            CHOICE         8A  B  2  2
+---
+
+(source_file
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name))
+      (function_area
+        (help_sequence_keyword
+          (continued_identifier)
+          (help_sequence_number))))
+    (help_definition
+      (help_line
+        (form_type)
+        (help_specification)
+        (function_area
+          (help_area_keyword
+            (help_field_area
+              (continued_identifier)
+              (choice_number)))))
+      (keyword_line
+        (form_type)
+        (function_area
+          (help_record_keyword
+            (identifier)))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (character_code))
+          (field_usage
+            (both_usage))
+          (display_location
+            (display_row)
+            (display_column)))))))

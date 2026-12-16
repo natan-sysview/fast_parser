@@ -1,0 +1,8 @@
+(date_format_keyword format: (storage_date_format (_) @temporal.storage_date))
+(date_format_keyword format: (logical_pseudo_date_format layout: (_) @temporal.logical_date))
+(time_format_keyword format: (storage_time_format (_) @temporal.storage_time))
+(date_separator_keyword separator: (_) @temporal.date_separator)
+(time_separator_keyword separator: (_) @temporal.time_separator)
+(date_keyword source: (date_source clock: (_) @temporal.clock))
+(date_keyword year_width: (date_year_width digits: (_) @temporal.year_width))
+(floating_point_precision_keyword precision: (floating_point_precision kind: (_) @numeric.precision))

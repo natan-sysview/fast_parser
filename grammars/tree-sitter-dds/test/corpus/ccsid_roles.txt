@@ -1,0 +1,48 @@
+===============
+CCSID source, Unicode code units, display positions, and conversion modes
+===============
+     A                                      CCSID(13488)
+     A          R HEADER
+     A            FORMAT                    CCSID(1200 8 *CONVERT *NORMALIZE)
+     A            STATIC                    CCSID(1200 *LEN +
+     A                                      24 *NOCONVERT)
+     A            DYNAMIC                   CCSID(&ENC *MIN)
+     A            INHERITED R               CCSID(*REFC *LEN 16)
+---
+
+(source_file
+  (keyword_line
+    (form_type)
+    (function_area (ccsid_keyword (ccsid_number))))
+  (record_format
+    (record_line (form_type) (record_specification (specification_name)))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification (specification_name))
+        (function_area
+          (ccsid_keyword
+            (ccsid_number)
+            (ccsid_code_unit_length (positive_integer))
+            (ccsid_conversion (convert_for_printing))
+            (ccsid_normalization)))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification (specification_name))
+        (function_area
+          (ccsid_keyword
+            (ccsid_number)
+            (explicit_display_length (explicit_display_length_mode) (positive_integer))
+            (ccsid_conversion (preserve_encoding_for_printing))))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification (specification_name))
+        (function_area (ccsid_keyword (program_supplied_ccsid (ccsid_source_field)) (minimum_display_length)))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification (specification_name) (reference_flag))
+        (function_area (ccsid_keyword (referenced_ccsid)
+          (explicit_display_length (explicit_display_length_mode) (positive_integer))))))))

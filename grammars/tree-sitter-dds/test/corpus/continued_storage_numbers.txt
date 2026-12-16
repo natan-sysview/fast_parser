@@ -1,0 +1,53 @@
+===============
+Continued numbers retain slice start, slice length and allocation roles
+===============
+     A          R ORDERREC                  PFILE(BASE)
+     A            SLICE              I      SST(NAME 1+
+     A                                        2 0-
+     A                                      4)
+     A          R STORAGE
+     A            BUFFER        64A         VARLEN(3+
+     A                                        2)
+---
+
+(source_file
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name))
+      (function_area
+        (physical_file_keyword
+          (identifier))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_usage
+            (input_usage)))
+        (function_area
+          (substring_keyword
+            (substring_source_field
+              (identifier))
+            (substring_start_position
+              (continued_positive_integer))
+            (substring_explicit_length
+              (continued_positive_integer)))))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name)))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (character_code)))
+        (function_area
+          (variable_length_keyword
+            (continued_variable_storage_length)))))))

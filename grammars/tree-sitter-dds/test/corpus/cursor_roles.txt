@@ -1,0 +1,79 @@
+===============
+Cursor return destinations and output coordinates keep distinct roles
+===============
+     A          R SCREEN                    CSRLOC(Y X)
+     A                                      RTNCSRLOC(&R &F &POS);
+     A                                      RTNCSRLOC(*WINDOW &Y &X &WY +
+     A                                      &WX)
+     A                                      RTNCSRLOC(*MOUSE &MY &MX &PY)
+---
+
+(source_file
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name))
+      (function_area
+        (cursor_output_location_keyword
+          (cursor_coordinate_source)
+          (cursor_coordinate_source))))
+    (keyword_line
+      (form_type)
+      (function_area
+        (cursor_location_keyword
+          (cursor_name_receiver
+            (parameter_field_name))
+          (cursor_name_receiver
+            (parameter_field_name))
+          (cursor_offset_receiver
+            (parameter_field_name))
+          (trailing_semicolon))))
+    (keyword_line
+      (form_type)
+      (function_area
+        (cursor_location_keyword
+          (window_cursor_mode)
+          (cursor_display_receiver
+            (parameter_field_name))
+          (cursor_display_receiver
+            (parameter_field_name))
+          (cursor_window_receiver
+            (parameter_field_name))
+          (cursor_window_receiver
+            (parameter_field_name)))))
+    (keyword_line
+      (form_type)
+      (function_area
+        (cursor_location_keyword
+          (mouse_cursor_mode)
+          (cursor_display_receiver
+            (parameter_field_name))
+          (cursor_display_receiver
+            (parameter_field_name))
+          (cursor_mouse_receiver
+            (parameter_field_name)))))))
+
+===============
+The split receiver name does not consume the next argument
+===============
+     A          R SCREEN
+     A                                      RTNCSRLOC(&OUT+
+     A                                        REC &OUTFLD)
+---
+
+(source_file
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name)))
+    (keyword_line
+      (form_type)
+      (function_area
+        (cursor_location_keyword
+          (cursor_name_receiver
+            (parameter_field_name
+              (continued_parameter_field_name)))
+          (cursor_name_receiver
+            (parameter_field_name)))))))

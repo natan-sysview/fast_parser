@@ -1,0 +1,28 @@
+================================================================================
+Validation messages distinguish a local ampersand field from a deferred name
+================================================================================
+     A          R SCREEN
+     A            ENTRY                     CHECK(VN) CHKMSGID(ABC0001 +
+     A                                        QGPL/MSGF &DATA);
+     A            DEFERRED                  CHKMSGID(ABC0002 MSGF LATER)
+--------------------------------------------------------------------------------
+
+(source_file
+  (record_format
+    (record_line (form_type) (record_specification (specification_name)))
+    (field_definition
+      (field_line (form_type) (field_specification (specification_name))
+        (function_area
+          (check_keyword (validity_check_option (simple_name_check)))
+          (check_message_id_keyword
+            (message_identifier (message_prefix) (message_suffix (message_group_code) (message_subtype_code)))
+            (qualified_name (identifier) (identifier))
+            (message_replacement_field (parameter_field_name))
+            (trailing_semicolon)))))
+    (field_definition
+      (field_line (form_type) (field_specification (specification_name))
+        (function_area
+          (check_message_id_keyword
+            (message_identifier (message_prefix) (message_suffix (message_group_code) (message_subtype_code)))
+            (identifier)
+            (deferred_message_replacement_field (identifier))))))))

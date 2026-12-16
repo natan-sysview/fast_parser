@@ -1,0 +1,72 @@
+=================
+Subfile lifecycle preserves action roles and guards
+=================
+     A          R DETAIL                    SFL
+     A          R CONTROL                   SFLCTL(DETAIL) SFLDSPCTL
+     A  01                                  SFLDSP
+     A N01                                  SFLCLR
+     A  02
+     AA 03                                  SFLDLT
+     A                                      SFLINZ
+---
+
+(source_file
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name))
+      (function_area
+        (subfile_switch
+          (subfile_detail_declaration)))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name))
+      (function_area
+        (subfile_control_keyword
+          (identifier))
+        (subfile_switch
+          (subfile_display_control_action))))
+    (keyword_line
+      (form_type)
+      (condition
+        (condition_term
+          (indicator_test
+            (indicator_number))))
+      (function_area
+        (subfile_switch
+          (subfile_display_records_action))))
+    (keyword_line
+      (form_type)
+      (condition
+        (condition_term
+          (indicator_test
+            (negation)
+            (indicator_number))))
+      (function_area
+        (subfile_switch
+          (subfile_clear_action))))
+    (keyword_line
+      (condition_prefix
+        (condition_line
+          (form_type)
+          (condition
+            (condition_term
+              (indicator_test
+                (indicator_number))))))
+      (form_type)
+      (condition
+        (and_connector)
+        (condition_term
+          (indicator_test
+            (indicator_number))))
+      (function_area
+        (subfile_switch
+          (subfile_delete_action))))
+    (keyword_line
+      (form_type)
+      (function_area
+        (subfile_switch
+          (subfile_initialize_action))))))

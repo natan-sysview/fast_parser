@@ -1,0 +1,39 @@
+================================================================================
+Continued help sequence and constant identifiers retain independent roles
+================================================================================
+     A          R SCREEN                    HLPSEQ(GROUP 0+
+     A                                        07)
+     A          H                           HLPARA(*CNST 01+
+     A                                        23)
+     A                                      HLPRCD(HELPREC)
+     A                                  2  1'Caption' HLPID(12-
+     A                                      3)
+--------------------------------------------------------------------------------
+
+(source_file
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification (specification_name))
+      (function_area
+        (help_sequence_keyword
+          (identifier)
+          (help_sequence_number (continued_help_sequence_number)))))
+    (help_definition
+      (help_line
+        (form_type)
+        (help_specification)
+        (function_area
+          (help_area_keyword
+            (help_constant_area (help_identifier (continued_help_identifier))))))
+      (keyword_line
+        (form_type)
+        (function_area (help_record_keyword (identifier)))))
+    (constant_field_definition
+      (constant_field_line
+        (form_type)
+        (constant_field_specification
+          (display_location (display_row) (display_column)))
+        (function_area
+          (implicit_display_default (display_constant_literal (description_segment)))
+          (help_identifier_keyword (help_identifier (continued_help_identifier))))))))

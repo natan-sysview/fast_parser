@@ -1,0 +1,55 @@
+==================
+Floating precision distinguishes single and double from display formatting
+==================
+     A          R SCREEN
+     A            SINGLE         9F 3O  1  2FLTPCN(*SINGLE)
+     A            DOUBLE        17F 4B  2  2FLTPCN(*DOUBLE) FLTFIXDEC
+---
+
+(source_file
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name)))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (floating_point_type))
+          (decimal_positions
+            (absolute_scale))
+          (field_usage
+            (output_usage))
+          (display_location
+            (display_row)
+            (display_column)))
+        (function_area
+          (floating_point_precision_keyword
+            (floating_point_precision
+              (single_floating_precision))))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (floating_point_type))
+          (decimal_positions
+            (absolute_scale))
+          (field_usage
+            (both_usage))
+          (display_location
+            (display_row)
+            (display_column)))
+        (function_area
+          (floating_point_precision_keyword
+            (floating_point_precision
+              (double_floating_precision)))
+          (fixed_decimal_display_keyword))))))

@@ -1,0 +1,39 @@
+==================
+Continued CCSID source stays distinct from display positions
+==================
+
+     A          R SCREEN
+     A            VALUE         10G  B  2  2CCSID(12+
+     A                                        00 *LE-
+     A                                      N 1+
+     A                                        8)
+
+---
+
+(source_file
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name)))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (dbcs_type
+              (dbcs_graphic_type)))
+          (field_usage
+            (both_usage))
+          (display_location
+            (display_row)
+            (display_column)))
+        (function_area
+          (ccsid_keyword
+            (continued_ccsid_number)
+            (explicit_display_length
+              (explicit_display_length_mode)
+              (positive_integer))))))))

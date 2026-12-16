@@ -1,0 +1,46 @@
+===============
+LF comparisons distinguish a field reference and null through a conjunction
+===============
+     A          R LOGICAL                   PFILE(BASE)
+     A          S ORDERQTY                  CMP(GT SHIPPED)
+     A            ACTIVE
+     A                                      COMP(NE *NULL)
+     A          O                           ALL
+---
+
+(source_file
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name))
+      (function_area
+        (physical_file_keyword
+          (identifier))))
+    (selection_clause
+      (select_line
+        (form_type)
+        (select_specification
+          (specification_name))
+        (function_area
+          (comparison_keyword
+            (comparison_operator (greater_than))
+            (comparison_field_reference
+              (identifier)))))
+      (filter_and_clause
+        (filter_and_line
+          (form_type)
+          (filter_and_specification
+            (specification_name)))
+        (keyword_line
+          (form_type)
+          (function_area
+            (comparison_keyword
+              (comparison_operator (not_equal_to))
+              (null_literal))))))
+    (omission_clause
+      (omit_line
+        (form_type)
+        (omit_specification)
+        (function_area
+          (all_remaining_keyword))))))

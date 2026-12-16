@@ -1,0 +1,37 @@
+==================================================
+Shared format and access path have different roles
+==================================================
+
+     A                                      REFACCPTH(APP/PATH)
+     A          R SHAPE                     PFILE(APP/BASE)
+     A                                      FORMAT(APP/LAYOUT)
+
+---
+
+(source_file
+  (keyword_line
+    (form_type)
+    (function_area
+      (reference_access_path_keyword
+        (access_path_file_reference
+          (qualified_name
+            (identifier)
+            (identifier))))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name))
+      (function_area
+        (physical_file_keyword
+          (qualified_name
+            (identifier)
+            (identifier)))))
+    (keyword_line
+      (form_type)
+      (function_area
+        (format_keyword
+          (shared_format_file_reference
+            (qualified_name
+              (identifier)
+              (identifier))))))))

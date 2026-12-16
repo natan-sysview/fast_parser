@@ -1,0 +1,42 @@
+================================================================================
+Continued input codes retain cursor, validation and default control roles
+================================================================================
+     A                                      CHECK(RL+
+     A                                        TB AB)
+     A                                      CHGINPDFT(M-
+     A                                      F)
+     A          R SCREEN
+     A            INPUT         12A  I  1  2CHECK(M10+
+     A                                        F M-
+     A                                      F)
+--------------------------------------------------------------------------------
+
+(source_file
+  file_keyword: (keyword_line
+    (form_type)
+    functions: (function_area
+      (check_keyword
+        option: (cursor_check_option kind: (right_to_left_between_fields))
+        option: (validity_check_option kind: (allow_blank_input)))))
+  file_keyword: (keyword_line
+    (form_type)
+    functions: (function_area
+      (change_input_defaults_keyword
+        control: (input_default_control kind: (mandatory_fill)))))
+  format: (record_format
+    definition: (record_line
+      (form_type)
+      specification: (record_specification name: (specification_name)))
+    entry: (field_definition
+      definition: (field_line
+        (form_type)
+        specification: (field_specification
+          name: (specification_name)
+          length: (field_length value: (absolute_length))
+          type: (data_type kind: (character_code))
+          usage: (field_usage direction: (input_usage))
+          location: (display_location row: (display_row) column: (display_column)))
+        functions: (function_area
+          (check_keyword
+            option: (validity_check_option kind: (modulus_check while_typing: (modulus_10_while_typing)))
+            option: (validity_check_option kind: (mandatory_fill))))))))

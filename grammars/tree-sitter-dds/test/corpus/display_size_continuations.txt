@@ -1,0 +1,24 @@
+================================================================================
+Continued display size declarations preserve the dimension and name roles
+================================================================================
+     A                                      DSPSIZ(2+
+     A                                        4 8-
+     A                                      0 *NO+
+     A                                        RM 27 13-
+     A                                      2 *WIDE)
+     A          R SCREEN                    DSPMOD(*WIDE)
+--------------------------------------------------------------------------------
+
+(source_file
+  file_keyword: (keyword_line
+    (form_type)
+    functions: (function_area
+      (display_size_keyword
+        primary: (explicit_display_size rows: (integer) columns: (integer) name: (custom_display_size))
+        secondary: (explicit_display_size rows: (integer) columns: (integer) name: (custom_display_size)))))
+  format: (record_format
+    definition: (record_line
+      (form_type)
+      specification: (record_specification name: (specification_name))
+      functions: (function_area
+        (display_mode_keyword size: (display_mode_target name: (custom_display_size)))))))
