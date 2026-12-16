@@ -1,0 +1,76 @@
+=================
+Subfile scroll inherits its receiver's display-size selector
+=================
+     A                                      DSPSIZ(*DS3 *DS4)
+     A          R DETAIL                    SFL
+     A          R CONTROL                   SFLCTL(DETAIL) SFLDSP
+     A                                      SFLPAG(5) SFLSIZ(5)
+     A *DS4                                 SFLPAG(10) SFLSIZ(99)
+     A *DS3       TOP            5S 0H
+     A                                      SFLSCROLL
+---
+
+(source_file
+  (keyword_line
+    (form_type)
+    (function_area
+      (display_size_keyword
+        (named_display_size)
+        (named_display_size))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name))
+      (function_area
+        (subfile_switch
+          (subfile_detail_declaration)))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name))
+      (function_area
+        (subfile_control_keyword
+          (identifier))
+        (subfile_switch
+          (subfile_display_records_action))))
+    (keyword_line
+      (form_type)
+      (function_area
+        (subfile_page_keyword
+          (subfile_page_count))
+        (subfile_size_keyword
+          (subfile_capacity_count))))
+    (keyword_line
+      (form_type)
+      (condition
+        (condition_term
+          (display_size_test
+            (display_size_name))))
+      (function_area
+        (subfile_page_keyword
+          (subfile_page_count))
+        (subfile_size_keyword
+          (subfile_capacity_count))))
+    (field_definition
+      (field_line
+        (form_type)
+        (condition
+          (condition_term
+            (display_size_test
+              (display_size_name))))
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (zoned_or_signed_code))
+          (decimal_positions
+            (absolute_scale))
+          (field_usage
+            (hidden_usage))))
+      (keyword_line
+        (form_type)
+        (function_area
+          (subfile_scroll_keyword))))))

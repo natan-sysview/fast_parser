@@ -1,0 +1,68 @@
+=======================================================
+Display clearing and tag reset keep distinct mode nodes
+=======================================================
+
+     A          R ENDREC                    OVERLAY CLRL(*END)
+     A                                      ERASEINP(*ALL) MDTOFF(*ALL)
+     A          R PRESERVE                  OVERLAY CLRL(*NO)
+     A                                      ERASEINP MDTOFF
+     A          R CLEARALL                  CLRL(*ALL)
+     A                                 1  2 'Header'
+
+---
+
+(source_file
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name))
+      (function_area
+        (overlay_display_keyword)
+        (clear_lines_keyword
+          (clear_lines_mode
+            (clear_to_display_end)))))
+    (keyword_line
+      (form_type)
+      (function_area
+        (erase_input_keyword
+          (erase_input_scope
+            (erase_all_unprotected_input)))
+        (modified_data_tag_off_keyword
+          (modified_data_tag_scope
+            (reset_all_input_tags))))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name))
+      (function_area
+        (overlay_display_keyword)
+        (clear_lines_keyword
+          (clear_lines_mode
+            (preserve_display_lines)))))
+    (keyword_line
+      (form_type)
+      (function_area
+        (erase_input_keyword)
+        (modified_data_tag_off_keyword))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name))
+      (function_area
+        (clear_lines_keyword
+          (clear_lines_mode
+            (clear_entire_display)))))
+    (constant_field_definition
+      (constant_field_line
+        (form_type)
+        (constant_field_specification
+          (display_location
+            (display_row)
+            (display_column)))
+        (function_area
+          (implicit_display_default
+            (display_constant_literal
+              (description_segment))))))))

@@ -1,0 +1,110 @@
+==============================================
+DBCS types and continued-entry field arguments
+==============================================
+
+     A                                      IGCCNV(CF24 24)
+     A          R SCREEN
+     A            FIRST         80J  B  1  2CNTFLD(8)
+     A            SECOND        80E  B  3  2
+     A            THIRD         80O  I  4  2
+     A            FOURTH        80G  B  5  2
+     A            LAST          80A  I  6  2
+     A                                      IGCALTTYP
+
+---
+
+(source_file
+  (keyword_line
+    (form_type)
+    (function_area
+      (dbcs_conversion_keyword
+        (command_function_key
+          (command_function_prefix)
+          (response_key_number))
+        (dbcs_prompt_line))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name)))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (dbcs_type
+              (dbcs_only_type)))
+          (field_usage
+            (both_usage))
+          (display_location
+            (display_row)
+            (display_column)))
+        (function_area
+          (continued_entry_field_keyword
+            (continued_entry_width)))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (dbcs_type
+              (dbcs_either_type)))
+          (field_usage
+            (both_usage))
+          (display_location
+            (display_row)
+            (display_column)))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (dbcs_type
+              (dbcs_open_type)))
+          (field_usage
+            (input_usage))
+          (display_location
+            (display_row)
+            (display_column)))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (dbcs_type
+              (dbcs_graphic_type)))
+          (field_usage
+            (both_usage))
+          (display_location
+            (display_row)
+            (display_column)))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (character_code))
+          (field_usage
+            (input_usage))
+          (display_location
+            (display_row)
+            (display_column))))
+      (keyword_line
+        (form_type)
+        (function_area
+          (alternate_dbcs_type_keyword))))))

@@ -1,0 +1,67 @@
+===============
+Defaults retain null, empty string, quoted text and allocation roles
+===============
+     A          R RECORD
+     A            HASNULL        6P 0       DFT(*NULL) ALWNULL
+     A            MAYEMPTY       8A         VARLEN(4)
+     A                                      DFT('')
+     A            ESCAPED        8A         VARLEN(3) DFT('a''b')
+---
+
+(source_file
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name)))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (packed_decimal_type))
+          (decimal_positions
+            (absolute_scale)))
+        (function_area
+          (default_keyword
+            (default_null
+              (null_literal)))
+          (allow_null_keyword))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (character_code)))
+        (function_area
+          (variable_length_keyword
+            (variable_storage_length))))
+      (keyword_line
+        (form_type)
+        (function_area
+          (default_keyword
+            (default_empty_string)))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (character_code)))
+        (function_area
+          (variable_length_keyword
+            (variable_storage_length))
+          (default_keyword
+            (default_text
+              (default_text_literal
+                (description_segment)
+                (description_escaped_quote)
+                (description_segment)))))))))

@@ -1,0 +1,56 @@
+===============
+Continued keyword group keeps one condition and does not absorb the next condition
+===============
+     A          R SCREEN
+     A            ITEM           8A  B  1  2
+     A  12                                  TEXT('A +
+     A                                        B') +
+     A                                      COLOR(RED)
+     A N13                                  DSPATR(HI)
+---
+
+(source_file
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name)))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (character_code))
+          (field_usage
+            (both_usage))
+          (display_location
+            (display_row)
+            (display_column))))
+      (keyword_line
+        (form_type)
+        (condition
+          (condition_term
+            (indicator_test
+              (indicator_number))))
+        (function_area
+          (text_keyword
+            (description_literal
+              (description_segment)
+              (description_strip_continuation)
+              (description_segment)))
+          (color_keyword
+            (display_color (display_red)))))
+      (keyword_line
+        (form_type)
+        (condition
+          (condition_term
+            (indicator_test
+              (negation)
+              (indicator_number))))
+        (function_area
+          (display_attribute_keyword
+            (display_attribute
+              (high_intensity))))))))

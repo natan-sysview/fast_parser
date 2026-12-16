@@ -1,0 +1,17 @@
+================================================================================
+Fixed starting row and program-supplied starting row have different roles
+================================================================================
+     A          R FIXED                     SLNO(2)
+     A          R VARIABLE
+     A                                      SLNO(*VAR)
+--------------------------------------------------------------------------------
+
+(source_file
+  (record_format
+    (record_line (form_type) (record_specification (specification_name))
+      (function_area
+        (starting_line_keyword (fixed_starting_line (starting_line_number))))))
+  (record_format
+    (record_line (form_type) (record_specification (specification_name)))
+    (keyword_line (form_type)
+      (function_area (starting_line_keyword (variable_starting_line))))))

@@ -156,6 +156,86 @@ Console.WriteLine(parser.Version);
 Console.WriteLine(parser.LibraryPath);
 '''
 
+DDS_PROGRAM = r'''using FastParse;
+
+using var parser = new FastParseClient();
+if (parser.LanguageAvailable("dds") || parser.LoadBundledLanguage("dds").Language != "dds" ||
+    !parser.LanguageAvailable("dds"))
+{
+    throw new InvalidOperationException("DDS must load from its extension package");
+}
+
+var options = new ParseOptions
+{
+    Language = "dds",
+    Format = FastParseFormat.Binary,
+    Fields = FastParseField.Rule | FastParseField.Diagnostics | FastParseField.FieldName,
+};
+
+byte[] Check(string name, string source, params string[] rules)
+{
+    var bytes = System.Text.Encoding.UTF8.GetBytes(source);
+    var tree = FastParseMessagePack.Decode(parser.ParseBytes(bytes, options).Data);
+    if (tree.HasErrors != false || tree.ErrorNodeCount != 0 || tree.MissingNodeCount != 0 ||
+        rules.Any(rule => !tree.Nodes.Any(node => node.Rule == rule)))
+    {
+        throw new InvalidOperationException($"{name}: unexpected MessagePack tree or diagnostics");
+    }
+    return bytes;
+}
+
+Check("PF", "00002A          R TESTFMT\n" +
+    "     A            AMOUNT         7P 2       TEXT('Amount')\n" +
+    "     A          K AMOUNT\n",
+    "packed_decimal_type", "description_literal", "key_definition");
+Check("LF", "     A          R RECORD\r\n" +
+    "     A                                      PFILE(BASE OTHER)\r\n" +
+    "     A          S SKU                       COMP(NE 'X')\r\n",
+    "physical_file_keyword", "not_equal_to");
+var display = Check("DSPF", "     A          R SCREEN\r\n" +
+    "     A            ENTRY         10A  I  1  2DSPATR(H-\r\n" +
+    "     A                                      I RI)\r\n",
+    "display_location", "high_intensity", "reverse_image", "continued_display_attribute");
+
+string queryDir = Path.Combine(AppContext.BaseDirectory, "fastparse", "languages", "dds", "queries");
+var captures = parser.QueryBytes(display, File.ReadAllText(Path.Combine(queryDir, "display-attributes.scm")),
+    new QueryOptions
+    {
+        Language = "dds",
+        Format = FastParseFormat.Json,
+        Fields = FastParseField.CaptureName | FastParseField.Text,
+    });
+using var query = captures.JsonDocument();
+var items = query.RootElement.GetProperty("matches").EnumerateArray()
+    .SelectMany(match => match.GetProperty("captures").EnumerateArray()).ToList();
+bool Captured(string name, string value) => items.Any(item =>
+    item.GetProperty("name").GetString() == name && item.GetProperty("text").GetString() == value);
+var physical = "H-\r\n     A                                      I";
+if (!Captured("display_attribute.kind", physical) ||
+    !Captured("display_attribute.continued", physical) ||
+    !Captured("display_attribute.kind", "RI"))
+{
+    throw new InvalidOperationException("DDS did not preserve the continued attribute in QueryBytes");
+}
+
+var invalid = "     A          R SCREEN\n     A            ENTRY         10A  I  1  2DSPATR(BAD)\n"u8.ToArray();
+var diagnostics = parser.ParseBytes(invalid, new ParseOptions
+{
+    Language = "dds",
+    Format = FastParseFormat.Diagnostics,
+});
+using var issues = diagnostics.JsonDocument();
+if (!issues.RootElement.GetProperty("hasErrors").GetBoolean() ||
+    issues.RootElement.TryGetProperty("nodes", out _))
+{
+    throw new InvalidOperationException("DDS diagnostics-only output is incorrect");
+}
+
+Console.WriteLine("FastParser language NuGet smoke OK");
+Console.WriteLine(parser.Version);
+Console.WriteLine(parser.LibraryPath);
+'''
+
 PYTHON_PROGRAM = r'''using FastParse;
 
 using var parser = new FastParseClient();
@@ -740,11 +820,14 @@ def validate_package_layout(language_package: Path, language: str, require_all_r
     if language == "rpg":
         for query in ("references.scm", "highlights.scm"):
             required.add(f"contentFiles/any/any/fastparse/languages/rpg/queries/{query}")
+    if language == "dds":
+        for query in ("dependencies.scm", "display-attributes.scm"):
+            required.add(f"contentFiles/any/any/fastparse/languages/dds/queries/{query}")
     introspection_name = f"contentFiles/any/any/fastparse/languages/{language}/grammar/introspection.json"
     with zipfile.ZipFile(language_package) as zf:
         names = set(zf.namelist())
         descriptor = json.loads(zf.read(introspection_name)) if introspection_name in names else None
-        if language in {"cl", "rpg"}:
+        if language in {"cl", "rpg", "dds"}:
             manifest_name = f"contentFiles/any/any/fastparse/languages/{language}/manifest.json"
             if manifest_name in names:
                 platforms = set(json.loads(zf.read(manifest_name))["platforms"])
@@ -821,6 +904,8 @@ def main() -> int:
             program = CL_PROGRAM
         elif args.language == "rpg":
             program = RPG_PROGRAM
+        elif args.language == "dds":
+            program = DDS_PROGRAM
         elif args.language == "java-frameworks":
             program = JAVA_FRAMEWORKS_PROGRAM
         elif args.language == "javaswing":

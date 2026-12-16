@@ -1,0 +1,29 @@
+================================================================================
+Continued cursor fields keep their source and target roles
+================================================================================
+     A          R SCREEN                    CSRLOC(HEL+
+     A                                        DROW HCOL)
+     A            FIRST          2A  I  1  2FLDCSRPRG(NE-
+     A                                      XT)
+--------------------------------------------------------------------------------
+
+(source_file
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification (specification_name))
+      (function_area
+        (cursor_output_location_keyword
+          (cursor_coordinate_source)
+          (cursor_coordinate_source))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length (absolute_length))
+          (data_type (character_code))
+          (field_usage (input_usage))
+          (display_location (display_row) (display_column)))
+        (function_area
+          (cursor_progression_field_keyword (cursor_progression_target)))))))

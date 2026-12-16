@@ -1,0 +1,67 @@
+==================
+File and record help titles retain literal segments and continuations
+==================
+
+     A                                      HLPPNLGRP(START APP/PANEL)
+     A                                      HLPTITLE('File help')
+     A          R SCREEN
+     A  90                                  HLPTITLE('It''s +
+     A                                        continued-
+     A                                       title')
+     A          H                           HLPARA(*NONE)
+     A                                      HLPPNLGRP(SCREEN APP/PANEL)
+
+---
+
+(source_file
+  (keyword_line
+    (form_type)
+    (function_area
+      (help_panel_group_keyword
+        (help_module_name)
+        (qualified_name
+          (identifier)
+          (identifier)))))
+  (keyword_line
+    (form_type)
+    (function_area
+      (help_title_keyword
+        (help_title_literal
+          (description_segment)))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name)))
+    (keyword_line
+      (form_type)
+      (condition
+        (condition_term
+          (indicator_test
+            (indicator_number))))
+      (function_area
+        (help_title_keyword
+          (help_title_literal
+            (description_segment)
+            (description_escaped_quote)
+            (description_segment)
+            (description_strip_continuation)
+            (description_segment)
+            (description_preserve_continuation)
+            (description_segment)))))
+    (help_definition
+      (help_line
+        (form_type)
+        (help_specification)
+        (function_area
+          (help_area_keyword
+            (help_area_mode
+              (help_no_primary_area)))))
+      (keyword_line
+        (form_type)
+        (function_area
+          (help_panel_group_keyword
+            (help_module_name)
+            (qualified_name
+              (identifier)
+              (identifier))))))))

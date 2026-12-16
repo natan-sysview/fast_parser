@@ -1,0 +1,45 @@
+===============
+Reference shifts retain alphabetic and numeric controls on the defining fields
+===============
+     A          R BASE
+     A            NAME           8A         REFSHIFT(X)
+     A            AMOUNT         5S 0
+     A                                      REFSHIFT(D)
+---
+
+(source_file
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name)))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (character_code)))
+        (function_area
+          (reference_shift_keyword
+            (keyboard_shift
+              (shift_alphabetic_only))))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (zoned_or_signed_code))
+          (decimal_positions
+            (absolute_scale))))
+      (keyword_line
+        (form_type)
+        (function_area
+          (reference_shift_keyword
+            (keyboard_shift
+              (shift_digits_only))))))))

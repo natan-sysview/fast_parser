@@ -1,0 +1,36 @@
+================================================================================
+Border continuation owns its condition and message data owns its terminator
+================================================================================
+     A          R DIALOG
+     A                                      WDWBORDER((*CHAR +
+     A  02                                  '12345678'))
+     A                                      SFLMSGID(ABC0001 LIB/MSGS +
+     A                                      07 &DATA);
+--------------------------------------------------------------------------------
+
+(source_file
+  (record_format
+    (record_line (form_type) (record_specification (specification_name)))
+    (keyword_line
+      (form_type)
+      (function_area
+        (window_border_keyword
+          (window_border_characters
+            (border_value_continuation
+              (border_value_marker)
+              (form_type)
+              (condition (condition_term (indicator_test (indicator_number)))))
+            (border_character_string
+              (window_border_character) (window_border_character)
+              (window_border_character) (window_border_character)
+              (window_border_character) (window_border_character)
+              (window_border_character) (window_border_character))))))
+    (keyword_line
+      (form_type)
+      (function_area
+        (subfile_message_id_keyword
+          (message_identifier (message_prefix) (message_suffix (message_group_code) (message_subtype_code)))
+          (qualified_name (identifier) (identifier))
+          (response_indicator)
+          (message_replacement_field (parameter_field_name))
+          (trailing_semicolon))))))

@@ -1,0 +1,29 @@
+===============
+System/36 MSGID preserves its terminator after a continued message-file operand
+===============
+     A          R SCREEN
+     A            MESSAGE                   MSGID(USR &MSGNBR +
+     A                                      &MSGFILE);
+---
+
+(source_file
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name)))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name))
+        (function_area
+          (message_id_keyword
+            (dynamic_message_id
+              (message_prefix)
+              (field_parameter
+                (parameter_field_name)))
+            (message_file_reference
+              (message_file_field
+                (parameter_field_name)))
+            (trailing_semicolon)))))))

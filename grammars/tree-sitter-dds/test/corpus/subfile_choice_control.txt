@@ -1,0 +1,90 @@
+==================
+Subfile choice status and selection count have different owning records
+==================
+     A          R DETAIL                    SFL
+     A            STATUS         1Y 0H
+     A                                      SFLCHCCTL
+     A            LABEL          8A  O  3  2
+     A          R CONTROL                   SFLCTL(DETAIL) SFLDSP
+     A                                      SFLMLTCHC(*SLTIND &TOTAL)
+     A                                      SFLPAG(5) SFLSIZ(20)
+     A            TOTAL          4Y 0H
+---
+
+(source_file
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name))
+      (function_area
+        (subfile_switch
+          (subfile_detail_declaration))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (display_keyboard_shift))
+          (decimal_positions
+            (absolute_scale))
+          (field_usage
+            (hidden_usage))))
+      (keyword_line
+        (form_type)
+        (function_area
+          (subfile_choice_control_keyword))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (character_code))
+          (field_usage
+            (output_usage))
+          (display_location
+            (display_row)
+            (display_column))))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name))
+      (function_area
+        (subfile_control_keyword
+          (identifier))
+        (subfile_switch
+          (subfile_display_records_action))))
+    (keyword_line
+      (form_type)
+      (function_area
+        (subfile_multiple_choice_keyword
+          (selection_indicator_mode)
+          (subfile_selection_count_receiver
+            (parameter_field_name)))))
+    (keyword_line
+      (form_type)
+      (function_area
+        (subfile_page_keyword
+          (subfile_page_count))
+        (subfile_size_keyword
+          (subfile_capacity_count))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (display_keyboard_shift))
+          (decimal_positions
+            (absolute_scale))
+          (field_usage
+            (hidden_usage)))))))

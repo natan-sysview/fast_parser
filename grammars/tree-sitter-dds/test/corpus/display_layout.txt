@@ -1,0 +1,156 @@
+===============
+Grid geometry retains dimensions per display size
+===============
+     A                                      DSPSIZ(*DS3 *DS4)
+     A          R GRAPH                     GRDRCD
+     A                                      GRDLIN((*POS (*DS3 2 1 80) +
+     A                                         (*DS4 2 1 132)) +
+     A                                         (*TYPE LOWER 3 5) +
+     A                                         (*COLOR &COL) (*LINTYP DBL))
+---
+
+(source_file
+  (keyword_line
+    (form_type)
+    (function_area
+      (display_size_keyword
+        (named_display_size)
+        (named_display_size))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name))
+      (function_area
+        (grid_record_keyword)))
+    (keyword_line
+      (form_type)
+      (function_area
+        (grid_line_keyword
+          (grid_line_positions
+            (grid_line_geometry
+              (named_display_size)
+              (grid_fixed_extent
+                (positive_integer))
+              (grid_fixed_extent
+                (positive_integer))
+              (grid_fixed_extent
+                (positive_integer)))
+            (grid_line_geometry
+              (named_display_size)
+              (grid_fixed_extent
+                (positive_integer))
+              (grid_fixed_extent
+                (positive_integer))
+              (grid_fixed_extent
+                (positive_integer))))
+          (grid_line_type
+            (grid_line_edge)
+            (grid_fixed_extent
+              (positive_integer))
+            (grid_fixed_extent
+              (positive_integer)))
+          (grid_color_clause
+            (field_parameter
+              (parameter_field_name)))
+          (grid_line_style_clause
+            (grid_stroke)))))))
+
+===============
+Menu-bar choice and window reference have different destination roles
+===============
+     A          R PARENT                    MNUBAR(*NOSEPARATOR)
+     A            OPT            2Y 0B  1  2
+     A                                      MNUBARCHC(1 EDIT '>Edit')
+     A          R EDIT                      PULLDOWN(*NOSLTIND)(*RSTCSR)
+     A          R DIALOG                    WINDOW(&Y &X 9 30 *NORSTCSR)
+     A                                      WDWBORDER((*CHAR '+-+||+-+'))
+     A          R INSET                     WINDOW(DIALOG)
+---
+
+(source_file
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name))
+      (function_area
+        (menu_bar_keyword
+          (menu_separator_mode))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (display_keyboard_shift))
+          (decimal_positions
+            (absolute_scale))
+          (field_usage
+            (both_usage))
+          (display_location
+            (display_row)
+            (display_column))))
+      (keyword_line
+        (form_type)
+        (function_area
+          (menu_choice_keyword
+            (choice_number)
+            (identifier)
+            (menu_literal_label
+              (choice_literal_label
+                (choice_mnemonic
+                  (choice_mnemonic_mark)
+                  (choice_mnemonic_character))
+                (choice_label_segment))))))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name))
+      (function_area
+        (pull_down_keyword
+          (pull_down_indicators
+            (selection_indicator_mode))
+          (pull_down_cursor
+            (selection_cursor_mode (restore_cursor_position)))))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name))
+      (function_area
+        (window_keyword
+          (window_definition
+            (window_coordinate_field
+              (parameter_field_name))
+            (window_coordinate_field
+              (parameter_field_name))
+            (window_height)
+            (window_width)
+            (selection_cursor_mode (allow_external_cursor))))))
+    (keyword_line
+      (form_type)
+      (function_area
+        (window_border_keyword
+          (window_border_characters
+            (border_character_string
+              (window_border_character)
+              (window_border_character)
+              (window_border_character)
+              (window_border_character)
+              (window_border_character)
+              (window_border_character)
+              (window_border_character)
+              (window_border_character)))))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name))
+      (function_area
+        (window_keyword
+          (window_reference
+            (record_format_reference)))))))

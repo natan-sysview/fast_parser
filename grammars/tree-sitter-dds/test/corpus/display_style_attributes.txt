@@ -1,0 +1,35 @@
+================================================================================
+Window borders permit an empty style and entry fields expose continued attributes
+================================================================================
+     A          R SCREEN                    WINDOW(*DFT 10 30)
+     A                                      WDWBORDER((*DSPATR))
+     A            ENTRY         10A  I  1  2ENTFLDATR((*DSPA+
+     A                                        TR H-
+     A                                      I UL))
+--------------------------------------------------------------------------------
+
+(source_file
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification (specification_name))
+      (function_area
+        (window_keyword
+          (window_definition (default_position) (window_height) (window_width)))))
+    (keyword_line
+      (form_type)
+      (function_area (window_border_keyword (choice_attributes))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length (absolute_length))
+          (data_type (character_code))
+          (field_usage (input_usage))
+          (display_location (display_row) (display_column)))
+        (function_area
+          (entry_field_attributes_keyword
+            (entry_display_attributes
+              (continued_style_attribute)
+              (entry_display_attribute))))))))

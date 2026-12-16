@@ -1,0 +1,49 @@
+===============
+PRINT captures default, explicit spool and program routes
+===============
+     A                                      PRINT
+     A          R OUTPUT                    PRINT(APP/PRINTER)
+     A          R CALLBACK                  PRINT(*PGM)
+     A          R RESPONSE                  PRINT(12 'User''s +
+     A                                         request')
+---
+
+(source_file
+  (keyword_line
+    (form_type)
+    (function_area
+      (print_keyword
+        (print_default_destination))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name))
+      (function_area
+        (print_keyword
+          (print_file_destination
+            (identifier)
+            (identifier))))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name))
+      (function_area
+        (print_keyword
+          (print_program_mode)))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name))
+      (function_area
+        (print_keyword
+          (print_response_handler
+            (response_indicator)
+            (print_indicator_comment
+              (description_segment)
+              (description_escaped_quote)
+              (description_segment)
+              (description_strip_continuation)
+              (description_segment))))))))

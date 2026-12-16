@@ -1,0 +1,78 @@
+================================================
+Subfile cursor and first record remain separate
+================================================
+
+     A          R DETAIL                    SFL
+     A          R CONTROL                   SFLCTL(DETAIL)
+     A                                      SFLPAG(5) SFLSIZ(20) SFLDSP
+     A            CONTAIN        4S 0H
+     A                                      SFLRCDNBR
+     A            FIRSTREC       4S 0H
+     A                                      SFLRCDNBR(CURSOR *TOP)
+
+---
+
+(source_file
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name))
+      (function_area
+        (subfile_switch
+          (subfile_detail_declaration)))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name))
+      (function_area
+        (subfile_control_keyword
+          (identifier))))
+    (keyword_line
+      (form_type)
+      (function_area
+        (subfile_page_keyword
+          (subfile_page_count))
+        (subfile_size_keyword
+          (subfile_capacity_count))
+        (subfile_switch
+          (subfile_display_records_action))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (zoned_or_signed_code))
+          (decimal_positions
+            (absolute_scale))
+          (field_usage
+            (hidden_usage))))
+      (keyword_line
+        (form_type)
+        (function_area
+          (subfile_record_number_keyword
+            (subfile_page_containing_record)))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (zoned_or_signed_code))
+          (decimal_positions
+            (absolute_scale))
+          (field_usage
+            (hidden_usage))))
+      (keyword_line
+        (form_type)
+        (function_area
+          (subfile_record_number_keyword
+            (subfile_explicit_record_placement
+              (position_subfile_cursor)
+              (position_subfile_top))))))))

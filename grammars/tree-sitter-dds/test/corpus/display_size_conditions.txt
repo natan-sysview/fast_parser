@@ -1,0 +1,71 @@
+===============
+Size conditions distinguish negation from option indicators
+===============
+     A                                      DSPSIZ(24 80 *SMALL 27 132 *WIDE)
+     A N*SMALL                              MSGLOC(26)
+     A          R SCREEN
+     A            FIELD          5A  I  2  2
+     A N*SMALL                         26  4
+     A N02                                  DSPATR(HI)
+---
+
+(source_file
+  (keyword_line
+    (form_type)
+    (function_area
+      (display_size_keyword
+        (explicit_display_size
+          (integer)
+          (integer)
+          (custom_display_size))
+        (explicit_display_size
+          (integer)
+          (integer)
+          (custom_display_size)))))
+  (keyword_line
+    (form_type)
+    (condition
+      (condition_term
+        (display_size_test
+          (display_size_negation)
+          (display_size_name))))
+    (function_area
+      (message_location_keyword
+        (message_display_row))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name)))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (character_code))
+          (field_usage
+            (input_usage))
+          (display_location
+            (display_row)
+            (display_column))))
+      (alternate_display_location
+        (form_type)
+        (display_size_negation)
+        (display_size_name)
+        (display_location
+          (display_row)
+          (display_column)))
+      (keyword_line
+        (form_type)
+        (condition
+          (condition_term
+            (indicator_test
+              (negation)
+              (indicator_number))))
+        (function_area
+          (display_attribute_keyword
+            (display_attribute
+              (high_intensity))))))))

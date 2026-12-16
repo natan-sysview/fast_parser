@@ -1,0 +1,67 @@
+==================
+Continued help and erase targets distinguish record and external file
+==================
+
+     A                                      HELP HLPRCD(FALL+
+     A                                        BACK APP/HELPFILE)
+     A          R SCREEN                    OVERLAY ERASE(OLD+
+     A                                        SCREEN)
+     A          H                           HLPARA(1 1 2 2)
+     A  05                                  HLPRCD(LOC+
+     A                                        ALHELP)
+     A          R OLDSCREEN
+     A          R LOCALHELP
+
+---
+
+(source_file
+  (keyword_line
+    (form_type)
+    (function_area
+      (help_key_keyword)
+      (help_record_keyword
+        (continued_identifier)
+        (qualified_name
+          (identifier)
+          (identifier)))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name))
+      (function_area
+        (overlay_display_keyword)
+        (erase_records_keyword
+          (continued_identifier))))
+    (help_definition
+      (help_line
+        (form_type)
+        (help_specification)
+        (function_area
+          (help_area_keyword
+            (help_rectangle
+              (help_screen_row
+                (positive_integer))
+              (help_screen_column)
+              (help_screen_row
+                (positive_integer))
+              (help_screen_column)))))
+      (keyword_line
+        (form_type)
+        (condition
+          (condition_term
+            (indicator_test
+              (indicator_number))))
+        (function_area
+          (help_record_keyword
+            (continued_identifier))))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name)))))

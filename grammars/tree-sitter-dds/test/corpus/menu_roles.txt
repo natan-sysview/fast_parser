@@ -1,0 +1,84 @@
+=======================================
+Menu declarations and display variants
+=======================================
+
+     A          R TOP                           MNUBAR MNUBARDSP
+     A            MENUOPT        2Y 0I  1  2
+     A                                      MNUBARCHC(1 EDIT &CAP &RET)
+     A                                      MNUBARCHC(2 EDIT 'Edit')
+     A          R EDIT                          PULLDOWN(*NOSLTIND)(*RSTCSR)
+     A          R SCREEN                        MNUBARDSP(TOP &PICK +
+     A                                      &ENTRY)
+
+---
+
+(source_file
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name))
+      (function_area
+        (menu_bar_keyword)
+        (menu_display_keyword
+          (local_menu_display))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (display_keyboard_shift))
+          (decimal_positions
+            (absolute_scale))
+          (field_usage
+            (input_usage))
+          (display_location
+            (display_row)
+            (display_column))))
+      (keyword_line
+        (form_type)
+        (function_area
+          (menu_choice_keyword
+            (choice_number)
+            (identifier)
+            (menu_dynamic_label
+              (field_parameter
+                (parameter_field_name)))
+            (field_parameter
+              (parameter_field_name)))))
+      (keyword_line
+        (form_type)
+        (function_area
+          (menu_choice_keyword
+            (choice_number)
+            (identifier)
+            (menu_literal_label
+              (choice_literal_label
+                (choice_label_segment))))))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name))
+      (function_area
+        (pull_down_keyword
+          (pull_down_indicators
+            (selection_indicator_mode))
+          (pull_down_cursor
+            (selection_cursor_mode (restore_cursor_position)))))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name))
+      (function_area
+        (menu_display_keyword
+          (referenced_menu_display
+            (identifier)
+            (field_parameter
+              (parameter_field_name))
+            (field_parameter
+              (parameter_field_name))))))))

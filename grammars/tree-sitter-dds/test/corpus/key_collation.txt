@@ -1,0 +1,86 @@
+=========================================================
+Key collation tables and data translation remain separate
+=========================================================
+
+     A                                      ALTSEQ(APP/WEIGHTS)
+     A          R VIEW                      PFILE(APP/BASE)
+     A            CODE            A  I
+     A                                      TRNTBL(APP/CONVERT)
+     A            AMOUNT         8S 0I
+     A          K CODE                      ZONE NOALTSEQ
+     A          K AMOUNT
+     A                                      SIGNED
+
+---
+
+(source_file
+  (keyword_line
+    (form_type)
+    (function_area
+      (alternate_collation_keyword
+        (collation_table_reference
+          (qualified_name
+            (identifier)
+            (identifier))))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name))
+      (function_area
+        (physical_file_keyword
+          (qualified_name
+            (identifier)
+            (identifier)))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (data_type
+            (character_code))
+          (field_usage
+            (input_usage))))
+      (keyword_line
+        (form_type)
+        (function_area
+          (translation_table_keyword
+            (translation_table_reference
+              (qualified_name
+                (identifier)
+                (identifier)))))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (zoned_or_signed_code))
+          (decimal_positions
+            (absolute_scale))
+          (field_usage
+            (input_usage)))))
+    (key_definition
+      (key_line
+        (form_type)
+        (key_specification
+          (specification_name))
+        (function_area
+          (key_order_keyword
+            (key_sort_portion
+              (key_zone_bits)))
+          (key_order_keyword
+            (key_collation_override)))))
+    (key_definition
+      (key_line
+        (form_type)
+        (key_specification
+          (specification_name)))
+      (keyword_line
+        (form_type)
+        (function_area
+          (key_order_keyword
+            (key_sign_mode
+              (key_signed_value))))))))

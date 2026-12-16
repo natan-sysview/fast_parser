@@ -1,0 +1,116 @@
+===============
+Two OR guards attach to their field rather than the previous field
+===============
+     A          R SCREEN
+     A            BEFORE         4A  O  4  2
+     A  11
+     AO 12
+     AO 13        AFTER          4A  O  4  9DSPATR(RI)
+---
+
+(source_file
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name)))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (character_code))
+          (field_usage
+            (output_usage))
+          (display_location
+            (display_row)
+            (display_column)))))
+    (field_definition
+      (field_line
+        (condition_prefix
+          (condition_line
+            (form_type)
+            (condition
+              (condition_term
+                (indicator_test
+                  (indicator_number)))))
+          (condition_line
+            (form_type)
+            (condition
+              (or_connector)
+              (condition_term
+                (indicator_test
+                  (indicator_number))))))
+        (form_type)
+        (condition
+          (or_connector)
+          (condition_term
+            (indicator_test
+              (indicator_number))))
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (character_code))
+          (field_usage
+            (output_usage))
+          (display_location
+            (display_row)
+            (display_column)))
+        (function_area
+          (display_attribute_keyword
+            (display_attribute
+              (reverse_image))))))))
+
+===============
+One guard affects an attribute on a continuation
+===============
+     A          R SCREEN
+     A            FIELD1         4A  O  4  2
+     A N05
+     AO 06                                  DSPATR(HI)
+---
+
+(source_file
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name)))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (character_code))
+          (field_usage
+            (output_usage))
+          (display_location
+            (display_row)
+            (display_column))))
+      (keyword_line
+        (condition_prefix
+          (condition_line
+            (form_type)
+            (condition
+              (condition_term
+                (indicator_test
+                  (negation)
+                  (indicator_number))))))
+        (form_type)
+        (condition
+          (or_connector)
+          (condition_term
+            (indicator_test
+              (indicator_number))))
+        (function_area
+          (display_attribute_keyword
+            (display_attribute
+              (high_intensity))))))))

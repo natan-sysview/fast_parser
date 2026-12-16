@@ -1,0 +1,56 @@
+===============
+Database field codes retain storage kind and signed reference adjustments
+===============
+     A                                      REF(BASE)
+     A          R HEADER
+     A            BINARY         45  B
+     A            AMOUNT    R   +2P-1
+     A            CREDIT    R   -2S+1
+---
+
+(source_file
+  (keyword_line
+    (form_type)
+    (function_area
+      (reference_keyword
+        (identifier))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name)))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (binary_character_type))
+          (field_usage
+            (both_usage)))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (reference_flag)
+          (field_length
+            (length_increase))
+          (data_type
+            (packed_decimal_type))
+          (decimal_positions
+            (scale_decrease)))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (reference_flag)
+          (field_length
+            (length_decrease))
+          (data_type
+            (zoned_or_signed_code))
+          (decimal_positions
+            (scale_increase)))))))

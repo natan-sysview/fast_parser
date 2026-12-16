@@ -58,6 +58,10 @@ IBM i ILE RPG is packaged as an independent extension. See
 [RPG for FastParse](extensions/rpg/README.md) for RPGLE and COPYILE support,
 NuGet installation, and the supported platforms.
 
+IBM i Data Description Specifications are available as an optional extension
+candidate. See [DDS for FastParse](extensions/dds/README.md) for PF, LF and
+DSPF coverage and installation.
+
 ## Quick Start
 
 Build the native library:

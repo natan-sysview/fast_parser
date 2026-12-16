@@ -1,0 +1,27 @@
+================================================================================
+Explicit AND and OR are separate condition connectors
+================================================================================
+     A          R SCREEN
+     A  22
+     AAN23
+     AO 24
+     AA 25                                  DSPATR(HI)
+--------------------------------------------------------------------------------
+
+(source_file
+  (record_format
+    (record_line (form_type) (record_specification (specification_name)))
+    (keyword_line
+      (condition_prefix
+        (condition_line
+          (form_type)
+          (condition (condition_term (indicator_test (indicator_number)))))
+        (condition_line
+          (form_type)
+          (condition (and_connector) (condition_term (indicator_test (negation) (indicator_number)))))
+        (condition_line
+          (form_type)
+          (condition (or_connector) (condition_term (indicator_test (indicator_number))))))
+      (form_type)
+      (condition (and_connector) (condition_term (indicator_test (indicator_number))))
+      (function_area (display_attribute_keyword (display_attribute (high_intensity)))))))

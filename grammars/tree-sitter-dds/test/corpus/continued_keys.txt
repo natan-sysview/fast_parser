@@ -1,0 +1,24 @@
+================================================================================
+Continued function key keeps family, number and parameter boundary
+================================================================================
+     A                                      IGCCNV(C+
+     A                                        F-
+     A                                      2+
+     A                                        4 24)
+     A          R DISPLAY
+--------------------------------------------------------------------------------
+
+(source_file
+  (keyword_line
+    (form_type)
+    (function_area
+      (dbcs_conversion_keyword
+        (command_function_key
+          (command_function_prefix)
+          (command_key_continuation)
+          (continued_response_key_number))
+        (dbcs_prompt_line))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification (specification_name)))))

@@ -1,0 +1,28 @@
+==================
+An alias continued across rows keeps its physical span and field owner
+==================
+
+     A          R REC
+     A            CODE           8A         ALIAS(CUSTOMER_+
+     A                                        CODE)
+
+---
+
+(source_file
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name)))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (character_code)))
+        (function_area
+          (alias_keyword
+            (continued_alternative_field_name)))))))

@@ -1,0 +1,41 @@
+================================================================================
+Direct box position and separated line clauses preserve their argument roles
+================================================================================
+     A          R DRAW                      GRDRCD
+     A                                      GRDBOX(*POS (2 5 10 7+
+     A                                        0) (*TYPE PLAIN))
+     A                                      GRDLIN((*POS (8 1 13)); +
+     A                                        (*TYPE LOWER 3 6))
+--------------------------------------------------------------------------------
+
+(source_file
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification (specification_name))
+      (function_area (grid_record_keyword)))
+    (keyword_line
+      (form_type)
+      (function_area
+        (grid_box_keyword
+          (grid_box_positions
+            (grid_direct_position)
+            (grid_box_geometry
+              (grid_fixed_extent (positive_integer))
+              (grid_fixed_extent (positive_integer))
+              (grid_fixed_extent (positive_integer))
+              (grid_fixed_extent (continued_positive_integer))))
+          (grid_box_type (grid_box_kind)))))
+    (keyword_line
+      (form_type)
+      (function_area
+        (grid_line_keyword
+          (grid_line_positions
+            (grid_line_geometry
+              (grid_fixed_extent (positive_integer))
+              (grid_fixed_extent (positive_integer))
+              (grid_fixed_extent (positive_integer))))
+          (grid_clause_separator)
+          (grid_line_type (grid_line_edge)
+            (grid_fixed_extent (positive_integer))
+            (grid_fixed_extent (positive_integer))))))))

@@ -1,0 +1,92 @@
+==================
+Vertical subfile geometry uses typed field positions within the controller window
+==================
+     A          R ROWS                      SFL
+     A            ITEM           8A  O  4  2
+     A            COUNT          5Y 2B  5 10
+     A          R CTL                       SFLCTL(ROWS) SFLDSP
+     A                                      WINDOW(*DFT 13 25 *NOMSGLIN)
+     A                                      SFLPAG(5) SFLSIZ(20)
+     A  03                             3  3 'Title'
+---
+
+(source_file
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name))
+      (function_area
+        (subfile_switch
+          (subfile_detail_declaration))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (character_code))
+          (field_usage
+            (output_usage))
+          (display_location
+            (display_row)
+            (display_column)))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (display_keyboard_shift))
+          (decimal_positions
+            (absolute_scale))
+          (field_usage
+            (both_usage))
+          (display_location
+            (display_row)
+            (display_column))))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name))
+      (function_area
+        (subfile_control_keyword
+          (identifier))
+        (subfile_switch
+          (subfile_display_records_action))))
+    (keyword_line
+      (form_type)
+      (function_area
+        (window_keyword
+          (window_definition
+            (default_position)
+            (window_height)
+            (window_width)
+            (window_message_line (display_message_line))))))
+    (keyword_line
+      (form_type)
+      (function_area
+        (subfile_page_keyword
+          (subfile_page_count))
+        (subfile_size_keyword
+          (subfile_capacity_count))))
+    (constant_field_definition
+      (constant_field_line
+        (form_type)
+        (condition
+          (condition_term
+            (indicator_test
+              (indicator_number))))
+        (constant_field_specification
+          (display_location
+            (display_row)
+            (display_column)))
+        (function_area
+          (implicit_display_default
+            (display_constant_literal
+              (description_segment))))))))

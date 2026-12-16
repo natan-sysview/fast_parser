@@ -1,0 +1,44 @@
+================================================================================
+Adjacent NONE slots preserve the position of the later key field
+================================================================================
+     A          R HEADER                    PFILE(BASE)
+     A          K ID
+     A          R DETAIL                    PFILE(OTHER)
+     A          K ID
+     A          K *NONE
+     A          K *NONE
+     A          K ITEM                      DESCEND
+--------------------------------------------------------------------------------
+
+(source_file
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification (specification_name))
+      (function_area (physical_file_keyword (identifier))))
+    (key_definition
+      (key_line
+        (form_type)
+        (key_specification (specification_name)))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification (specification_name))
+      (function_area (physical_file_keyword (identifier))))
+    (key_definition
+      (key_line
+        (form_type)
+        (key_specification (specification_name))))
+    (key_definition
+      (key_line
+        (form_type)
+        (key_specification (no_key_field))))
+    (key_definition
+      (key_line
+        (form_type)
+        (key_specification (no_key_field))))
+    (key_definition
+      (key_line
+        (form_type)
+        (key_specification (specification_name))
+        (function_area (key_order_keyword (key_sort_direction)))))))

@@ -1,0 +1,32 @@
+================================================================================
+Continued numeric parts retain whole digits, fraction and exponent
+================================================================================
+     A          R RECORD
+     A            AMOUNT                    DFT(-12+
+     A                                        34.+
+     A                                        05E-+
+     A                                        2)
+--------------------------------------------------------------------------------
+
+(source_file
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification (specification_name)))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification (specification_name))
+        (function_area
+          (default_keyword
+            (default_number
+              (float_literal
+                (numeric_sign)
+                (whole_digits (continued_numeric_digits))
+                (numeric_decimal_separator)
+                (numeric_component_continuation)
+                (fraction_digits)
+                (numeric_exponent
+                  (numeric_sign)
+                  (numeric_component_continuation)
+                  (exponent_digits))))))))))

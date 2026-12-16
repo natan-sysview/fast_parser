@@ -1,0 +1,65 @@
+===============
+Join specification keeps explicit slots and ordered key pairs through continuations
+===============
+     A          R LOGICAL                   JFILE(ACCT ACCT)
+     A          J
+     A                                      JOIN(1 2)
+     A                                      JFLD(ID ID)
+     A                                      JDUPSEQ(ZIP *DESCEND)
+     A            NAME                      JREF(1)
+     A            OTHER                     RENAME(NAME) JREF(2)
+---
+
+(source_file
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name))
+      (function_area
+        (join_file_keyword
+          (identifier)
+          (identifier))))
+    (join_definition
+      (join_line
+        (form_type)
+        (join_specification))
+      (keyword_line
+        (form_type)
+        (function_area
+          (join_sources_keyword
+            (relative_file_number)
+            (relative_file_number))))
+      (keyword_line
+        (form_type)
+        (function_area
+          (join_pair_keyword
+            (join_from_field
+              (identifier))
+            (join_to_field
+              (identifier)))))
+      (keyword_line
+        (form_type)
+        (function_area
+          (join_duplicate_order_keyword
+            (identifier)
+            (join_duplicate_order)))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name))
+        (function_area
+          (join_reference_keyword
+            (relative_file_number)))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name))
+        (function_area
+          (rename_keyword
+            (renamed_physical_field
+              (identifier)))
+          (join_reference_keyword
+            (relative_file_number)))))))

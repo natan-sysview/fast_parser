@@ -1,0 +1,106 @@
+===============
+Edit code classes and literal edit word symbols remain distinct
+===============
+     A          R SCREEN
+     A            AMOUNT         7Y 2B  2  2EDTCDE(J $)
+     A            TOTAL          7Y 2B  3  2EDTWRD('$   0.  &CR')
+     A            DATE           8Y 0B  4  2EDTCDE(Y)
+     A            CUSTOM         6Y 0B  5  2EDTCDE(7)
+---
+
+(source_file
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name)))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (display_keyboard_shift))
+          (decimal_positions
+            (absolute_scale))
+          (field_usage
+            (both_usage))
+          (display_location
+            (display_row)
+            (display_column)))
+        (function_area
+          (edit_code_keyword
+            (edit_code
+              (numeric_edit_code
+                (trailing_minus
+                  (grouped_show_zero))))
+            (currency_symbol)))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (display_keyboard_shift))
+          (decimal_positions
+            (absolute_scale))
+          (field_usage
+            (both_usage))
+          (display_location
+            (display_row)
+            (display_column)))
+        (function_area
+          (edit_word_keyword
+            (edit_word_pattern
+              (edit_word_text)
+              (edit_word_digit_slots)
+              (edit_word_zero)
+              (edit_word_punctuation (edit_word_dot))
+              (edit_word_digit_slots)
+              (edit_word_inserted_blanks)
+              (edit_word_text))))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (display_keyboard_shift))
+          (decimal_positions
+            (absolute_scale))
+          (field_usage
+            (both_usage))
+          (display_location
+            (display_row)
+            (display_column)))
+        (function_area
+          (edit_code_keyword
+            (edit_code
+              (special_edit_code
+                (date_separator_edit)))))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (display_keyboard_shift))
+          (decimal_positions
+            (absolute_scale))
+          (field_usage
+            (both_usage))
+          (display_location
+            (display_row)
+            (display_column)))
+        (function_area
+          (edit_code_keyword
+            (edit_code
+              (user_defined_edit_code))))))))

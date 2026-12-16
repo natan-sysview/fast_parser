@@ -1,0 +1,57 @@
+===============
+Display attributes distinguish runtime fields from codes and preserve edit-mask runs
+===============
+     A          R SCREEN
+     A            AMOUNT        10A  I  1  2EDTMSK('  &&-
+     A                                       &&  ')
+     A                                      DSPATR(&ATTR);
+     A            ATTR           1A  P
+---
+
+(source_file
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name)))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (character_code))
+          (field_usage
+            (input_usage))
+          (display_location
+            (display_row)
+            (display_column)))
+        (function_area
+          (edit_mask_keyword
+            (edit_mask
+              (editable_mask_run)
+              (protected_mask_run)
+              (mask_continuation)
+              (editable_mask_run)
+              (protected_mask_run)
+              (editable_mask_run)))))
+      (keyword_line
+        (form_type)
+        (function_area
+          (display_attribute_keyword
+            (field_parameter
+              (parameter_field_name))
+            (trailing_semicolon)))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (character_code))
+          (field_usage
+            (program_to_system_usage)))))))

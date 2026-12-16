@@ -1,0 +1,29 @@
+================================================================================
+Standalone and nested display colors preserve typed values and a split spelling
+================================================================================
+     A          R RECORD                    WINDOW(*DFT 8 25)
+     A                                      WDWTITLE((*COLOR G+
+     A                                        RN) *TOP)
+     A            FIELD                     COLOR(RED)
+--------------------------------------------------------------------------------
+
+(source_file
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification (specification_name))
+      (function_area
+        (window_keyword
+          (window_definition (default_position) (window_height) (window_width)))))
+    (keyword_line
+      (form_type)
+      (function_area
+        (window_title_keyword
+          (window_title_color
+            (display_color (display_green (continued_color_code))))
+          (window_title_edge))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification (specification_name))
+        (function_area (color_keyword (display_color (display_red))))))))

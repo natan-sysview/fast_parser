@@ -1,0 +1,72 @@
+===============
+Input events preserve physical trigger, action and response roles
+===============
+     A                                      ALTPAGEUP(CF07)
+     A          R SCREEN                    MOUBTN(*U+
+     A                                        LP *UM-
+     A                                      P E1+
+     A                                        5 *NO-
+     A                                      QUEUE)
+     A                                      MOUBTN(*ULR EN+
+     A                                        TER)
+     A                                      VLDCMDKEY(10 'Any key')
+     A                                      INDTXT(22 'Example')
+     A                                      SETOFF(22)
+---
+
+(source_file
+  (keyword_line
+    (form_type)
+    (function_area
+      (alternative_page_key_keyword
+        (alternative_page_direction
+          (page_up_action))
+        (command_function_key
+          (command_function_prefix)
+          (response_key_number)))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name))
+      (function_area
+        (mouse_button_keyword
+          (pointer_event
+            (pointer_unshifted)
+            (pointer_left_button)
+            (pointer_press))
+          (pointer_event
+            (pointer_unshifted)
+            (pointer_middle_button)
+            (pointer_press))
+          (pointer_event_id
+            (pointer_event_number))
+          (pointer_queue_mode (pointer_queue_disabled)))))
+    (keyword_line
+      (form_type)
+      (function_area
+        (mouse_button_keyword
+          (pointer_event
+            (pointer_unshifted)
+            (pointer_left_button)
+            (pointer_release))
+          (special_command_key (enter_key_action)))))
+    (keyword_line
+      (form_type)
+      (function_area
+        (valid_command_key_keyword
+          (response_indicator)
+          (response_indicator_comment
+            (description_segment)))))
+    (keyword_line
+      (form_type)
+      (function_area
+        (indicator_text_keyword
+          (indicator_reference)
+          (indicator_documentation_literal
+            (description_segment)))))
+    (keyword_line
+      (form_type)
+      (function_area
+        (set_indicator_off_keyword
+          (response_indicator))))))

@@ -1,0 +1,157 @@
+===============
+Alternate field locations do not create new constants
+===============
+     A                                      DSPSIZ(*DS3 *DS4)
+     A          R SCREEN
+     A            ID            10A  I 23  2'Default'
+     A *DS4                            26  2
+     A                                 23 20'Title'
+     A                                 26 20
+     A                                 23 35DFT('Other')
+---
+
+(source_file
+  (keyword_line
+    (form_type)
+    (function_area
+      (display_size_keyword
+        (named_display_size)
+        (named_display_size))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name)))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (character_code))
+          (field_usage
+            (input_usage))
+          (display_location
+            (display_row)
+            (display_column)))
+        (function_area
+          (implicit_display_default
+            (display_constant_literal
+              (description_segment)))))
+      (alternate_display_location
+        (form_type)
+        (display_size_name)
+        (display_location
+          (display_row)
+          (display_column))))
+    (constant_field_definition
+      (constant_field_line
+        (form_type)
+        (constant_field_specification
+          (display_location
+            (display_row)
+            (display_column)))
+        (function_area
+          (implicit_display_default
+            (display_constant_literal
+              (description_segment)))))
+      (alternate_display_location
+        (form_type)
+        (display_location
+          (display_row)
+          (display_column))))
+    (constant_field_definition
+      (constant_field_line
+        (form_type)
+        (constant_field_specification
+          (display_location
+            (display_row)
+            (display_column)))
+        (function_area
+          (default_keyword
+            (default_text
+              (default_text_literal
+                (description_segment)))))))))
+
+===============
+An unlabeled coordinate entry owns the following default literal
+===============
+     A                                      DSPSIZ(*DS3 *DS4)
+     A          R SCREEN
+     A            ID            10A  I 23  2'Default'
+     A *DS4                            26  2
+     A                                 23 20
+     A* Constant source follows
+     A                                      DFT('Title')
+     A                                 23 35
+     A                                      'Other'
+---
+
+(source_file
+  (keyword_line
+    (form_type)
+    (function_area
+      (display_size_keyword
+        (named_display_size)
+        (named_display_size))))
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name)))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (character_code))
+          (field_usage
+            (input_usage))
+          (display_location
+            (display_row)
+            (display_column)))
+        (function_area
+          (implicit_display_default
+            (display_constant_literal
+              (description_segment)))))
+      (alternate_display_location
+        (form_type)
+        (display_size_name)
+        (display_location
+          (display_row)
+          (display_column))))
+    (constant_field_definition
+      (constant_field_line
+        (form_type)
+        (constant_field_specification
+          (display_location
+            (display_row)
+            (display_column))))
+      (comment_line
+        (form_type)
+        (comment))
+      (keyword_line
+        (form_type)
+        (function_area
+          (default_keyword
+            (default_text
+              (default_text_literal
+                (description_segment)))))))
+    (constant_field_definition
+      (constant_field_line
+        (form_type)
+        (constant_field_specification
+          (display_location
+            (display_row)
+            (display_column))))
+      (keyword_line
+        (form_type)
+        (function_area
+          (implicit_display_default
+            (display_constant_literal
+              (description_segment))))))))

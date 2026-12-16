@@ -1,0 +1,32 @@
+================================================================================
+Split comparisons preserve their logical relation and operand roles
+================================================================================
+     A          R RECORD                    PFILE(BASE)
+     A            FIELD1                    COMP(N+
+     A                                        L -2)
+     A          S FIELD1                    CMP(E-
+     A                                      Q *NULL)
+--------------------------------------------------------------------------------
+
+(source_file
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification (specification_name))
+      (function_area (physical_file_keyword (identifier))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification (specification_name))
+        (function_area
+          (comparison_keyword
+            (comparison_operator (greater_than_or_equal (continued_comparison_code)))
+            (integer (numeric_sign) (whole_digits))))))
+    (selection_clause
+      (select_line
+        (form_type)
+        (select_specification (specification_name))
+        (function_area
+          (comparison_keyword
+            (comparison_operator (equal_to (continued_comparison_code)))
+            (null_literal)))))))

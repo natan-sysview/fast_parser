@@ -1,0 +1,77 @@
+==================
+Initial output keeps its owner and literal separate from other display defaults
+==================
+
+     A          R SCREEN
+     A            INPUT         12A  I  2  2DFT('Repeat')
+     A            BOTH          20A  B  3  2
+     A  05                                  DFTVAL('It''s +
+     A                                        initialized')
+     A                                  4  2'Constant'
+
+---
+
+(source_file
+  (record_format
+    (record_line
+      (form_type)
+      (record_specification
+        (specification_name)))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (character_code))
+          (field_usage
+            (input_usage))
+          (display_location
+            (display_row)
+            (display_column)))
+        (function_area
+          (default_keyword
+            (default_text
+              (default_text_literal
+                (description_segment)))))))
+    (field_definition
+      (field_line
+        (form_type)
+        (field_specification
+          (specification_name)
+          (field_length
+            (absolute_length))
+          (data_type
+            (character_code))
+          (field_usage
+            (both_usage))
+          (display_location
+            (display_row)
+            (display_column))))
+      (keyword_line
+        (form_type)
+        (condition
+          (condition_term
+            (indicator_test
+              (indicator_number))))
+        (function_area
+          (initial_output_keyword
+            (initial_output_literal
+              (description_segment)
+              (description_escaped_quote)
+              (description_segment)
+              (description_strip_continuation)
+              (description_segment))))))
+    (constant_field_definition
+      (constant_field_line
+        (form_type)
+        (constant_field_specification
+          (display_location
+            (display_row)
+            (display_column)))
+        (function_area
+          (implicit_display_default
+            (display_constant_literal
+              (description_segment))))))))
