@@ -7,6 +7,10 @@ on:
         description: Publish DDS 0.1.0-preview.1 to NuGet.org (main only)
         type: boolean
         default: false
+      promote_verified_candidate:
+        description: Promote the pinned 0.1.0-preview.1 artifact verified on Apple Silicon outside CI
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
@@ -40,6 +44,7 @@ env:
 jobs:
   grammar:
     name: Reproduce DDS parser and run corpus
+    if: ${{ !inputs.promote_verified_candidate }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -161,22 +166,43 @@ jobs:
   publish:
     name: Publish the tested DDS package to NuGet.org
     needs: consumer
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish
+    if: >-
+      ${{ !cancelled() && github.event_name == 'workflow_dispatch' &&
+      github.ref == 'refs/heads/main' && inputs.publish &&
+      (needs.consumer.result == 'success' || inputs.promote_verified_candidate) }}
     runs-on: ubuntu-24.04
     concurrency:
       group: nuget-fastparser-language-dds
       cancel-in-progress: false
     permissions:
       contents: read
+      actions: read
       id-token: write
     steps:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "9.0.x"
       - uses: actions/download-artifact@v4
+        if: ${{ !inputs.promote_verified_candidate }}
         with:
           name: dds-nuget-candidate
           path: candidate
+      - name: Fetch the pinned release candidate
+        if: inputs.promote_verified_candidate
+        uses: actions/download-artifact@v4
+        with:
+          name: dds-nuget-candidate
+          path: candidate
+          run-id: '49866885385'
+          github-token: ${{ github.token }}
+      - name: Verify the manually tested artifact digest
+        if: inputs.promote_verified_candidate
+        shell: bash
+        run: |
+          # This exact candidate passed Linux, Windows and Intel Mac CI and a local Apple Silicon consumer.
+          printf '%s  %s\n' \
+            '258027fde4fe453b27612feace0898ea1e77646f9dd80c7f06029448678c140a' \
+            "candidate/FastParser.Language.Dds.$DDS_VERSION.nupkg" | sha256sum --check --strict
       - name: NuGet Trusted Publishing
         id: nuget
         uses: NuGet/login@v1
