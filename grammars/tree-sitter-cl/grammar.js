@@ -57,7 +57,10 @@ const monitorTail = $ => seq(
   repeat($._named_monitor_option),
 );
 const decimal = String.raw`(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[Ee][+-]?[0-9]+)?`;
-const continuedVariable = /&[A-Za-z0-9_#$@.]+(?:\+[ \t]*\r?\n[ \t]*[A-Za-z0-9_#$@.]+|-[ \t]*\r?\n[A-Za-z0-9_#$@.]+)+/;
+// Preserve the observed national letter in decoded CL variable names.
+const variableCharacters = String.raw`[A-Za-z0-9_#$@.\u00D1\u00F1]+`;
+const variable = new RegExp(`&${variableCharacters}`);
+const continuedVariable = new RegExp(String.raw`&${variableCharacters}(?:\+[ \t]*\r?\n[ \t]*${variableCharacters}|-[ \t]*\r?\n${variableCharacters})+`);
 const concatenationOperator = () => choice('||', '|>', '|<', '!!', '!>', '!<', ...['*CAT', '*BCAT', '*TCAT'].map(keyword));
 const binaryOperator = ($, priority, operator, operand) => prec.left(priority, seq(
   field('left', operand), field('operator', alias(operator, $.operator)), field('right', operand),
@@ -1074,7 +1077,7 @@ module.exports = grammar({
       field('separator', alias(token.immediate('/'), '/')),
       field('object', choice(
         alias(token.immediate(/[A-Za-z0-9_#$@.]+\*?/), $.name),
-        alias(token.immediate(/&[A-Za-z0-9_#$@.]+/), $.variable),
+        alias(token.immediate(variable), $.variable),
         alias(token.immediate(/\*[A-Za-z0-9_#$@.]+/), $.special_value),
         alias(token.immediate(/'(?:[^'\r\n]|'')*'/), $.string),
       )),
@@ -1107,7 +1110,7 @@ module.exports = grammar({
       optional(field('characters', choice($.variable, $.string, $.hex_string))), ')'),
     number: _ => new RegExp('[+-]?' + decimal),
     name: _ => /[A-Za-z_#$@][A-Za-z0-9_#$@.]*\*?|[0-9]+[A-Za-z_#$@][A-Za-z0-9_#$@.]*/,
-    variable: _ => /&[A-Za-z0-9_#$@.]+/,
+    variable: _ => variable,
     continued_variable: _ => continuedVariable,
     special_value: _ => /\*[A-Za-z0-9_#$@.]+/,
     string: _ => token(/'(?:[^'\r\n]|''|[+-][ \t]*\r?\n)*'/),

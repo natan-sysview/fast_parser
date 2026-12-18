@@ -1,0 +1,91 @@
+==================
+National characters in positional program parameters
+==================
+
+PGM (&SEÑAL &LIMITE)
+ENDPGM
+
+---
+
+(source_file
+  (program
+    (program_start parameters: (program_parameters variable: (variable) variable: (variable)))
+    (program_end)))
+
+==================
+National characters in named program parameters
+==================
+
+PGM PARM(&peña &Ñ1)
+ENDPGM
+
+---
+
+(source_file
+  (program
+    (program_start parameters: (program_parameters variable: (variable) variable: (variable)))
+    (program_end)))
+
+==================
+National characters in positional and named declarations
+==================
+
+DCL &SEÑAL *DEC (4 0)
+DCL VAR(&peña) TYPE(*CHAR) LEN(4) VALUE('PEÑA')
+
+---
+
+(source_file
+  (command
+    (variable_declaration name: (name) variable: (variable) type: (special_value)
+      length: (declaration_length size: (number) scale: (number))))
+  (command
+    (variable_declaration name: (name) variable: (variable) type: (special_value)
+      length: (declaration_length size: (number)) initial: (string))))
+
+==================
+National variables in qualified objects and continued operands
+==================
+
+CALL PGM(QTEMP/&SEÑAL)
+CHGVAR &SEÑAL %SUBSTRING(&SEÑ-
+AL 1 4)
+CHGVAR &peña %SUBSTRING(&pe+
+  ña 1 4)
+
+---
+
+(source_file
+  (command
+    (program_call name: (name)
+      target: (qualified_name qualifier: (name) object: (variable))))
+  (command
+    (assignment name: (name) target: (variable)
+      value: (builtin_function name: (builtin_name)
+        arguments: (substring_arguments input: (continued_variable) start: (number) length: (number)))))
+  (command
+    (assignment name: (name) target: (variable)
+      value: (builtin_function name: (builtin_name)
+        arguments: (substring_arguments input: (continued_variable) start: (number) length: (number))))))
+
+==================
+National spelling does not turn a bare name into a declaration variable
+:error
+==================
+
+DCL VAR(SEÑAL) TYPE(*CHAR)
+
+---
+
+(ERROR)
+
+==================
+Unrelated Unicode does not become a variable character
+:error
+==================
+
+DCL VAR(&PE☃A) TYPE(*CHAR)
+
+---
+
+(ERROR)
