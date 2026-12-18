@@ -32,13 +32,30 @@ var options = new ParseOptions
     Language = "cl",
     Format = FastParseFormat.Binary,
     Normalization = FastParseNormalization.AutoSafe,
-    Fields = FastParseField.Rule | FastParseField.Diagnostics
+    Fields = FastParseField.Rule | FastParseField.Diagnostics | FastParseField.Text | FastParseField.ByteRange
 };
 var document = FastParseMessagePack.Decode(parser.ParseBytes(source, options).Data);
 if (document.HasErrors != false || document.ErrorNodeCount != 0 || document.MissingNodeCount != 0 ||
     !document.Nodes.Any(node => node.Rule == "program_transfer"))
 {
     throw new InvalidOperationException("CL MessagePack diagnostics or AST differed from the expected tree");
+}
+
+const string nationalVariable = "&SE\u00D1AL";
+var nationalSource = System.Text.Encoding.UTF8.GetBytes(
+    $"PGM PARM({nationalVariable})\r\nDCL VAR({nationalVariable}) TYPE(*LGL)\r\nENDPGM\r\n");
+var nationalTree = FastParseMessagePack.Decode(parser.ParseBytes(nationalSource, options).Data);
+var nationalBytes = System.Text.Encoding.UTF8.GetBytes(nationalVariable);
+var variables = nationalTree.Nodes.Where(node => node.Rule == "variable").ToArray();
+if (nationalTree.HasErrors != false || nationalTree.ErrorNodeCount != 0 || nationalTree.MissingNodeCount != 0 ||
+    !nationalTree.Nodes.Any(node => node.Rule == "program_parameters") ||
+    !nationalTree.Nodes.Any(node => node.Rule == "variable_declaration") ||
+    variables.Length != 2 ||
+    variables.Any(node => node.Text is null || !node.Text.AsSpan().SequenceEqual(nationalBytes) ||
+        node.StartByte is not ulong start || node.EndByte is not ulong end || end < start ||
+        !nationalSource.AsSpan((int)start, (int)(end - start)).SequenceEqual(nationalBytes)))
+{
+    throw new InvalidOperationException("CL did not preserve the spelling and range of a national variable");
 }
 
 var queryPath = Path.Combine(AppContext.BaseDirectory, "fastparse", "languages", "cl", "queries", "control-flow.scm");

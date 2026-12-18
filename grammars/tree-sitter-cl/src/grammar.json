@@ -14254,7 +14254,7 @@
               "type": "IMMEDIATE_TOKEN",
               "content": {
                 "type": "PATTERN",
-                "value": "&[A-Za-z0-9_#$@.]+(?:\\+[ \\t]*\\r?\\n[ \\t]*[A-Za-z0-9_#$@.]+|-[ \\t]*\\r?\\n[A-Za-z0-9_#$@.]+)+"
+                "value": "&[A-Za-z0-9_#$@.\\u00D1\\u00F1]+(?:\\+[ \\t]*\\r?\\n[ \\t]*[A-Za-z0-9_#$@.\\u00D1\\u00F1]+|-[ \\t]*\\r?\\n[A-Za-z0-9_#$@.\\u00D1\\u00F1]+)+"
               }
             },
             "named": true,
@@ -17988,7 +17988,7 @@
                   "type": "IMMEDIATE_TOKEN",
                   "content": {
                     "type": "PATTERN",
-                    "value": "&[A-Za-z0-9_#$@.]+"
+                    "value": "&[A-Za-z0-9_#$@.\\u00D1\\u00F1]+"
                   }
                 },
                 "named": true,
@@ -18390,11 +18390,11 @@
     },
     "variable": {
       "type": "PATTERN",
-      "value": "&[A-Za-z0-9_#$@.]+"
+      "value": "&[A-Za-z0-9_#$@.\\u00D1\\u00F1]+"
     },
     "continued_variable": {
       "type": "PATTERN",
-      "value": "&[A-Za-z0-9_#$@.]+(?:\\+[ \\t]*\\r?\\n[ \\t]*[A-Za-z0-9_#$@.]+|-[ \\t]*\\r?\\n[A-Za-z0-9_#$@.]+)+"
+      "value": "&[A-Za-z0-9_#$@.\\u00D1\\u00F1]+(?:\\+[ \\t]*\\r?\\n[ \\t]*[A-Za-z0-9_#$@.\\u00D1\\u00F1]+|-[ \\t]*\\r?\\n[A-Za-z0-9_#$@.\\u00D1\\u00F1]+)+"
     },
     "special_value": {
       "type": "PATTERN",
