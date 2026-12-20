@@ -6,7 +6,7 @@ x64, and macOS on Intel and Apple Silicon.
 
 ```sh
 dotnet add package FastParser --version 0.1.4
-dotnet add package FastParser.Language.Rpg --version 0.1.0
+dotnet add package FastParser.Language.Rpg --version 0.1.1
 ```
 
 ```csharp

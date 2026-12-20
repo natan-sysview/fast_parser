@@ -1,0 +1,742 @@
+================================================================================
+Nested queries retain CTE scope joins and both UNION operands
+================================================================================
+**FREE
+exec sql with X (ID) as
+  (select A.ID from LAB.A A join LAB.B B on B.ID = A.ID)
+  select U.ID into :key from
+    (select ID from X union all select ID from LAB.C) U
+  where exists (select 1 from LAB.D D where D.ID = U.ID);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_with_query
+      cte: (sql_cte
+        name: (identifier)
+        columns: (sql_insert_columns
+          column: (identifier))
+        query: (sql_subquery
+          query: (sql_select
+            projection: (sql_fragment
+              (identifier)
+              (identifier))
+            from: (sql_from
+              source: (sql_source
+                relation: (sql_object_name
+                  schema: (identifier)
+                  object: (identifier))
+                alias: (identifier))
+              join: (sql_join
+                source: (sql_source
+                  relation: (sql_object_name
+                    schema: (identifier)
+                    object: (identifier))
+                  alias: (identifier))
+                condition: (sql_join_condition
+                  predicate: (sql_scalar_fragment
+                    (identifier)
+                    (identifier)
+                    (identifier)
+                    (identifier))))))))
+      query: (sql_select
+        projection: (sql_fragment
+          (identifier)
+          (identifier))
+        into: (sql_into
+          variable: (sql_host_variable
+            name: (sql_host_name
+              variable: (identifier))))
+        from: (sql_from
+          source: (sql_source
+            relation: (sql_subquery
+              query: (sql_set_query
+                left: (sql_select
+                  projection: (sql_fragment
+                    (identifier))
+                  from: (sql_from
+                    source: (sql_source
+                      relation: (sql_object_name
+                        object: (identifier)))))
+                operation: (sql_set_operation
+                  right: (sql_select
+                    projection: (sql_fragment
+                      (identifier))
+                    from: (sql_from
+                      source: (sql_source
+                        relation: (sql_object_name
+                          schema: (identifier)
+                          object: (identifier))))))))
+            alias: (identifier)))
+        where: (sql_where
+          predicate: (sql_fragment
+            (sql_exists_predicate
+              query: (sql_subquery
+                query: (sql_select
+                  projection: (sql_fragment
+                    (sql_number))
+                  from: (sql_from
+                    source: (sql_source
+                      relation: (sql_object_name
+                        schema: (identifier)
+                        object: (identifier))
+                      alias: (identifier)))
+                  where: (sql_where
+                    predicate: (sql_fragment
+                      (identifier)
+                      (identifier)
+                      (identifier)
+                      (identifier))))))))))
+    end: (sql_end)))
+
+================================================================================
+Array inserts and default inserts are distinct sources
+================================================================================
+**FREE
+exec sql insert into LAB.A default values;
+exec sql insert into LAB.B (ID) :count rows values (:items);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_insert
+      target: (sql_object_name
+        schema: (identifier)
+        object: (identifier))
+      source: (sql_default_values))
+    end: (sql_end))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_insert
+      target: (sql_object_name
+        schema: (identifier)
+        object: (identifier))
+      columns: (sql_insert_columns
+        column: (identifier))
+      source: (sql_array_values
+        count: (sql_host_variable
+          name: (sql_host_name
+            variable: (identifier)))
+        values: (sql_values
+          row: (sql_group
+            (sql_fragment
+              (sql_host_variable
+                name: (sql_host_name
+                  variable: (identifier))))))))
+    end: (sql_end)))
+
+================================================================================
+MERGE retains source subquery and each matching action
+================================================================================
+**FREE
+exec sql merge into LAB.T T
+  using (select ID, VAL from LAB.S) S on T.ID = S.ID
+  when matched and S.VAL = 0 then delete
+  when matched then update set VAL = S.VAL
+  when not matched then insert (ID, VAL) values (S.ID, S.VAL);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_merge
+      target: (sql_source
+        relation: (sql_object_name
+          schema: (identifier)
+          object: (identifier))
+        alias: (identifier))
+      source: (sql_source
+        relation: (sql_subquery
+          query: (sql_select
+            projection: (sql_fragment
+              (identifier)
+              (identifier))
+            from: (sql_from
+              source: (sql_source
+                relation: (sql_object_name
+                  schema: (identifier)
+                  object: (identifier))))))
+        alias: (identifier))
+      predicate: (sql_scalar_fragment
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier))
+      branch: (sql_merge_branch
+        match: (sql_merge_match)
+        condition: (sql_scalar_fragment
+          (identifier)
+          (identifier)
+          (sql_number))
+        action: (sql_merge_delete))
+      branch: (sql_merge_branch
+        match: (sql_merge_match)
+        action: (sql_merge_update
+          assignment: (sql_assignment
+            column: (sql_object_name
+              object: (identifier))
+            value: (sql_scalar_fragment
+              (identifier)
+              (identifier)))))
+      branch: (sql_merge_branch
+        match: (sql_merge_match)
+        action: (sql_merge_insert
+          columns: (sql_insert_columns
+            column: (identifier)
+            column: (identifier))
+          values: (sql_values
+            row: (sql_group
+              (sql_fragment
+                (identifier)
+                (identifier)
+                (identifier)
+                (identifier)))))))
+    end: (sql_end)))
+
+================================================================================
+SQL descriptors have named subjects bindings and result indices
+================================================================================
+**FREE
+exec sql declare S statement;
+exec sql allocate descriptor 'D' with max 8;
+exec sql describe input S using sql descriptor 'D';
+exec sql open C using sql descriptor 'D';
+exec sql get descriptor 'D' value 1 :outType = TYPE;
+exec sql set descriptor 'D' value 1 DATA = :inputVal;
+exec sql deallocate descriptor 'D';
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_declare_statement
+      name: (identifier))
+    end: (sql_end))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_descriptor_allocation
+      descriptor: (sql_descriptor
+        name: (sql_string))
+      capacity: (sql_number))
+    end: (sql_end))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_describe
+      subject: (sql_object_name
+        object: (identifier))
+      binding: (sql_using
+        descriptor: (sql_descriptor
+          name: (sql_string))))
+    end: (sql_end))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_open
+      cursor: (identifier)
+      using: (sql_using
+        descriptor: (sql_descriptor
+          name: (sql_string))))
+    end: (sql_end))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_descriptor_access
+      descriptor: (sql_descriptor
+        name: (sql_string))
+      index: (sql_number)
+      assignment: (sql_descriptor_assignment
+        target: (sql_host_variable
+          name: (sql_host_name
+            variable: (identifier)))
+        value: (identifier)))
+    end: (sql_end))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_descriptor_access
+      descriptor: (sql_descriptor
+        name: (sql_string))
+      index: (sql_number)
+      assignment: (sql_descriptor_assignment
+        target: (identifier)
+        value: (sql_host_variable
+          name: (sql_host_name
+            variable: (identifier)))))
+    end: (sql_end))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_descriptor_allocation
+      descriptor: (sql_descriptor
+        name: (sql_string)))
+    end: (sql_end)))
+
+================================================================================
+Declaration forms preserve cursor destination host encoding and table columns
+================================================================================
+**FREE
+exec sql declare :host variable ccsid 37;
+exec sql declare EXTF procedure (IN integer) external name LAB.EXT language RPGLE;
+exec sql declare C cursor with return to caller for select ID from LAB.T;
+exec sql declare global temporary table SESSION.T
+  (ID integer not null, PRICE decimal(11,2)) on commit preserve rows;
+exec sql hold locator :loc;
+exec sql free locator :loc;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_declare_variable
+      variable: (sql_host_variable
+        name: (sql_host_name
+          variable: (identifier)))
+      ccsid: (sql_number))
+    end: (sql_end))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_declare_procedure
+      name: (identifier)
+      parameters: (sql_group
+        (sql_fragment
+          (identifier)
+          (identifier)))
+      external_name: (sql_object_name
+        schema: (identifier)
+        object: (identifier))
+      options: (sql_fragment
+        (identifier)
+        (identifier)))
+    end: (sql_end))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_cursor_declaration
+      cursor: (identifier)
+      option: (sql_cursor_option)
+      query: (sql_select
+        projection: (sql_fragment
+          (identifier))
+        from: (sql_from
+          source: (sql_source
+            relation: (sql_object_name
+              schema: (identifier)
+              object: (identifier))))))
+    end: (sql_end))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_temporary_table
+      table: (sql_object_name
+        schema: (identifier)
+        object: (identifier))
+      definition: (sql_table_definition
+        column: (sql_column_definition
+          name: (identifier)
+          type: (sql_data_type
+            name: (identifier))
+          constraint: (sql_column_constraint))
+        column: (sql_column_definition
+          name: (identifier)
+          type: (sql_data_type
+            name: (identifier)
+            size: (sql_number)
+            scale: (sql_number)))))
+    end: (sql_end))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_locator
+      locator: (sql_host_variable
+        name: (sql_host_name
+          variable: (identifier))))
+    end: (sql_end))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_locator
+      locator: (sql_host_variable
+        name: (sql_host_name
+          variable: (identifier))))
+    end: (sql_end)))
+
+================================================================================
+DDL resolves dependencies inside views policies and triggers
+================================================================================
+**FREE
+exec sql create view LAB.V as select ID from LAB.S;
+exec sql create alias LAB.A for LAB.S;
+exec sql create index LAB.I on LAB.S (ID);
+exec sql create mask LAB.M on LAB.S for column ID return
+  case when ID > 0 then ID else 0 end enable;
+exec sql create permission LAB.P on LAB.S for rows where ID > 0
+  enforced for all access enable;
+exec sql create trigger LAB.TR after insert on LAB.S
+  referencing new row as N for each row mode db2sql
+  insert into LAB.LOG (ID) values (N.ID);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_create_view
+      view: (sql_object_name
+        schema: (identifier)
+        object: (identifier))
+      query: (sql_select
+        projection: (sql_fragment
+          (identifier))
+        from: (sql_from
+          source: (sql_source
+            relation: (sql_object_name
+              schema: (identifier)
+              object: (identifier))))))
+    end: (sql_end))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_create_alias
+      alias: (sql_object_name
+        schema: (identifier)
+        object: (identifier))
+      target: (sql_object_name
+        schema: (identifier)
+        object: (identifier)))
+    end: (sql_end))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_create_index
+      index: (sql_object_name
+        schema: (identifier)
+        object: (identifier))
+      table: (sql_object_name
+        schema: (identifier)
+        object: (identifier))
+      columns: (sql_insert_columns
+        column: (identifier)))
+    end: (sql_end))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_create_mask
+      mask: (sql_object_name
+        schema: (identifier)
+        object: (identifier))
+      table: (sql_object_name
+        schema: (identifier)
+        object: (identifier))
+      column: (identifier)
+      expression: (sql_scalar_fragment
+        (sql_case
+          branch: (sql_case_branch
+            condition: (sql_scalar_fragment
+              (identifier)
+              (sql_number))
+            value: (sql_scalar_fragment
+              (identifier)))
+          otherwise: (sql_scalar_fragment
+            (sql_number)))))
+    end: (sql_end))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_create_permission
+      permission: (sql_object_name
+        schema: (identifier)
+        object: (identifier))
+      table: (sql_object_name
+        schema: (identifier)
+        object: (identifier))
+      filter: (sql_where
+        predicate: (sql_fragment
+          (identifier)
+          (sql_number))))
+    end: (sql_end))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_create_trigger
+      trigger: (sql_object_name
+        schema: (identifier)
+        object: (identifier))
+      table: (sql_object_name
+        schema: (identifier)
+        object: (identifier))
+      reference: (sql_trigger_reference
+        alias: (identifier))
+      body: (sql_insert
+        target: (sql_object_name
+          schema: (identifier)
+          object: (identifier))
+        columns: (sql_insert_columns
+          column: (identifier))
+        source: (sql_values
+          row: (sql_group
+            (sql_fragment
+              (identifier)
+              (identifier))))))
+    end: (sql_end)))
+
+================================================================================
+Routine parameters and return expression remain inside the definition
+================================================================================
+**FREE
+exec sql create function LAB.TAX (AMOUNT decimal(11,2))
+  returns decimal(11,2) language sql deterministic no external action
+  return AMOUNT * 0.16;
+exec sql create procedure LAB.P (IN A integer, OUT B integer)
+  language sql reads sql data set B = A;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_create_routine
+      routine: (sql_object_name
+        schema: (identifier)
+        object: (identifier))
+      parameters: (sql_routine_parameters
+        parameter: (sql_routine_parameter
+          name: (identifier)
+          type: (sql_data_type
+            name: (identifier)
+            size: (sql_number)
+            scale: (sql_number))))
+      return_type: (sql_data_type
+        name: (identifier)
+        size: (sql_number)
+        scale: (sql_number))
+      option: (sql_routine_option
+        language: (identifier))
+      option: (sql_routine_option)
+      option: (sql_routine_option)
+      body: (sql_routine_return
+        value: (sql_scalar_fragment
+          (identifier)
+          (sql_number))))
+    end: (sql_end))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_create_routine
+      routine: (sql_object_name
+        schema: (identifier)
+        object: (identifier))
+      parameters: (sql_routine_parameters
+        parameter: (sql_routine_parameter
+          name: (identifier)
+          type: (sql_data_type
+            name: (identifier)))
+        parameter: (sql_routine_parameter
+          name: (identifier)
+          type: (sql_data_type
+            name: (identifier))))
+      option: (sql_routine_option
+        language: (identifier))
+      option: (sql_routine_option)
+      body: (sql_routine_set
+        assignment: (sql_assignment
+          column: (sql_object_name
+            object: (identifier))
+          value: (sql_scalar_fragment
+            (identifier)))))
+    end: (sql_end)))
+
+================================================================================
+A nested SELECT cannot omit its relation after FROM
+:error
+================================================================================
+**FREE
+exec sql select ID into :key from LAB.T
+  where exists (select 1 from);
+--------------------------------------------------------------------------------
+
+(source_file)
+
+================================================================================
+IN keeps sets and nested SELECT under the predicate
+================================================================================
+**FREE
+exec sql delete from LAB.T where ID in (select ID from LAB.U);
+exec sql select ID into :key from LAB.T where ID in (1, 2);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_delete
+      target: (sql_source
+        relation: (sql_object_name
+          schema: (identifier)
+          object: (identifier)))
+      where: (sql_where
+        predicate: (sql_fragment
+          (identifier)
+          (sql_in_predicate
+            set: (sql_subquery
+              query: (sql_select
+                projection: (sql_fragment
+                  (identifier))
+                from: (sql_from
+                  source: (sql_source
+                    relation: (sql_object_name
+                      schema: (identifier)
+                      object: (identifier))))))))))
+    end: (sql_end))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_select
+      projection: (sql_fragment
+        (identifier))
+      into: (sql_into
+        variable: (sql_host_variable
+          name: (sql_host_name
+            variable: (identifier))))
+      from: (sql_from
+        source: (sql_source
+          relation: (sql_object_name
+            schema: (identifier)
+            object: (identifier))))
+      where: (sql_where
+        predicate: (sql_fragment
+          (identifier)
+          (sql_in_predicate
+            set: (sql_group
+              (sql_fragment
+                (sql_number)
+                (sql_number)))))))
+    end: (sql_end)))
+
+================================================================================
+Sequence and routine options retain their values without generic fragments
+================================================================================
+**FREE
+exec sql create sequence LAB.S as integer start with 1;
+exec sql alter sequence LAB.S restart with 10;
+exec sql create type LAB.CODE as integer with comparisons;
+exec sql create variable LAB.PCT decimal(5,2) default 0.16;
+exec sql alter procedure LAB.P (integer, integer) allow debug mode;
+exec sql drop function LAB.TAX (decimal(11,2));
+exec sql truncate table LAB.T immediate;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_ddl
+      kind: (sql_ddl_kind)
+      object: (sql_object_name
+        schema: (identifier)
+        object: (identifier))
+      options: (sql_sequence_options
+        type: (sql_data_type
+          name: (identifier))
+        start: (sql_number)))
+    end: (sql_end))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_ddl
+      kind: (sql_ddl_kind)
+      object: (sql_object_name
+        schema: (identifier)
+        object: (identifier))
+      options: (sql_sequence_restart
+        start: (sql_number)))
+    end: (sql_end))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_ddl
+      kind: (sql_ddl_kind)
+      object: (sql_object_name
+        schema: (identifier)
+        object: (identifier))
+      type: (sql_data_type
+        name: (identifier)))
+    end: (sql_end))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_ddl
+      kind: (sql_ddl_kind)
+      object: (sql_object_name
+        schema: (identifier)
+        object: (identifier))
+      type: (sql_data_type
+        name: (identifier)
+        size: (sql_number)
+        scale: (sql_number))
+      default: (sql_scalar_fragment
+        (sql_number)))
+    end: (sql_end))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_ddl
+      kind: (sql_ddl_kind)
+      object: (sql_object_name
+        schema: (identifier)
+        object: (identifier))
+      signature: (sql_routine_signature
+        type: (sql_data_type
+          name: (identifier))
+        type: (sql_data_type
+          name: (identifier)))
+      option: (sql_routine_option))
+    end: (sql_end))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_ddl
+      kind: (sql_ddl_kind)
+      object: (sql_object_name
+        schema: (identifier)
+        object: (identifier))
+      signature: (sql_routine_signature
+        type: (sql_data_type
+          name: (identifier)
+          size: (sql_number)
+          scale: (sql_number))))
+    end: (sql_end))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_ddl
+      kind: (sql_ddl_kind)
+      object: (sql_object_name
+        schema: (identifier)
+        object: (identifier)))
+    end: (sql_end)))
+
+================================================================================
+MERGE requires a THEN action
+:error
+================================================================================
+**FREE
+exec sql merge into LAB.T T using LAB.S S
+  on S.ID = T.ID when matched then;
+--------------------------------------------------------------------------------
+
+(source_file)
+
+================================================================================
+Array insert requires a row source
+:error
+================================================================================
+**FREE
+exec sql insert into LAB.T (ID) :rows rows;
+--------------------------------------------------------------------------------
+
+(source_file)
+
+================================================================================
+Descriptor assignments require a value
+:error
+================================================================================
+**FREE
+exec sql get descriptor 'D' value 1 :outType = ;
+--------------------------------------------------------------------------------
+
+(source_file)
