@@ -130,6 +130,31 @@ var copybook = Check("COPYILE", "**FREE\r\n/SET CCSID(*CHAR:37) DATFMT(*YMD-)\r\
     "compiler_set_defaults", "default_date_format", "compiler_restore_defaults");
 
 var queryPath = Path.Combine(AppContext.BaseDirectory, "fastparse", "languages", "rpg", "queries", "references.scm");
+var sql = Check("Embedded Db2 SQL", """
+    **FREE
+    exec sql insert into LAB.DEFAULT_LOG default values;
+    exec sql merge into LAB.DST D using (select ID from LAB.INPUT) I on D.ID = I.ID
+      when not matched then insert (ID) values (I.ID);
+    exec sql select ID into :id from LAB.DST
+      where exists (select 1 from LAB.OTHER);
+    """, "sql_default_values", "sql_merge_branch", "sql_subquery", "sql_exists_predicate");
+using var sqlResult = parser.QueryBytes(sql, File.ReadAllText(queryPath), new QueryOptions
+{
+    Language = "rpg",
+    Format = FastParseFormat.Json,
+    Fields = FastParseField.CaptureName | FastParseField.Text,
+}).JsonDocument();
+var sqlCaptures = sqlResult.RootElement.GetProperty("matches").EnumerateArray()
+    .SelectMany(match => match.GetProperty("captures").EnumerateArray())
+    .Select(capture => (capture.GetProperty("name").GetString(), capture.GetProperty("text").GetString()))
+    .ToHashSet();
+if (!sqlCaptures.Contains(("sql.read_table", "LAB.INPUT")) ||
+    !sqlCaptures.Contains(("sql.read_table", "LAB.OTHER")) ||
+    !sqlCaptures.Contains(("sql.write_table", "LAB.DEFAULT_LOG")) ||
+    !sqlCaptures.Contains(("sql.write_table", "LAB.DST")))
+{
+    throw new InvalidOperationException("RPG SQL queries lost a nested read or write dependency");
+}
 var captureResult = parser.QueryBytes(copybook, File.ReadAllText(queryPath), new QueryOptions
 {
     Language = "rpg",

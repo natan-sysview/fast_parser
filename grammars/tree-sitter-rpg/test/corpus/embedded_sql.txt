@@ -180,19 +180,20 @@ exec sql call DATA.PROCESS(:lookup, :outCode);
           schema: (identifier)
           object: (identifier))
         alias: (identifier))
-      body: (sql_fragment
+      predicate: (sql_scalar_fragment
         (identifier)
         (identifier)
         (identifier)
-        (identifier)
-        (identifier)
-        (identifier)
-        (identifier)
-        (identifier)
-        (identifier)
-        (identifier)
-        (identifier)
-        (identifier)))
+        (identifier))
+      branch: (sql_merge_branch
+        match: (sql_merge_match)
+        action: (sql_merge_update
+          assignment: (sql_assignment
+            column: (sql_object_name
+              object: (identifier))
+            value: (sql_scalar_fragment
+              (identifier)
+              (identifier))))))
     end: (sql_end))
   (exec_sql
     begin: (free_sql_begin)
@@ -410,9 +411,7 @@ Column-limited free setup directives and ordinary RPG stay distinct
   (exec_sql
     begin: (free_sql_begin)
     statement: (sql_transaction
-      kind: (sql_transaction_kind)
-      body: (sql_fragment
-        (identifier)))
+      kind: (sql_transaction_kind))
     end: (sql_end))
   (free_assignment
     target: (identifier)

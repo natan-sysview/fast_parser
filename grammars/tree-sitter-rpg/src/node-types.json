@@ -8101,6 +8101,18 @@
         "required": true,
         "types": [
           {
+            "type": "sql_allocate_cursor",
+            "named": true
+          },
+          {
+            "type": "sql_alter_table",
+            "named": true
+          },
+          {
+            "type": "sql_associate_locators",
+            "named": true
+          },
+          {
             "type": "sql_call",
             "named": true
           },
@@ -8109,11 +8121,75 @@
             "named": true
           },
           {
+            "type": "sql_connection",
+            "named": true
+          },
+          {
+            "type": "sql_create_alias",
+            "named": true
+          },
+          {
+            "type": "sql_create_index",
+            "named": true
+          },
+          {
+            "type": "sql_create_mask",
+            "named": true
+          },
+          {
+            "type": "sql_create_permission",
+            "named": true
+          },
+          {
+            "type": "sql_create_routine",
+            "named": true
+          },
+          {
+            "type": "sql_create_table",
+            "named": true
+          },
+          {
+            "type": "sql_create_trigger",
+            "named": true
+          },
+          {
+            "type": "sql_create_view",
+            "named": true
+          },
+          {
             "type": "sql_cursor_declaration",
             "named": true
           },
           {
+            "type": "sql_ddl",
+            "named": true
+          },
+          {
+            "type": "sql_declare_procedure",
+            "named": true
+          },
+          {
+            "type": "sql_declare_statement",
+            "named": true
+          },
+          {
+            "type": "sql_declare_variable",
+            "named": true
+          },
+          {
             "type": "sql_delete",
+            "named": true
+          },
+          {
+            "type": "sql_describe",
+            "named": true
+          },
+          {
+            "type": "sql_descriptor_access",
+            "named": true
+          },
+          {
+            "type": "sql_descriptor_allocation",
             "named": true
           },
           {
@@ -8129,6 +8205,10 @@
             "named": true
           },
           {
+            "type": "sql_get_diagnostics",
+            "named": true
+          },
+          {
             "type": "sql_include",
             "named": true
           },
@@ -8137,7 +8217,19 @@
             "named": true
           },
           {
+            "type": "sql_locator",
+            "named": true
+          },
+          {
+            "type": "sql_lock_table",
+            "named": true
+          },
+          {
             "type": "sql_merge",
+            "named": true
+          },
+          {
+            "type": "sql_object_metadata",
             "named": true
           },
           {
@@ -8153,7 +8245,31 @@
             "named": true
           },
           {
+            "type": "sql_privilege",
+            "named": true
+          },
+          {
+            "type": "sql_refresh_table",
+            "named": true
+          },
+          {
+            "type": "sql_rename",
+            "named": true
+          },
+          {
+            "type": "sql_result_sets",
+            "named": true
+          },
+          {
+            "type": "sql_savepoint",
+            "named": true
+          },
+          {
             "type": "sql_select",
+            "named": true
+          },
+          {
+            "type": "sql_set_host",
             "named": true
           },
           {
@@ -8161,7 +8277,31 @@
             "named": true
           },
           {
+            "type": "sql_set_query",
+            "named": true
+          },
+          {
+            "type": "sql_set_session",
+            "named": true
+          },
+          {
+            "type": "sql_signal",
+            "named": true
+          },
+          {
+            "type": "sql_tag",
+            "named": true
+          },
+          {
+            "type": "sql_temporary_table",
+            "named": true
+          },
+          {
             "type": "sql_transaction",
+            "named": true
+          },
+          {
+            "type": "sql_transfer_ownership",
             "named": true
           },
           {
@@ -8170,6 +8310,14 @@
           },
           {
             "type": "sql_values_into",
+            "named": true
+          },
+          {
+            "type": "sql_whenever",
+            "named": true
+          },
+          {
+            "type": "sql_with_query",
             "named": true
           }
         ]
@@ -34585,6 +34733,92 @@
     }
   },
   {
+    "type": "sql_allocate_cursor",
+    "named": true,
+    "fields": {
+      "cursor": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "sql_delimited_name",
+            "named": true
+          }
+        ]
+      },
+      "locator": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_host_variable",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "sql_alter_table",
+    "named": true,
+    "fields": {
+      "column": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_column_definition",
+            "named": true
+          }
+        ]
+      },
+      "table": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_object_name",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "sql_array_values",
+    "named": true,
+    "fields": {
+      "count": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_host_variable",
+            "named": true
+          },
+          {
+            "type": "sql_number",
+            "named": true
+          }
+        ]
+      },
+      "values": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_values",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "sql_assignment",
     "named": true,
     "fields": {
@@ -34604,6 +34838,32 @@
         "types": [
           {
             "type": "sql_scalar_fragment",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "sql_associate_locators",
+    "named": true,
+    "fields": {
+      "locators": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_group",
+            "named": true
+          }
+        ]
+      },
+      "procedure": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_object_name",
             "named": true
           }
         ]
@@ -34637,6 +34897,58 @@
     }
   },
   {
+    "type": "sql_case",
+    "named": true,
+    "fields": {
+      "branch": {
+        "multiple": true,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_case_branch",
+            "named": true
+          }
+        ]
+      },
+      "otherwise": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "sql_scalar_fragment",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "sql_case_branch",
+    "named": true,
+    "fields": {
+      "condition": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_scalar_fragment",
+            "named": true
+          }
+        ]
+      },
+      "value": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_scalar_fragment",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "sql_close",
     "named": true,
     "fields": {
@@ -34650,6 +34962,579 @@
           },
           {
             "type": "sql_delimited_name",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "sql_column_constraint",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "sql_column_definition",
+    "named": true,
+    "fields": {
+      "constraint": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "sql_column_constraint",
+            "named": true
+          }
+        ]
+      },
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "sql_delimited_name",
+            "named": true
+          }
+        ]
+      },
+      "type": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_data_type",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "sql_connection",
+    "named": true,
+    "fields": {
+      "action": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "connect",
+            "named": false
+          },
+          {
+            "type": "disconnect",
+            "named": false
+          },
+          {
+            "type": "release",
+            "named": false
+          },
+          {
+            "type": "set",
+            "named": false
+          }
+        ]
+      },
+      "server": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "sql_delimited_name",
+            "named": true
+          },
+          {
+            "type": "sql_host_variable",
+            "named": true
+          },
+          {
+            "type": "sql_string",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "sql_create_alias",
+    "named": true,
+    "fields": {
+      "alias": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_object_name",
+            "named": true
+          }
+        ]
+      },
+      "target": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_object_name",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "sql_create_index",
+    "named": true,
+    "fields": {
+      "columns": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_insert_columns",
+            "named": true
+          }
+        ]
+      },
+      "index": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_object_name",
+            "named": true
+          }
+        ]
+      },
+      "table": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_object_name",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "sql_create_mask",
+    "named": true,
+    "fields": {
+      "column": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "sql_delimited_name",
+            "named": true
+          }
+        ]
+      },
+      "expression": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_scalar_fragment",
+            "named": true
+          }
+        ]
+      },
+      "mask": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_object_name",
+            "named": true
+          }
+        ]
+      },
+      "status": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "disable",
+            "named": false
+          },
+          {
+            "type": "enable",
+            "named": false
+          }
+        ]
+      },
+      "table": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_object_name",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "sql_create_permission",
+    "named": true,
+    "fields": {
+      "filter": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_where",
+            "named": true
+          }
+        ]
+      },
+      "permission": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_object_name",
+            "named": true
+          }
+        ]
+      },
+      "status": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "disable",
+            "named": false
+          },
+          {
+            "type": "enable",
+            "named": false
+          }
+        ]
+      },
+      "table": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_object_name",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "sql_create_routine",
+    "named": true,
+    "fields": {
+      "body": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_routine_return",
+            "named": true
+          },
+          {
+            "type": "sql_routine_set",
+            "named": true
+          }
+        ]
+      },
+      "kind": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "function",
+            "named": false
+          },
+          {
+            "type": "procedure",
+            "named": false
+          }
+        ]
+      },
+      "option": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "sql_routine_option",
+            "named": true
+          }
+        ]
+      },
+      "parameters": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_routine_parameters",
+            "named": true
+          }
+        ]
+      },
+      "return_type": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "sql_data_type",
+            "named": true
+          }
+        ]
+      },
+      "routine": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_object_name",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "sql_create_table",
+    "named": true,
+    "fields": {
+      "definition": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_table_definition",
+            "named": true
+          }
+        ]
+      },
+      "table": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_object_name",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "sql_create_trigger",
+    "named": true,
+    "fields": {
+      "body": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_call",
+            "named": true
+          },
+          {
+            "type": "sql_delete",
+            "named": true
+          },
+          {
+            "type": "sql_insert",
+            "named": true
+          },
+          {
+            "type": "sql_update",
+            "named": true
+          }
+        ]
+      },
+      "event": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "delete",
+            "named": false
+          },
+          {
+            "type": "insert",
+            "named": false
+          },
+          {
+            "type": "update",
+            "named": false
+          }
+        ]
+      },
+      "granularity": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "row",
+            "named": false
+          },
+          {
+            "type": "statement",
+            "named": false
+          }
+        ]
+      },
+      "mode": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "db2row",
+            "named": false
+          },
+          {
+            "type": "db2sql",
+            "named": false
+          }
+        ]
+      },
+      "reference": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "sql_trigger_reference",
+            "named": true
+          }
+        ]
+      },
+      "table": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_object_name",
+            "named": true
+          }
+        ]
+      },
+      "timing": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "after",
+            "named": false
+          },
+          {
+            "type": "before",
+            "named": false
+          }
+        ]
+      },
+      "trigger": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_object_name",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "sql_create_view",
+    "named": true,
+    "fields": {
+      "columns": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "sql_insert_columns",
+            "named": true
+          }
+        ]
+      },
+      "query": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_select",
+            "named": true
+          },
+          {
+            "type": "sql_set_query",
+            "named": true
+          },
+          {
+            "type": "sql_with_query",
+            "named": true
+          }
+        ]
+      },
+      "view": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_object_name",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "sql_cte",
+    "named": true,
+    "fields": {
+      "columns": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "sql_insert_columns",
+            "named": true
+          }
+        ]
+      },
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "sql_delimited_name",
+            "named": true
+          }
+        ]
+      },
+      "query": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_subquery",
             "named": true
           }
         ]
@@ -34705,6 +35590,14 @@
           {
             "type": "sql_select",
             "named": true
+          },
+          {
+            "type": "sql_set_query",
+            "named": true
+          },
+          {
+            "type": "sql_with_query",
+            "named": true
           }
         ]
       },
@@ -34724,6 +35617,20 @@
     "type": "sql_cursor_option",
     "named": true,
     "fields": {
+      "destination": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "caller",
+            "named": false
+          },
+          {
+            "type": "client",
+            "named": false
+          }
+        ]
+      },
       "mode": {
         "multiple": false,
         "required": true,
@@ -34760,6 +35667,283 @@
     "fields": {}
   },
   {
+    "type": "sql_data_type",
+    "named": true,
+    "fields": {
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "sql_delimited_name",
+            "named": true
+          }
+        ]
+      },
+      "scale": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "sql_number",
+            "named": true
+          }
+        ]
+      },
+      "size": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "sql_number",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "sql_ddl",
+    "named": true,
+    "fields": {
+      "action": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "alter",
+            "named": false
+          },
+          {
+            "type": "create",
+            "named": false
+          },
+          {
+            "type": "drop",
+            "named": false
+          },
+          {
+            "type": "truncate",
+            "named": false
+          }
+        ]
+      },
+      "comparison": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "comparisons",
+            "named": false
+          }
+        ]
+      },
+      "default": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "sql_scalar_fragment",
+            "named": true
+          }
+        ]
+      },
+      "immediate": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "immediate",
+            "named": false
+          }
+        ]
+      },
+      "kind": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_ddl_kind",
+            "named": true
+          }
+        ]
+      },
+      "object": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_object_name",
+            "named": true
+          }
+        ]
+      },
+      "option": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "sql_routine_option",
+            "named": true
+          }
+        ]
+      },
+      "options": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "sql_sequence_options",
+            "named": true
+          },
+          {
+            "type": "sql_sequence_restart",
+            "named": true
+          }
+        ]
+      },
+      "signature": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "sql_routine_signature",
+            "named": true
+          }
+        ]
+      },
+      "status": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "disable",
+            "named": false
+          },
+          {
+            "type": "enable",
+            "named": false
+          }
+        ]
+      },
+      "type": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "sql_data_type",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "sql_declare_procedure",
+    "named": true,
+    "fields": {
+      "external_name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_object_name",
+            "named": true
+          }
+        ]
+      },
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "sql_delimited_name",
+            "named": true
+          }
+        ]
+      },
+      "options": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "sql_fragment",
+            "named": true
+          }
+        ]
+      },
+      "parameters": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "sql_group",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "sql_declare_statement",
+    "named": true,
+    "fields": {
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "sql_delimited_name",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "sql_declare_variable",
+    "named": true,
+    "fields": {
+      "ccsid": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_number",
+            "named": true
+          }
+        ]
+      },
+      "variable": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_host_variable",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "sql_default_values",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "sql_delete",
     "named": true,
     "fields": {
@@ -34791,6 +35975,70 @@
     "fields": {}
   },
   {
+    "type": "sql_describe",
+    "named": true,
+    "fields": {
+      "binding": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_into",
+            "named": true
+          },
+          {
+            "type": "sql_using",
+            "named": true
+          }
+        ]
+      },
+      "kind": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "cursor",
+            "named": false
+          },
+          {
+            "type": "input",
+            "named": false
+          },
+          {
+            "type": "output",
+            "named": false
+          },
+          {
+            "type": "procedure",
+            "named": false
+          },
+          {
+            "type": "statement",
+            "named": false
+          },
+          {
+            "type": "table",
+            "named": false
+          }
+        ]
+      },
+      "subject": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_host_variable",
+            "named": true
+          },
+          {
+            "type": "sql_object_name",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "sql_descriptor",
     "named": true,
     "fields": {
@@ -34808,6 +36056,154 @@
           },
           {
             "type": "sql_host_variable",
+            "named": true
+          },
+          {
+            "type": "sql_string",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "sql_descriptor_access",
+    "named": true,
+    "fields": {
+      "action": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "get",
+            "named": false
+          },
+          {
+            "type": "set",
+            "named": false
+          }
+        ]
+      },
+      "assignment": {
+        "multiple": true,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_descriptor_assignment",
+            "named": true
+          }
+        ]
+      },
+      "descriptor": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_descriptor",
+            "named": true
+          }
+        ]
+      },
+      "index": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "sql_host_variable",
+            "named": true
+          },
+          {
+            "type": "sql_number",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "sql_descriptor_allocation",
+    "named": true,
+    "fields": {
+      "action": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "allocate",
+            "named": false
+          },
+          {
+            "type": "deallocate",
+            "named": false
+          }
+        ]
+      },
+      "capacity": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "sql_number",
+            "named": true
+          }
+        ]
+      },
+      "descriptor": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_descriptor",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "sql_descriptor_assignment",
+    "named": true,
+    "fields": {
+      "target": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "sql_delimited_name",
+            "named": true
+          },
+          {
+            "type": "sql_host_variable",
+            "named": true
+          }
+        ]
+      },
+      "value": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "sql_delimited_name",
+            "named": true
+          },
+          {
+            "type": "sql_host_variable",
+            "named": true
+          },
+          {
+            "type": "sql_number",
+            "named": true
+          },
+          {
+            "type": "sql_string",
             "named": true
           }
         ]
@@ -34864,6 +36260,22 @@
         "types": [
           {
             "type": "sql_fragment",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "sql_exists_predicate",
+    "named": true,
+    "fields": {
+      "query": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_subquery",
             "named": true
           }
         ]
@@ -35010,7 +36422,15 @@
           "named": true
         },
         {
+          "type": "sql_case",
+          "named": true
+        },
+        {
           "type": "sql_delimited_name",
+          "named": true
+        },
+        {
+          "type": "sql_exists_predicate",
           "named": true
         },
         {
@@ -35022,11 +36442,19 @@
           "named": true
         },
         {
+          "type": "sql_in_predicate",
+          "named": true
+        },
+        {
           "type": "sql_number",
           "named": true
         },
         {
           "type": "sql_string",
+          "named": true
+        },
+        {
+          "type": "sql_subquery",
           "named": true
         }
       ]
@@ -35059,6 +36487,36 @@
     }
   },
   {
+    "type": "sql_get_diagnostics",
+    "named": true,
+    "fields": {
+      "assignment": {
+        "multiple": true,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_host_assignment",
+            "named": true
+          }
+        ]
+      },
+      "condition": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "sql_host_variable",
+            "named": true
+          },
+          {
+            "type": "sql_number",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "sql_group",
     "named": true,
     "fields": {},
@@ -35071,6 +36529,32 @@
           "named": true
         }
       ]
+    }
+  },
+  {
+    "type": "sql_host_assignment",
+    "named": true,
+    "fields": {
+      "target": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_host_variable",
+            "named": true
+          }
+        ]
+      },
+      "value": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_scalar_fragment",
+            "named": true
+          }
+        ]
+      }
     }
   },
   {
@@ -35119,6 +36603,26 @@
         "types": [
           {
             "type": "sql_host_name",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "sql_in_predicate",
+    "named": true,
+    "fields": {
+      "set": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_group",
+            "named": true
+          },
+          {
+            "type": "sql_subquery",
             "named": true
           }
         ]
@@ -35184,11 +36688,27 @@
         "required": true,
         "types": [
           {
+            "type": "sql_array_values",
+            "named": true
+          },
+          {
+            "type": "sql_default_values",
+            "named": true
+          },
+          {
             "type": "sql_select",
             "named": true
           },
           {
+            "type": "sql_set_query",
+            "named": true
+          },
+          {
             "type": "sql_values",
+            "named": true
+          },
+          {
+            "type": "sql_with_query",
             "named": true
           }
         ]
@@ -35323,15 +36843,85 @@
     "fields": {}
   },
   {
-    "type": "sql_merge",
+    "type": "sql_locator",
     "named": true,
     "fields": {
-      "body": {
+      "action": {
         "multiple": false,
         "required": true,
         "types": [
           {
-            "type": "sql_fragment",
+            "type": "free",
+            "named": false
+          },
+          {
+            "type": "hold",
+            "named": false
+          }
+        ]
+      },
+      "locator": {
+        "multiple": true,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_host_variable",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "sql_lock_table",
+    "named": true,
+    "fields": {
+      "mode": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "exclusive",
+            "named": false
+          },
+          {
+            "type": "share",
+            "named": false
+          }
+        ]
+      },
+      "table": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_object_name",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "sql_merge",
+    "named": true,
+    "fields": {
+      "branch": {
+        "multiple": true,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_merge_branch",
+            "named": true
+          }
+        ]
+      },
+      "predicate": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_scalar_fragment",
             "named": true
           }
         ]
@@ -35352,6 +36942,152 @@
         "types": [
           {
             "type": "sql_source",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "sql_merge_branch",
+    "named": true,
+    "fields": {
+      "action": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_merge_delete",
+            "named": true
+          },
+          {
+            "type": "sql_merge_insert",
+            "named": true
+          },
+          {
+            "type": "sql_merge_update",
+            "named": true
+          }
+        ]
+      },
+      "condition": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "sql_scalar_fragment",
+            "named": true
+          }
+        ]
+      },
+      "match": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_merge_match",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "sql_merge_delete",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "sql_merge_insert",
+    "named": true,
+    "fields": {
+      "columns": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "sql_insert_columns",
+            "named": true
+          }
+        ]
+      },
+      "values": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_values",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "sql_merge_match",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "sql_merge_update",
+    "named": true,
+    "fields": {
+      "assignment": {
+        "multiple": true,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_assignment",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "sql_object_metadata",
+    "named": true,
+    "fields": {
+      "action": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "comment",
+            "named": false
+          },
+          {
+            "type": "label",
+            "named": false
+          }
+        ]
+      },
+      "kind": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_ddl_kind",
+            "named": true
+          }
+        ]
+      },
+      "object": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_object_name",
+            "named": true
+          }
+        ]
+      },
+      "value": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_string",
             "named": true
           }
         ]
@@ -35554,6 +37290,64 @@
     }
   },
   {
+    "type": "sql_privilege",
+    "named": true,
+    "fields": {
+      "action": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "grant",
+            "named": false
+          },
+          {
+            "type": "revoke",
+            "named": false
+          }
+        ]
+      },
+      "object": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_object_name",
+            "named": true
+          }
+        ]
+      },
+      "principal": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "sql_delimited_name",
+            "named": true
+          }
+        ]
+      },
+      "privilege": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "sql_delimited_name",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "sql_query_suffix",
     "named": true,
     "fields": {
@@ -35573,6 +37367,224 @@
         "types": [
           {
             "type": "sql_fragment",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "sql_refresh_table",
+    "named": true,
+    "fields": {
+      "table": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_object_name",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "sql_rename",
+    "named": true,
+    "fields": {
+      "kind": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_ddl_kind",
+            "named": true
+          }
+        ]
+      },
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_object_name",
+            "named": true
+          }
+        ]
+      },
+      "object": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_object_name",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "sql_result_sets",
+    "named": true,
+    "fields": {
+      "cursor": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "sql_delimited_name",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "sql_routine_option",
+    "named": true,
+    "fields": {
+      "debug": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "allow",
+            "named": false
+          },
+          {
+            "type": "disallow",
+            "named": false
+          }
+        ]
+      },
+      "language": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "sql_delimited_name",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "sql_routine_parameter",
+    "named": true,
+    "fields": {
+      "mode": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "in",
+            "named": false
+          },
+          {
+            "type": "inout",
+            "named": false
+          },
+          {
+            "type": "out",
+            "named": false
+          }
+        ]
+      },
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "sql_delimited_name",
+            "named": true
+          }
+        ]
+      },
+      "type": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_data_type",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "sql_routine_parameters",
+    "named": true,
+    "fields": {
+      "parameter": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "sql_routine_parameter",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "sql_routine_return",
+    "named": true,
+    "fields": {
+      "value": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_scalar_fragment",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "sql_routine_set",
+    "named": true,
+    "fields": {
+      "assignment": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_assignment",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "sql_routine_signature",
+    "named": true,
+    "fields": {
+      "type": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "sql_data_type",
             "named": true
           }
         ]
@@ -35600,6 +37612,50 @@
     }
   },
   {
+    "type": "sql_savepoint",
+    "named": true,
+    "fields": {
+      "action": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "release",
+            "named": false
+          }
+        ]
+      },
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "sql_delimited_name",
+            "named": true
+          }
+        ]
+      },
+      "retains": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "cursors",
+            "named": false
+          },
+          {
+            "type": "locks",
+            "named": false
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "sql_scalar_fragment",
     "named": true,
     "fields": {},
@@ -35609,6 +37665,10 @@
       "types": [
         {
           "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "sql_case",
           "named": true
         },
         {
@@ -35629,6 +37689,10 @@
         },
         {
           "type": "sql_string",
+          "named": true
+        },
+        {
+          "type": "sql_subquery",
           "named": true
         }
       ]
@@ -35669,7 +37733,7 @@
         ]
       },
       "suffix": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
           {
@@ -35691,6 +37755,125 @@
     }
   },
   {
+    "type": "sql_sequence_options",
+    "named": true,
+    "fields": {
+      "start": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "sql_number",
+            "named": true
+          },
+          {
+            "type": "sql_signed_number",
+            "named": true
+          }
+        ]
+      },
+      "type": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "sql_data_type",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "sql_sequence_restart",
+    "named": true,
+    "fields": {
+      "start": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "sql_number",
+            "named": true
+          },
+          {
+            "type": "sql_signed_number",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "sql_session_setting",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "sql_set_host",
+    "named": true,
+    "fields": {
+      "assignment": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_host_assignment",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "sql_set_operation",
+    "named": true,
+    "fields": {
+      "operator": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "except",
+            "named": false
+          },
+          {
+            "type": "intersect",
+            "named": false
+          },
+          {
+            "type": "union",
+            "named": false
+          }
+        ]
+      },
+      "quantifier": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "all",
+            "named": false
+          },
+          {
+            "type": "distinct",
+            "named": false
+          }
+        ]
+      },
+      "right": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_select",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "sql_set_option",
     "named": true,
     "fields": {
@@ -35700,6 +37883,84 @@
         "types": [
           {
             "type": "sql_option",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "sql_set_query",
+    "named": true,
+    "fields": {
+      "left": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_select",
+            "named": true
+          }
+        ]
+      },
+      "operation": {
+        "multiple": true,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_set_operation",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "sql_set_session",
+    "named": true,
+    "fields": {
+      "setting": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_session_setting",
+            "named": true
+          }
+        ]
+      },
+      "value": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_fragment",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "sql_signal",
+    "named": true,
+    "fields": {
+      "message": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "sql_assignment",
+            "named": true
+          }
+        ]
+      },
+      "state": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_string",
             "named": true
           }
         ]
@@ -35765,6 +38026,34 @@
           {
             "type": "sql_object_name",
             "named": true
+          },
+          {
+            "type": "sql_subquery",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "sql_subquery",
+    "named": true,
+    "fields": {
+      "query": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_select",
+            "named": true
+          },
+          {
+            "type": "sql_set_query",
+            "named": true
+          },
+          {
+            "type": "sql_with_query",
+            "named": true
           }
         ]
       }
@@ -35776,25 +38065,105 @@
     "fields": {}
   },
   {
-    "type": "sql_transaction",
+    "type": "sql_table_definition",
     "named": true,
     "fields": {
-      "body": {
-        "multiple": false,
-        "required": false,
+      "column": {
+        "multiple": true,
+        "required": true,
         "types": [
           {
-            "type": "sql_fragment",
+            "type": "sql_column_definition",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "sql_tag",
+    "named": true,
+    "fields": {
+      "label": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "sql_delimited_name",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "sql_temporary_table",
+    "named": true,
+    "fields": {
+      "definition": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_table_definition",
             "named": true
           }
         ]
       },
+      "row_policy": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "delete",
+            "named": false
+          },
+          {
+            "type": "preserve",
+            "named": false
+          }
+        ]
+      },
+      "table": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_object_name",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "sql_transaction",
+    "named": true,
+    "fields": {
       "kind": {
         "multiple": false,
         "required": true,
         "types": [
           {
             "type": "sql_transaction_kind",
+            "named": true
+          }
+        ]
+      },
+      "savepoint": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "sql_delimited_name",
             "named": true
           }
         ]
@@ -35805,6 +38174,108 @@
     "type": "sql_transaction_kind",
     "named": true,
     "fields": {}
+  },
+  {
+    "type": "sql_transfer_ownership",
+    "named": true,
+    "fields": {
+      "kind": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_ddl_kind",
+            "named": true
+          }
+        ]
+      },
+      "object": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_object_name",
+            "named": true
+          }
+        ]
+      },
+      "principal": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "sql_delimited_name",
+            "named": true
+          }
+        ]
+      },
+      "principal_kind": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "role",
+            "named": false
+          },
+          {
+            "type": "user",
+            "named": false
+          }
+        ]
+      },
+      "privilege_action": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "preserve",
+            "named": false
+          },
+          {
+            "type": "revoke",
+            "named": false
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "sql_trigger_reference",
+    "named": true,
+    "fields": {
+      "alias": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "sql_delimited_name",
+            "named": true
+          }
+        ]
+      },
+      "version": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "new",
+            "named": false
+          },
+          {
+            "type": "old",
+            "named": false
+          }
+        ]
+      }
+    }
   },
   {
     "type": "sql_update",
@@ -35911,6 +38382,57 @@
     }
   },
   {
+    "type": "sql_whenever",
+    "named": true,
+    "fields": {
+      "action": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_whenever_action",
+            "named": true
+          }
+        ]
+      },
+      "condition": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_whenever_condition",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "sql_whenever_action",
+    "named": true,
+    "fields": {
+      "label": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "sql_delimited_name",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "sql_whenever_condition",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "sql_where",
     "named": true,
     "fields": {
@@ -35934,6 +38456,36 @@
         "types": [
           {
             "type": "sql_fragment",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "sql_with_query",
+    "named": true,
+    "fields": {
+      "cte": {
+        "multiple": true,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_cte",
+            "named": true
+          }
+        ]
+      },
+      "query": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "sql_select",
+            "named": true
+          },
+          {
+            "type": "sql_set_query",
             "named": true
           }
         ]
@@ -40758,11 +43310,23 @@
     "named": false
   },
   {
+    "type": "access",
+    "named": false
+  },
+  {
     "type": "acq",
     "named": false
   },
   {
     "type": "actgrp",
+    "named": false
+  },
+  {
+    "type": "action",
+    "named": false
+  },
+  {
+    "type": "add",
     "named": false
   },
   {
@@ -40782,11 +43346,27 @@
     "named": false
   },
   {
+    "type": "all",
+    "named": false
+  },
+  {
+    "type": "allocate",
+    "named": false
+  },
+  {
     "type": "allocation_opcode",
     "named": true
   },
   {
+    "type": "allow",
+    "named": false
+  },
+  {
     "type": "alt",
+    "named": false
+  },
+  {
+    "type": "alter",
     "named": false
   },
   {
@@ -40830,11 +43410,23 @@
     "named": true
   },
   {
+    "type": "associate",
+    "named": false
+  },
+  {
+    "type": "authorization",
+    "named": false
+  },
+  {
     "type": "based",
     "named": false
   },
   {
     "type": "before",
+    "named": false
+  },
+  {
+    "type": "begin",
     "named": false
   },
   {
@@ -40886,6 +43478,14 @@
     "named": true
   },
   {
+    "type": "caller",
+    "named": false
+  },
+  {
+    "type": "case",
+    "named": false
+  },
+  {
     "type": "case_opcode",
     "named": true
   },
@@ -40930,11 +43530,23 @@
     "named": true
   },
   {
+    "type": "client",
+    "named": false
+  },
+  {
     "type": "clock_opcode",
     "named": true
   },
   {
     "type": "close",
+    "named": false
+  },
+  {
+    "type": "column",
+    "named": false
+  },
+  {
+    "type": "comment",
     "named": false
   },
   {
@@ -40948,6 +43560,10 @@
   {
     "type": "comparison_opcode",
     "named": true
+  },
+  {
+    "type": "comparisons",
+    "named": false
   },
   {
     "type": "compile_array_marker",
@@ -40978,8 +43594,20 @@
     "named": true
   },
   {
+    "type": "condition",
+    "named": false
+  },
+  {
     "type": "conditioning_indicator",
     "named": true
+  },
+  {
+    "type": "connect",
+    "named": false
+  },
+  {
+    "type": "connection",
+    "named": false
   },
   {
     "type": "connector_opcode",
@@ -40987,6 +43615,14 @@
   },
   {
     "type": "const",
+    "named": false
+  },
+  {
+    "type": "contains",
+    "named": false
+  },
+  {
+    "type": "continue",
     "named": false
   },
   {
@@ -41000,6 +43636,10 @@
   {
     "type": "correlation_opcode",
     "named": true
+  },
+  {
+    "type": "create",
+    "named": false
   },
   {
     "type": "cross",
@@ -41019,6 +43659,10 @@
   },
   {
     "type": "cursor",
+    "named": false
+  },
+  {
+    "type": "cursors",
     "named": false
   },
   {
@@ -41066,6 +43710,14 @@
     "named": false
   },
   {
+    "type": "db2row",
+    "named": false
+  },
+  {
+    "type": "db2sql",
+    "named": false
+  },
+  {
     "type": "dcl-c",
     "named": false
   },
@@ -41110,11 +43762,19 @@
     "named": false
   },
   {
+    "type": "deallocate",
+    "named": false
+  },
+  {
     "type": "deallocation_opcode",
     "named": true
   },
   {
     "type": "debug",
+    "named": false
+  },
+  {
+    "type": "decfloat",
     "named": false
   },
   {
@@ -41127,6 +43787,10 @@
   },
   {
     "type": "declare",
+    "named": false
+  },
+  {
+    "type": "default",
     "named": false
   },
   {
@@ -41166,6 +43830,10 @@
     "named": true
   },
   {
+    "type": "degree",
+    "named": false
+  },
+  {
     "type": "delete",
     "named": false
   },
@@ -41174,11 +43842,19 @@
     "named": false
   },
   {
+    "type": "describe",
+    "named": false
+  },
+  {
     "type": "descriptor",
     "named": false
   },
   {
     "type": "detail",
+    "named": false
+  },
+  {
+    "type": "deterministic",
     "named": false
   },
   {
@@ -41198,12 +43874,32 @@
     "named": false
   },
   {
+    "type": "diagnostics",
+    "named": false
+  },
+  {
     "type": "dim",
+    "named": false
+  },
+  {
+    "type": "disable",
+    "named": false
+  },
+  {
+    "type": "disallow",
+    "named": false
+  },
+  {
+    "type": "disconnect",
     "named": false
   },
   {
     "type": "display_opcode",
     "named": true
+  },
+  {
+    "type": "distinct",
+    "named": false
   },
   {
     "type": "do_opcode",
@@ -41219,6 +43915,10 @@
   },
   {
     "type": "downto",
+    "named": false
+  },
+  {
+    "type": "drop",
     "named": false
   },
   {
@@ -41242,6 +43942,10 @@
     "named": true
   },
   {
+    "type": "each",
+    "named": false
+  },
+  {
     "type": "eject",
     "named": false
   },
@@ -41260,6 +43964,14 @@
   {
     "type": "elseif_opcode",
     "named": true
+  },
+  {
+    "type": "enable",
+    "named": false
+  },
+  {
+    "type": "encryption",
+    "named": false
   },
   {
     "type": "end",
@@ -41342,6 +44054,10 @@
     "named": false
   },
   {
+    "type": "enforced",
+    "named": false
+  },
+  {
     "type": "entry_parameter_marker",
     "named": true
   },
@@ -41382,11 +44098,19 @@
     "named": true
   },
   {
+    "type": "exclusive",
+    "named": false
+  },
+  {
     "type": "execute",
     "named": false
   },
   {
     "type": "exfmt",
+    "named": false
+  },
+  {
+    "type": "exists",
     "named": false
   },
   {
@@ -41412,6 +44136,10 @@
   {
     "type": "extender_flags",
     "named": true
+  },
+  {
+    "type": "external",
+    "named": false
   },
   {
     "type": "external_description",
@@ -41649,6 +44377,10 @@
     "named": false
   },
   {
+    "type": "found",
+    "named": false
+  },
+  {
     "type": "free",
     "named": false
   },
@@ -41689,6 +44421,30 @@
     "named": true
   },
   {
+    "type": "function",
+    "named": false
+  },
+  {
+    "type": "get",
+    "named": false
+  },
+  {
+    "type": "global",
+    "named": false
+  },
+  {
+    "type": "go",
+    "named": false
+  },
+  {
+    "type": "goto",
+    "named": false
+  },
+  {
+    "type": "grant",
+    "named": false
+  },
+  {
     "type": "handler",
     "named": false
   },
@@ -41722,6 +44478,10 @@
   },
   {
     "type": "immediate",
+    "named": false
+  },
+  {
+    "type": "implicit",
     "named": false
   },
   {
@@ -41761,6 +44521,10 @@
     "named": false
   },
   {
+    "type": "index",
+    "named": false
+  },
+  {
     "type": "indicator",
     "named": false
   },
@@ -41782,6 +44546,14 @@
   },
   {
     "type": "inner",
+    "named": false
+  },
+  {
+    "type": "inout",
+    "named": false
+  },
+  {
+    "type": "input",
     "named": false
   },
   {
@@ -41885,6 +44657,10 @@
     "named": true
   },
   {
+    "type": "intersect",
+    "named": false
+  },
+  {
     "type": "into",
     "named": false
   },
@@ -41897,11 +44673,23 @@
     "named": true
   },
   {
+    "type": "is",
+    "named": false
+  },
+  {
+    "type": "isolation",
+    "named": false
+  },
+  {
     "type": "iter",
     "named": false
   },
   {
     "type": "join",
+    "named": false
+  },
+  {
+    "type": "key",
     "named": false
   },
   {
@@ -41933,6 +44721,14 @@
     "named": true
   },
   {
+    "type": "label",
+    "named": false
+  },
+  {
+    "type": "language",
+    "named": false
+  },
+  {
     "type": "last",
     "named": false
   },
@@ -41950,6 +44746,10 @@
   },
   {
     "type": "len",
+    "named": false
+  },
+  {
+    "type": "level",
     "named": false
   },
   {
@@ -41972,6 +44772,22 @@
     "type": "line_comment",
     "named": true,
     "extra": true
+  },
+  {
+    "type": "locator",
+    "named": false
+  },
+  {
+    "type": "locators",
+    "named": false
+  },
+  {
+    "type": "lock",
+    "named": false
+  },
+  {
+    "type": "locks",
+    "named": false
   },
   {
     "type": "lookup_equal",
@@ -42018,6 +44834,18 @@
     "named": false
   },
   {
+    "type": "mask",
+    "named": false
+  },
+  {
+    "type": "matched",
+    "named": false
+  },
+  {
+    "type": "max",
+    "named": false
+  },
+  {
     "type": "maxdev",
     "named": false
   },
@@ -42028,6 +44856,14 @@
   {
     "type": "message_severity",
     "named": true
+  },
+  {
+    "type": "mode",
+    "named": false
+  },
+  {
+    "type": "modifies",
+    "named": false
   },
   {
     "type": "monitor_opcode",
@@ -42042,8 +44878,16 @@
     "named": true
   },
   {
+    "type": "name",
+    "named": false
+  },
+  {
     "type": "name_fragment",
     "named": true
+  },
+  {
+    "type": "new",
+    "named": false
   },
   {
     "type": "next",
@@ -42067,6 +44911,10 @@
   },
   {
     "type": "not",
+    "named": false
+  },
+  {
+    "type": "null",
     "named": false
   },
   {
@@ -42103,6 +44951,10 @@
   },
   {
     "type": "oflind",
+    "named": false
+  },
+  {
+    "type": "old",
     "named": false
   },
   {
@@ -42151,6 +45003,10 @@
   },
   {
     "type": "outer",
+    "named": false
+  },
+  {
+    "type": "output",
     "named": false
   },
   {
@@ -42230,6 +45086,10 @@
     "named": false
   },
   {
+    "type": "ownership",
+    "named": false
+  },
+  {
     "type": "packeven",
     "named": false
   },
@@ -42243,6 +45103,18 @@
   },
   {
     "type": "pass",
+    "named": false
+  },
+  {
+    "type": "password",
+    "named": false
+  },
+  {
+    "type": "path",
+    "named": false
+  },
+  {
+    "type": "permission",
     "named": false
   },
   {
@@ -42282,7 +45154,23 @@
     "named": false
   },
   {
+    "type": "preserve",
+    "named": false
+  },
+  {
+    "type": "primary",
+    "named": false
+  },
+  {
     "type": "prior",
+    "named": false
+  },
+  {
+    "type": "privileges",
+    "named": false
+  },
+  {
+    "type": "procedure",
     "named": false
   },
   {
@@ -42346,6 +45234,10 @@
     "named": false
   },
   {
+    "type": "reads",
+    "named": false
+  },
+  {
     "type": "recno",
     "named": false
   },
@@ -42362,11 +45254,23 @@
     "named": true
   },
   {
+    "type": "referencing",
+    "named": false
+  },
+  {
+    "type": "refresh",
+    "named": false
+  },
+  {
     "type": "rel",
     "named": false
   },
   {
     "type": "relative",
+    "named": false
+  },
+  {
+    "type": "release",
     "named": false
   },
   {
@@ -42390,12 +45294,24 @@
     "named": true
   },
   {
+    "type": "restart",
+    "named": false
+  },
+  {
     "type": "restore",
+    "named": false
+  },
+  {
+    "type": "result",
     "named": false
   },
   {
     "type": "result_duration_unit",
     "named": true
+  },
+  {
+    "type": "retain",
+    "named": false
   },
   {
     "type": "return",
@@ -42406,6 +45322,14 @@
     "named": true
   },
   {
+    "type": "returns",
+    "named": false
+  },
+  {
+    "type": "revoke",
+    "named": false
+  },
+  {
     "type": "right",
     "named": false
   },
@@ -42414,7 +45338,15 @@
     "named": false
   },
   {
+    "type": "role",
+    "named": false
+  },
+  {
     "type": "rollback",
+    "named": false
+  },
+  {
+    "type": "rounding",
     "named": false
   },
   {
@@ -42442,8 +45374,16 @@
     "named": false
   },
   {
+    "type": "savepoint",
+    "named": false
+  },
+  {
     "type": "scan_opcode",
     "named": true
+  },
+  {
+    "type": "schema",
+    "named": false
   },
   {
     "type": "scroll",
@@ -42470,11 +45410,27 @@
     "named": false
   },
   {
+    "type": "session",
+    "named": false
+  },
+  {
     "type": "set",
     "named": false
   },
   {
+    "type": "sets",
+    "named": false
+  },
+  {
     "type": "sfile",
+    "named": false
+  },
+  {
+    "type": "share",
+    "named": false
+  },
+  {
+    "type": "signal",
     "named": false
   },
   {
@@ -42498,9 +45454,17 @@
     "named": true
   },
   {
+    "type": "sql",
+    "named": false
+  },
+  {
     "type": "sql_block_comment",
     "named": true,
     "extra": true
+  },
+  {
+    "type": "sql_ddl_kind",
+    "named": true
   },
   {
     "type": "sql_end",
@@ -42524,7 +45488,27 @@
     "named": true
   },
   {
+    "type": "sqlerror",
+    "named": false
+  },
+  {
+    "type": "sqlstate",
+    "named": false
+  },
+  {
     "type": "sqltype",
+    "named": false
+  },
+  {
+    "type": "sqlwarning",
+    "named": false
+  },
+  {
+    "type": "start",
+    "named": false
+  },
+  {
+    "type": "statement",
     "named": false
   },
   {
@@ -42556,7 +45540,31 @@
     "named": true
   },
   {
+    "type": "system_time",
+    "named": false
+  },
+  {
+    "type": "table",
+    "named": false
+  },
+  {
+    "type": "tag",
+    "named": false
+  },
+  {
     "type": "template",
+    "named": false
+  },
+  {
+    "type": "temporal",
+    "named": false
+  },
+  {
+    "type": "temporary",
+    "named": false
+  },
+  {
+    "type": "then",
     "named": false
   },
   {
@@ -42588,11 +45596,35 @@
     "named": true
   },
   {
+    "type": "transaction",
+    "named": false
+  },
+  {
+    "type": "transfer",
+    "named": false
+  },
+  {
     "type": "translate_opcode",
     "named": true
   },
   {
+    "type": "trigger",
+    "named": false
+  },
+  {
+    "type": "truncate",
+    "named": false
+  },
+  {
     "type": "undefine",
+    "named": false
+  },
+  {
+    "type": "union",
+    "named": false
+  },
+  {
+    "type": "unique",
     "named": false
   },
   {
@@ -42605,6 +45637,10 @@
   },
   {
     "type": "usage",
+    "named": false
+  },
+  {
+    "type": "user",
     "named": false
   },
   {
@@ -42624,7 +45660,15 @@
     "named": false
   },
   {
+    "type": "variable",
+    "named": false
+  },
+  {
     "type": "varying",
+    "named": false
+  },
+  {
+    "type": "view",
     "named": false
   },
   {
@@ -42656,6 +45700,10 @@
     "named": true
   },
   {
+    "type": "whenever",
+    "named": false
+  },
+  {
     "type": "where",
     "named": false
   },
@@ -42665,6 +45713,10 @@
   },
   {
     "type": "without",
+    "named": false
+  },
+  {
+    "type": "work",
     "named": false
   },
   {
@@ -42690,6 +45742,10 @@
   {
     "type": "xml_sax_opcode",
     "named": true
+  },
+  {
+    "type": "xmlparse",
+    "named": false
   },
   {
     "type": "||",

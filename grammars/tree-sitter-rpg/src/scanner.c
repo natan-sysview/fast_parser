@@ -1079,6 +1079,14 @@ static bool scan_fixed_sql_break(Scanner *scanner, TSLexer *lexer, const bool *v
   } while (true);
 }
 
+static bool scan_free_sql_end(Scanner *scanner, TSLexer *lexer) {
+  if (lexer->lookahead != ';') return false;
+  lexer->advance(lexer, false);
+  lexer->mark_end(lexer);
+  scanner->sql_mode = SQL_NONE;
+  return emit(lexer, SQL_END);
+}
+
 static bool scan_sql(Scanner *scanner, TSLexer *lexer, const bool *valid) {
   while (space(lexer->lookahead)) lexer->advance(lexer, true);
   if (eol(lexer->lookahead)) {
@@ -1092,10 +1100,7 @@ static bool scan_sql(Scanner *scanner, TSLexer *lexer, const bool *valid) {
     return emit(lexer, FIXED_SQL_SUFFIX);
   }
   if (scanner->sql_mode == SQL_FREE && lexer->lookahead == ';' && valid[SQL_END]) {
-    lexer->advance(lexer, false);
-    lexer->mark_end(lexer);
-    scanner->sql_mode = SQL_NONE;
-    return emit(lexer, SQL_END);
+    return scan_free_sql_end(scanner, lexer);
   }
   if (lexer->lookahead == '-' && valid[SQL_LINE_COMMENT]) {
     lexer->advance(lexer, false);
@@ -1162,8 +1167,12 @@ void tree_sitter_rpg_external_scanner_deserialize(void *payload, const char *buf
 
 bool tree_sitter_rpg_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid) {
   Scanner *scanner = payload;
-  // Tree-sitter asks for every token during error recovery.
-  if (valid[DATA_RECORD] && valid[TRADITIONAL]) return false;
+  // In recovery, recognize only actual SQL terminators; do not carry free SQL into the next RPG statement.
+  if (valid[DATA_RECORD] && valid[TRADITIONAL]) {
+    if (scanner->sql_mode != SQL_FREE || !valid[SQL_END]) return false;
+    while (space(lexer->lookahead)) lexer->advance(lexer, true);
+    return scan_free_sql_end(scanner, lexer);
+  }
   if (scanner->operand_count) return scan_operand_part(scanner, lexer, valid);
   if (scanner->sql_mode != SQL_NONE) return scan_sql(scanner, lexer, valid);
   if (lexer->eof(lexer)) return valid[END_OF_INPUT] && emit(lexer, END_OF_INPUT);
