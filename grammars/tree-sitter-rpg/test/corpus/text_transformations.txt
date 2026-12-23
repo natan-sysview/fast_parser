@@ -609,3 +609,5 @@ XLATE cannot fall back to an ordinary declaration constant
 **FREE
 dcl-c Caption %xlate('a':'A':'abc');
 --------------------------------------------------------------------------------
+
+

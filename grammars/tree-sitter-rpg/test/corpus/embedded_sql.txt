@@ -201,15 +201,72 @@ exec sql call DATA.PROCESS(:lookup, :outCode);
       procedure: (sql_object_name
         schema: (identifier)
         object: (identifier))
-      arguments: (sql_group
-        (sql_fragment
+      arguments: (sql_call_arguments
+        argument: (sql_scalar_fragment
           (sql_host_variable
             name: (sql_host_name
-              variable: (identifier)))
+              variable: (identifier))))
+        argument: (sql_scalar_fragment
           (sql_host_variable
             name: (sql_host_name
               variable: (identifier))))))
     end: (sql_end)))
+
+================================================================================
+SQL CALL arguments keep nested commas, host indicators and empty lists separate
+================================================================================
+**FREE
+exec sql call LIB.PROC(COALESCE(:first, 0), :row.item indicator :flag, 'a,b');
+exec sql call LIB.PROC();
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_call
+      procedure: (sql_object_name
+        schema: (identifier)
+        object: (identifier))
+      arguments: (sql_call_arguments
+        argument: (sql_scalar_fragment
+          (identifier)
+          (sql_group
+            (sql_fragment
+              (sql_host_variable
+                name: (sql_host_name
+                  variable: (identifier)))
+              (sql_number))))
+        argument: (sql_scalar_fragment
+          (sql_host_variable
+            name: (sql_host_name
+              structure: (identifier)
+              variable: (identifier))
+            indicator: (sql_indicator
+              name: (sql_host_name
+                variable: (identifier)))))
+        argument: (sql_scalar_fragment
+          (sql_string))))
+    end: (sql_end))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_call
+      procedure: (sql_object_name
+        schema: (identifier)
+        object: (identifier))
+      arguments: (sql_call_arguments))
+    end: (sql_end)))
+
+================================================================================
+SQL CALL rejects an omitted item between commas
+:error
+================================================================================
+**FREE
+exec sql call LIB.PROC(:first, , :last);
+--------------------------------------------------------------------------------
+
+(source_file)
 
 ================================================================================
 Fixed SQL preserves continuation and program scope, including empty first payload line
@@ -595,3 +652,5 @@ An unclosed SQL string cannot end the statement
 **FREE
 exec sql insert into APP.T values ('not closed);
 --------------------------------------------------------------------------------
+
+

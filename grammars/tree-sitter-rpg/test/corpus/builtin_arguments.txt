@@ -354,3 +354,5 @@ Edit word has no currency argument
 **FREE
 resultText = %editw(value:mask:*CURSYM);
 --------------------------------------------------------------------------------
+
+

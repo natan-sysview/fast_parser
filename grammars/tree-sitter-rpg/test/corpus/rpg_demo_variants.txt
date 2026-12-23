@@ -1,0 +1,524 @@
+================================================================================
+Status queries work in fixed and column-limited free calculations
+================================================================================
+     C                   EVAL      Status = %STATUS()
+       Last = %status(FileA);
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_assignment
+      opcode: (assignment_opcode)
+      target: (identifier)
+      value: (invocation
+        target: (operation_status_builtin))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (operation_status_builtin)
+      arguments: (file_feedback_arguments
+        file: (identifier)))))
+
+================================================================================
+Free system queries retain the optional status file and nullary targets
+================================================================================
+**FREE
+Status = %status();
+Old = %status(FileA);
+Flag = %shtdn;
+return CallJava(%this);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (operation_status_builtin)))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (operation_status_builtin)
+      arguments: (file_feedback_arguments
+        file: (identifier))))
+  (free_assignment
+    target: (identifier)
+    value: (invocation
+      target: (system_query_builtin)))
+  (free_flow
+    value: (invocation
+      target: (identifier)
+      arguments: (argument_list
+        (invocation
+          target: (system_query_builtin))))))
+
+================================================================================
+WHENEVER separates procedure subroutine and label targets
+================================================================================
+**FREE
+exec sql whenever not found do Handler;
+exec sql whenever sqlwarning do OnWarning();
+exec sql whenever sqlerror goto Failed;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_whenever
+      condition: (sql_whenever_condition)
+      action: (sql_whenever_action
+        (sql_whenever_do
+          subroutine: (identifier))))
+    end: (sql_end))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_whenever
+      condition: (sql_whenever_condition)
+      action: (sql_whenever_action
+        (sql_whenever_do
+          procedure: (identifier))))
+    end: (sql_end))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_whenever
+      condition: (sql_whenever_condition)
+      action: (sql_whenever_action
+        label: (identifier)))
+    end: (sql_end)))
+
+================================================================================
+Fixed SQL DO recovery keeps the handler and next RPG row
+================================================================================
+     C/EXEC SQL
+     C+  WHENEVER SQLERROR DO Handler
+     C/END-EXEC
+     C                   EVAL      Status = %STATUS()
+--------------------------------------------------------------------------------
+
+(source_file
+  (exec_sql
+    begin: (fixed_sql_begin)
+    (fixed_sql_continuation)
+    statement: (sql_whenever
+      condition: (sql_whenever_condition)
+      action: (sql_whenever_action
+        (sql_whenever_do
+          subroutine: (identifier))))
+    end: (sql_end))
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_assignment
+      opcode: (assignment_opcode)
+      target: (identifier)
+      value: (invocation
+        target: (operation_status_builtin)))))
+
+================================================================================
+Derived VALUES preserve rows aliases and column names
+================================================================================
+**FREE
+exec sql declare Items cursor for select Id
+ from (values (1), (2)) as Entries(Id);
+exec sql fetch Items for 2 rows into :buffer :indicators;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_cursor_declaration
+      cursor: (identifier)
+      query: (sql_select
+        projection: (sql_fragment
+          (identifier))
+        from: (sql_from
+          source: (sql_source
+            relation: (sql_derived_values
+              values: (sql_values
+                row: (sql_group
+                  (sql_fragment
+                    (sql_number)))
+                row: (sql_group
+                  (sql_fragment
+                    (sql_number)))))
+            alias: (identifier)
+            columns: (sql_insert_columns
+              column: (identifier))))))
+    end: (sql_end))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_fetch
+      cursor: (identifier)
+      rows: (sql_row_count
+        count: (sql_number))
+      into: (sql_into
+        variable: (sql_host_variable
+          name: (sql_host_name
+            variable: (identifier))
+          indicator: (sql_indicator
+            name: (sql_host_name
+              variable: (identifier))))))
+    end: (sql_end)))
+
+================================================================================
+Descriptor host is separate from the subsequent assignment host
+================================================================================
+**FREE
+exec sql get descriptor :handle :colCount = COUNT;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_descriptor_access
+      descriptor: (sql_descriptor
+        name: (sql_host_variable
+          name: (sql_host_name
+            variable: (identifier))))
+      assignment: (sql_descriptor_assignment
+        target: (sql_host_variable
+          name: (sql_host_name
+            variable: (identifier)))
+        value: (identifier)))
+    end: (sql_end)))
+
+================================================================================
+File formatted separators coexist with compact suffix formats
+================================================================================
+**FREE
+dcl-f Ledger disk(100) usage(*input) datfmt(*mdy:'-') timfmt(*hms:',');
+dcl-f Other disk(100) usage(*input) timfmt(*hms:);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_file_declaration
+    name: (identifier)
+    device: (free_file_device
+      kind: (file_device_name)
+      record_length: (number_literal))
+    attribute: (file_usage
+      mode: (file_usage_mode))
+    attribute: (file_date_format
+      kind: (definition_format_kind)
+      format: (date_format
+        name: (storage_datetime_format_name))
+      separator: (file_format_separator))
+    attribute: (file_time_format
+      kind: (definition_format_kind)
+      format: (time_format
+        name: (storage_datetime_format_name))
+      separator: (file_format_separator)))
+  (free_file_declaration
+    name: (identifier)
+    device: (free_file_device
+      kind: (file_device_name)
+      record_length: (number_literal))
+    attribute: (file_usage
+      mode: (file_usage_mode))
+    attribute: (file_time_format
+      kind: (definition_format_kind)
+      format: (time_format
+        name: (storage_datetime_format_name)
+        separator: (definition_datetime_separator)))))
+
+================================================================================
+LIKEFILE parameters and null extraction keep distinct roles
+================================================================================
+**FREE
+dcl-pr Lookup;
+ FileArg likefile(Model) options(*nopass:*omit);
+end-pr;
+dcl-ds Nulls likerec(Model.Record:*all:*null);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_prototype
+    name: (identifier)
+    parameter: (free_parameter
+      name: (identifier)
+      type: (file_template
+        file: (identifier))
+      options: (parameter_options
+        option: (parameter_option)
+        option: (parameter_option))))
+  (free_data_structure
+    name: (identifier)
+    template: (definition_like_record
+      record: (qualified_reference
+        object: (identifier)
+        member: (identifier))
+      extraction: (record_extraction))))
+
+================================================================================
+Encoding conversion options and file fill literals have typed values
+================================================================================
+**FREE
+ctl-opt ccsidcvt(*list:*excp) charcount(*natural) charcounttypes(*utf8);
+Hex = *allx'4142';
+Text = *allg'日';
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_control
+    attribute: (control_ccsid_conversion)
+    attribute: (control_character_count
+      counting_mode: (character_count_mode))
+    attribute: (control_character_count_types))
+  (free_assignment
+    target: (identifier)
+    value: (figurative_fill
+      mode: (figurative_fill_mode)
+      pattern: (string_literal)))
+  (free_assignment
+    target: (identifier)
+    value: (figurative_fill
+      mode: (figurative_fill_mode)
+      pattern: (string_literal))))
+
+================================================================================
+Indexed member reads preserve each subfield and subscript
+================================================================================
+**FREE
+Total = Parent.Child(1).Numbers(Index) + Parent.Child(2).Numbers(3);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_assignment
+    target: (identifier)
+    value: (binary_expression
+      left: (indexed_reference
+        object: (qualified_reference
+          object: (indexed_reference
+            object: (qualified_reference
+              object: (identifier)
+              member: (identifier))
+            index: (number_literal))
+          member: (identifier))
+        index: (identifier))
+      right: (indexed_reference
+        object: (qualified_reference
+          object: (indexed_reference
+            object: (qualified_reference
+              object: (identifier)
+              member: (identifier))
+            index: (number_literal))
+          member: (identifier))
+        index: (number_literal)))))
+
+================================================================================
+WHENEVER DO requires a target
+:error
+================================================================================
+**FREE
+exec sql whenever sqlerror do;
+--------------------------------------------------------------------------------
+
+(source_file)
+
+================================================================================
+Status accepts at most one file
+:error
+================================================================================
+**FREE
+x = %status(FileA:FileB);
+--------------------------------------------------------------------------------
+
+(source_file)
+
+================================================================================
+Continued typed values do not move the following declaration into the literal
+================================================================================
+**FREE
+dcl-c Hex X'AB+
+  CD';
+dcl-s Label char(2) inz('OK');
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_constant_declaration
+    name: (identifier)
+    value: (string_literal))
+  (free_variable_declaration
+    name: (identifier)
+    type: (free_data_type
+      kind: (data_type_name)
+      length: (number_literal))
+    attribute: (definition_initialization
+      value: (string_literal))))
+
+================================================================================
+Fixed file attribute continuation keeps both identifier fragments
+================================================================================
+     F                                     RENAME(Source...
+     F                                     Record:Local...
+     F                                     Record)
+     F                                     HANDLER('LAB/SRV(RUN)'
+     F                                     :Area)
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_file_spec
+    attribute: (file_format_rename
+      external: (fixed_file_continued_name
+        part: (identifier)
+        part: (name_fragment))
+      local: (fixed_file_continued_name
+        part: (identifier)
+        part: (name_fragment))))
+  (fixed_file_spec
+    attribute: (file_open_access
+      target: (string_literal)
+      communication_area: (identifier))))
+
+================================================================================
+XML SQL host declarations can retain their encoding
+================================================================================
+**FREE
+dcl-s XmlData sqltype(XML_CLOB:128) ccsid(37);
+exec sql values XMLPARSE(DOCUMENT '<r/>') into :XmlData;
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_variable_declaration
+    name: (identifier)
+    type: (definition_sql_type
+      name: (identifier)
+      length: (number_literal))
+    attribute: (definition_ccsid
+      value: (number_literal)))
+  (exec_sql
+    begin: (free_sql_begin)
+    statement: (sql_values_into
+      expressions: (sql_fragment
+        (identifier)
+        (sql_group
+          (sql_fragment
+            (identifier)
+            (sql_string))))
+      into: (sql_into
+        variable: (sql_host_variable
+          name: (sql_host_name
+            variable: (identifier)))))
+    end: (sql_end)))
+
+================================================================================
+Corresponding subarrays expose separate read and write ranges
+================================================================================
+**FREE
+eval-corr %subarr(Target:2:2) = %subarr(Source:1:2);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_correlation
+    target: (subarray_target
+      array: (identifier)
+      start: (number_literal)
+      count: (number_literal))
+    source: (sort_array_slice
+      array: (identifier)
+      start: (number_literal)
+      length: (number_literal))))
+
+================================================================================
+Fixed calculation continues the name rather than starting a new record
+================================================================================
+     C                   EVAL      Result = Part...
+     C                             Continued
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_calculation
+    form: (calculation_form)
+    operation: (fixed_assignment
+      opcode: (assignment_opcode)
+      target: (identifier)
+      value: (fixed_expression_continued_name
+        part: (identifier)
+        part: (name_fragment)))))
+
+================================================================================
+A varying array can derive its capacity from its initialization
+================================================================================
+**FREE
+dcl-s Values int(10) dim(*auto:*inz) inz(*list:1:2);
+dcl-s Other int(10) dim(*var:*inz) inz(Defaults);
+--------------------------------------------------------------------------------
+
+(source_file
+  (source_mode
+    (fully_free))
+  (free_variable_declaration
+    name: (identifier)
+    type: (free_data_type
+      kind: (data_type_name)
+      digits: (number_literal))
+    attribute: (definition_initialization_dimension
+      allocation: (definition_array_allocation)
+      capacity_from: (initialization_dimension_source))
+    attribute: (definition_list_initialization
+      mode: (initialization_list_marker)
+      item: (number_literal)
+      item: (number_literal)))
+  (free_variable_declaration
+    name: (identifier)
+    type: (free_data_type
+      kind: (data_type_name)
+      digits: (number_literal))
+    attribute: (definition_initialization_dimension
+      allocation: (definition_array_allocation)
+      capacity_from: (initialization_dimension_source))
+    attribute: (definition_initialization
+      value: (identifier))))
+
+================================================================================
+A fixed varying array keeps allocation, capacity source and initializer
+================================================================================
+     Dcolors           S              8A   DIM(*VAR:*INZ)
+     D                                     INZ(*LIST:'R':'B')
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_definition_spec
+    name: (definition_name)
+    kind: (definition_type)
+    length_or_end: (to_position_or_length)
+    type: (data_type_code)
+    attribute: (definition_initialization_dimension
+      allocation: (definition_array_allocation)
+      capacity_from: (initialization_dimension_source))
+    continuation: (fixed_definition_keyword_line
+      attribute: (definition_list_initialization
+        mode: (initialization_list_marker)
+        item: (string_literal)
+        item: (string_literal)))))
+
+================================================================================
+A varying array does not accept an initializer list marker as capacity
+:error
+================================================================================
+**FREE
+dcl-s Values int(10) dim(*auto:*list);
+--------------------------------------------------------------------------------
+
+(source_file)

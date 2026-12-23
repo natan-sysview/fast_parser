@@ -57,6 +57,8 @@ enum Token {
   FILE_NO_RECORD, FILE_ERROR, FILE_EQUAL, FILE_EOF, FILE_BOF,
   BOUND_CALL,
   ENTRY_LIST_START, OMIT_PARAMETER_START,
+  COMMIT_OP, ROLLBACK_OP, POST_OP, NEXT_OP, FORCE_OP, SHUTDOWN_OP,
+  TEMPORAL_TEST_OP, BIT_TEST_OP, ZONE_TEST_OP, ZONE_MOVE_OP,
   UNRECOGNIZED,
   // Internal classifications; the parser still receives KEYED or FILE_IO.
   KEYED_EQUAL, KEYED_NEXT, KEYED_PREVIOUS,
@@ -157,6 +159,9 @@ static enum Token operation(const char *word) {
     {"EVAL-CORR",CORRELATION},{"DATA-INTO",DATA_INTO},{"DATA-GEN",DATA_GEN},
     {"XML-INTO",XML_INTO},{"XML-SAX",XML_SAX},{"SORTA",SORT},{"DSPLY",DISPLAY},
     {"DEALLOC",DEALLOCATION},{"ALLOC",ALLOCATION},{"REALLOC",ALLOCATION},
+    {"COMMIT",COMMIT_OP},{"ROLBK",ROLLBACK_OP},{"POST",POST_OP},{"NEXT",NEXT_OP},
+    {"FORCE",FORCE_OP},{"SHTDN",SHUTDOWN_OP},{"TEST",TEMPORAL_TEST_OP},
+    {"TESTB",BIT_TEST_OP},{"TESTZ",ZONE_TEST_OP},
   };
   for (size_t i = 0; i < sizeof(blocks) / sizeof(blocks[0]); ++i) {
     if (strcmp(word, blocks[i].name) == 0) return blocks[i].token;
@@ -173,7 +178,7 @@ static enum Token operation(const char *word) {
   if (strcmp(word, "CALLP") == 0) return PROCEDURE_CALL;
   if (in_catalog(word, "MOVE MOVEL MOVEA")) return MOVE;
   if (in_catalog(word, "BITON BITOFF")) return BITS;
-  if (in_catalog(word, "ADD DIV MULT SUB Z-ADD Z-SUB")) return NUMERIC;
+  if (in_catalog(word, "ADD DIV MULT SQRT SUB Z-ADD Z-SUB")) return NUMERIC;
   if (in_catalog(word, "SETON SETOFF")) return INDICATOR_SETTING;
   if (in_catalog(word, "UPDATE EXFMT")) return RECORD_OUTPUT;
   if (in_catalog(word, "CHAIN SETGT")) return KEYED;
@@ -193,9 +198,8 @@ static enum Token operation(const char *word) {
   if (in_catalog(word, "EXSR GOTO TAG LEAVE LEAVESR ITER")) return BRANCH;
   if (in_catalog(word, "CAB CABEQ CABGE CABGT CABLE CABLT CABNE")) return COMPARISON;
   if (strcmp(word, "THROW") == 0) return EXTENDED;
-  if (in_catalog(word,
-      "COMMIT FORCE MHHZO MHLZO MLHZO MLLZO NEXT "
-      "POST ROLBK SHTDN SND-MSG TEST TESTB TESTDE TESTZ")) return TRADITIONAL;
+  if (in_catalog(word, "MHHZO MHLZO MLHZO MLLZO")) return ZONE_MOVE_OP;
+  if (strcmp(word, "TESTDE") == 0) return TRADITIONAL;
   return UNRECOGNIZED;
 }
 
@@ -256,6 +260,9 @@ static enum Token c_row_marker(enum Token token) {
     case EXTRACT_DURATION: case DEALLOCATION: case ALLOCATION: return C_SIMPLE_ROLE;
     case DUMP: case COMPARE: case LOOKUP: case CONCAT: case CHECK_TEXT: case SUBSTRING:
     case ADD_DURATION: case SUBTRACT_DURATION: case DISPLAY: return C_NAMED_FACTORS;
+    case COMMIT_OP: case ROLLBACK_OP: case POST_OP: case NEXT_OP: case FORCE_OP:
+    case SHUTDOWN_OP: case TEMPORAL_TEST_OP: case BIT_TEST_OP: case ZONE_TEST_OP:
+    case ZONE_MOVE_OP: return C_NAMED_FACTORS;
     case SCAN: case TRANSLATE: return C_SPLIT_FIRST;
     case READ_AREA: case WRITE_AREA: return C_DATA_AREA;
     default: return C;
@@ -1220,6 +1227,7 @@ bool tree_sitter_rpg_external_scanner_scan(void *payload, TSLexer *lexer, const 
       valid[CLEAR] || valid[RESET] || valid[OCCUR] || valid[DEFINE] || valid[ROUND_ASSIGNMENT];
     for (unsigned token = CLOCK; token <= WRITE_AREA; ++token) wants_opcode |= valid[token];
     for (unsigned token = CORRELATION; token <= ALLOCATION; ++token) wants_opcode |= valid[token];
+    for (unsigned token = COMMIT_OP; token <= ZONE_MOVE_OP; ++token) wants_opcode |= valid[token];
     for (unsigned token = KEYED; token <= TRADITIONAL; ++token) wants_opcode |= valid[token];
     for (unsigned token = ASSIGNMENT; token <= ENDMON; ++token) {
       if (token != ANNOTATION_LINE && token != TRADITIONAL_COMMENT) wants_opcode |= valid[token];

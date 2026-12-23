@@ -6,8 +6,13 @@ x64, and macOS on Intel and Apple Silicon.
 
 ```sh
 dotnet add package FastParser --version 0.1.4
-dotnet add package FastParser.Language.Rpg --version 0.1.1
+dotnet add package FastParser.Language.Rpg --version 0.1.2
 ```
+
+Version 0.1.2 improves fixed, mixed, and fully free RPG parsing, including
+inferred varying-array capacity and named operands for traditional operations.
+The SQL CALL `arguments` field now points to `sql_call_arguments`, whose
+ordered `argument` children distinguish nested or quoted commas.
 
 ```csharp
 using FastParse;
