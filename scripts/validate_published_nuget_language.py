@@ -14,7 +14,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from validate_nuget_language_package import CL_PROGRAM, DDS_PROGRAM, RPG_PROGRAM, prepend_introspection_check
+from validate_nuget_language_package import CL_PROGRAM, DDS_PROGRAM, JCL_GCOS8_PROGRAM, RPG_PROGRAM, prepend_introspection_check
 
 
 CORE_PACKAGE = "FastParser"
@@ -534,8 +534,9 @@ def package_index_url(language: str) -> str:
 
 
 def smoke_program(language: str) -> str:
-    if language in {"cl", "dds", "rpg"}:
-        program = {"cl": CL_PROGRAM, "dds": DDS_PROGRAM, "rpg": RPG_PROGRAM}[language]
+    programs = {"cl": CL_PROGRAM, "dds": DDS_PROGRAM, "jcl-gcos8": JCL_GCOS8_PROGRAM, "rpg": RPG_PROGRAM}
+    if language in programs:
+        program = programs[language]
         return prepend_introspection_check(program, language).replace(
             "FastParser language NuGet smoke OK", "FastParser published language NuGet smoke OK"
         )
