@@ -72,7 +72,7 @@ jobs:
           - {rid: linux-x64, runner: ubuntu-24.04, platform: linux, arch: x64, suffix: tar.gz}
           - {rid: win-x64, runner: windows-2025, platform: windows, arch: x64, suffix: zip}
           - {rid: osx-x64, runner: macos-15-intel, platform: macos, arch: x64, suffix: tar.gz}
-          - {rid: osx-arm64, runner: macos-15, platform: macos, arch: arm64, suffix: tar.gz}
+          - {rid: osx-arm64, runner: macos-26, platform: macos, arch: arm64, suffix: tar.gz}
     runs-on: ${{ matrix.target.runner }}
     timeout-minutes: 30
     steps:
@@ -147,7 +147,7 @@ jobs:
           - {rid: linux-x64, runner: ubuntu-24.04}
           - {rid: win-x64, runner: windows-2025}
           - {rid: osx-x64, runner: macos-15-intel}
-          - {rid: osx-arm64, runner: macos-15}
+          - {rid: osx-arm64, runner: macos-26}
     runs-on: ${{ matrix.target.runner }}
     steps:
       - uses: actions/checkout@v4
@@ -212,7 +212,7 @@ jobs:
           - {rid: linux-x64, runner: ubuntu-24.04}
           - {rid: win-x64, runner: windows-2025}
           - {rid: osx-x64, runner: macos-15-intel}
-          - {rid: osx-arm64, runner: macos-15}
+          - {rid: osx-arm64, runner: macos-26}
     runs-on: ${{ matrix.target.runner }}
     steps:
       - uses: actions/checkout@v4
