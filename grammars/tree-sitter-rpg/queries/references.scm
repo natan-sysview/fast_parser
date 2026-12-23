@@ -57,6 +57,18 @@
   invocation: (invocation target: (identifier) @call.prototype))
 (invocation target: (identifier) @call.prototype
   arguments: (argument_list omitted: (omitted_call_argument) @call.omitted))
+[(free_call invocation: (invocation target: (identifier) @call.invoked
+   arguments: (argument_list)? @call.arguments))
+ (fixed_procedure_call invocation: (invocation target: (identifier) @call.invoked
+   arguments: (argument_list)? @call.arguments))]
+
+(fixed_transaction boundary: (_)? @transaction.boundary
+  opcode: (_) @transaction.opcode error: (_)? @transaction.error)
+[(fixed_post device: (_)? @feedback.device opcode: (_) @feedback.opcode
+   file: (_)? @feedback.file feedback: (_)? @feedback.destination error: (_)? @feedback.error)
+ (fixed_next device: (_) @feedback.device opcode: (_) @feedback.opcode
+   file: (_) @feedback.file error: (_)? @feedback.error)
+ (fixed_force opcode: (_) @feedback.opcode file: (_) @feedback.file)]
 
 (include_directive kind: (include_directive_kind) @copy.kind
   target: (include_member
@@ -117,6 +129,8 @@
 (sql_merge target: (sql_source relation: (sql_object_name) @sql.write_table)
   source: (sql_source relation: (sql_object_name) @sql.read_table))
 (sql_call procedure: (sql_object_name) @sql.procedure)
+(sql_call procedure: (sql_object_name) @sql.call_target
+  arguments: (sql_call_arguments argument: (_) @sql.call_argument))
 (sql_cursor_declaration cursor: (_) @sql.cursor
   query: (sql_select from: (sql_from source: (sql_source relation: (sql_object_name) @sql.read_table))))
 (sql_fetch cursor: (_) @sql.cursor rows: (sql_row_count count: (_) @sql.rows)
@@ -132,6 +146,12 @@
 (sql_exists_predicate query: (_) @sql.exists_query)
 (sql_in_predicate set: (_) @sql.in_set)
 (sql_cte name: (_) @sql.cte_name)
+(sql_source relation: (sql_derived_values values: (_) @sql.derived_values)
+  alias: (_)? @sql.derived_alias)
+(sql_whenever condition: (_) @sql.whenever_condition
+  action: (sql_whenever_action (sql_whenever_do subroutine: (_) @sql.whenever_subroutine)))
+(sql_whenever condition: (_) @sql.whenever_condition
+  action: (sql_whenever_action (sql_whenever_do procedure: (_) @sql.whenever_procedure)))
 (sql_set_operation operator: _ @sql.set_operator right: (_) @sql.set_operand)
 (sql_merge target: (sql_source relation: (sql_object_name) @sql.write_table)
   source: (sql_source relation: (sql_subquery)))
@@ -141,6 +161,8 @@
 (sql_declare_procedure external_name: (_) @sql.external_procedure)
 (sql_associate_locators procedure: (_) @sql.procedure)
 (sql_create_view view: (_) @sql.created_object)
+(sql_create_table table: (_) @sql.created_object)
+(sql_alter_table table: (_) @sql.ddl_target)
 (sql_create_alias target: (_) @sql.ddl_target)
 (sql_create_index table: (_) @sql.ddl_target)
 (sql_create_trigger table: (_) @sql.trigger_table body: (_) @sql.trigger_body)
@@ -662,6 +684,15 @@
   attribute: (definition_initialization_dimension count_from: (_) @array_declaration.count_from)
   continuation: (fixed_definition_keyword_line attribute: (definition_list_initialization
     mode: (_) @array_declaration.list item: (_) @array_declaration.item)))
+[(free_variable_declaration name: (_) @array_declaration.name
+   attribute: (definition_initialization_dimension allocation: (_) @array_declaration.allocation
+     capacity_from: (_) @array_declaration.capacity_from))
+ (free_subfield name: (_) @array_declaration.name
+   attribute: (definition_initialization_dimension allocation: (_) @array_declaration.allocation
+     capacity_from: (_) @array_declaration.capacity_from))
+ (fixed_definition_spec name: (_) @array_declaration.name
+   attribute: (definition_initialization_dimension allocation: (_) @array_declaration.allocation
+     capacity_from: (_) @array_declaration.capacity_from))]
 
 (free_variable_declaration name: (_) @external_like.owner
   type: (definition_like_external mode: (_) @external_like.mode
@@ -730,6 +761,12 @@
   arguments: (file_feedback_arguments file: (identifier) @feedback.file)) @feedback.expression
 (invocation target: [(file_end_builtin) (file_equal_builtin) (file_found_builtin)
                      (operation_status_builtin)] @feedback.latest !arguments) @feedback.expression
+(invocation target: (system_query_builtin) @system.query)
+(indexed_reference object: (qualified_reference) @array.qualified_object
+  index: (_) @array.index)
+[(fixed_expression_continued_name part: (_) @continued_name.part)
+ (fixed_keyword_continued_name part: (_) @continued_name.part)
+ (fixed_file_continued_name part: (_) @continued_name.part)]
 (invocation target: (operation_error_builtin) @feedback.error !arguments) @feedback.expression
 
 (invocation target: (builtin_name) @decimal.builtin

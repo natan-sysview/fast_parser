@@ -299,3 +299,5 @@ Fixed array list must not borrow a value from another declaration
      Dbroken           S              8A   DIM(*INZ) INZ(*LIST :
      Dnext             S              8A   INZ('X')
 --------------------------------------------------------------------------------
+
+

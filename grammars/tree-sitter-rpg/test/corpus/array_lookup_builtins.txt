@@ -566,3 +566,5 @@ Runtime lookups cannot be used as declaration constants
 **FREE
 dcl-c Position %LOOKUP(1:codes);
 --------------------------------------------------------------------------------
+
+

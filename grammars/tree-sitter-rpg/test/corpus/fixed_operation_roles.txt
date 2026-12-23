@@ -1,0 +1,143 @@
+================================================================================
+Fixed operation roles preserve transaction, device, test and zone fields
+================================================================================
+     C     'MARK'        COMMIT(E)
+     C                   ROLBK                                          41
+     C     Dev           POST      Screen        Feedback               43
+     C                   POST                    Feedback
+     C     Dev           NEXT(E)   Screen
+     C                   FORCE     Primary
+     C                   SHTDN                                        27
+     C     *ISO0         TEST(D)                 DateText               21
+     C                   TESTB     Mask          Bits                 010203
+     C                   TESTZ                   Zone                 040506
+     C                   MLHZO     Source        Target
+--------------------------------------------------------------------------------
+
+(source_file
+  (fixed_named_factors
+    form: (calculation_form)
+    operation: (fixed_transaction
+      boundary: (factor_1
+        value: (fixed_operand_string))
+      opcode: (commit_opcode)
+      (operation_extender
+        flags: (extender_flags))))
+  (fixed_named_factors
+    form: (calculation_form)
+    operation: (fixed_transaction
+      opcode: (rollback_opcode)
+      error: (low_indicator)))
+  (fixed_named_factors
+    form: (calculation_form)
+    operation: (fixed_post
+      device: (factor_1
+        value: (fixed_operand_name))
+      opcode: (post_opcode)
+      file: (factor_2
+        value: (fixed_operand_name))
+      feedback: (result_field
+        value: (fixed_operand_name))
+      error: (low_indicator)))
+  (fixed_named_factors
+    form: (calculation_form)
+    operation: (fixed_post
+      opcode: (post_opcode)
+      feedback: (result_field
+        value: (fixed_operand_name))))
+  (fixed_named_factors
+    form: (calculation_form)
+    operation: (fixed_next
+      device: (factor_1
+        value: (fixed_operand_name))
+      opcode: (next_opcode)
+      (operation_extender
+        flags: (extender_flags))
+      file: (factor_2
+        value: (fixed_operand_name))))
+  (fixed_named_factors
+    form: (calculation_form)
+    operation: (fixed_force
+      opcode: (force_opcode)
+      file: (factor_2
+        value: (fixed_operand_name))))
+  (fixed_named_factors
+    form: (calculation_form)
+    operation: (fixed_shutdown
+      opcode: (shutdown_opcode)
+      requested: (high_indicator)))
+  (fixed_named_factors
+    form: (calculation_form)
+    operation: (fixed_temporal_test
+      format: (factor_1
+        value: (fixed_operand_special))
+      opcode: (temporal_test_opcode)
+      (operation_extender
+        flags: (extender_flags))
+      tested: (result_field
+        value: (fixed_operand_name))
+      error: (low_indicator)))
+  (fixed_named_factors
+    form: (calculation_form)
+    operation: (fixed_bit_test
+      opcode: (bit_test_opcode)
+      mask: (factor_2
+        value: (fixed_operand_name))
+      tested: (result_field
+        value: (fixed_operand_name))
+      all_off: (high_indicator)
+      mixed: (low_indicator)
+      all_on: (equal_indicator)))
+  (fixed_named_factors
+    form: (calculation_form)
+    operation: (fixed_zone_test
+      opcode: (zone_test_opcode)
+      tested: (result_field
+        value: (fixed_operand_name))
+      zone_ai: (high_indicator)
+      zone_jr: (low_indicator)
+      zone_other: (equal_indicator)))
+  (fixed_named_factors
+    form: (calculation_form)
+    operation: (fixed_zone_move
+      opcode: (zone_move_opcode)
+      source: (factor_2
+        value: (fixed_operand_name))
+      destination: (result_field
+        value: (fixed_operand_name)))))
+
+================================================================================
+Fixed ROLBK cannot take a commit boundary
+:error
+================================================================================
+     C     'MARK'        ROLBK
+--------------------------------------------------------------------------------
+
+(source_file)
+
+================================================================================
+Fixed NEXT cannot take both error forms
+:error
+================================================================================
+     C     Dev           NEXT(E)   Screen                              42
+--------------------------------------------------------------------------------
+
+(source_file)
+
+================================================================================
+Fixed TESTZ requires a resulting indicator
+:error
+================================================================================
+     C                   TESTZ                   Zone
+--------------------------------------------------------------------------------
+
+(source_file)
+
+================================================================================
+Fixed TEST requires an exception extender or an error indicator
+:error
+================================================================================
+     C     *ISO0         TEST(D)                 DateText
+--------------------------------------------------------------------------------
+
+(source_file)

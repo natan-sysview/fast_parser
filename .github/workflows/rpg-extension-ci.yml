@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: Publish RPG 0.1.1 to NuGet.org (main only)
+        description: Publish RPG 0.1.2 to NuGet.org (main only)
         type: boolean
         default: false
   push:
@@ -34,7 +34,7 @@ permissions:
   contents: read
 
 env:
-  RPG_VERSION: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish && '0.1.1' || format('0.1.1-ci.{0}', github.run_number) }}
+  RPG_VERSION: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish && '0.1.2' || format('0.1.2-ci.{0}', github.run_number) }}
   CORE_VERSION: "0.1.4"
 
 jobs:
