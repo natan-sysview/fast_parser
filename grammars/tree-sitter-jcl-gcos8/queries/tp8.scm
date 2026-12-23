@@ -1,0 +1,10 @@
+(tp8_procedure selection: (select_card target: (catalog_path) @tp8.selected_deck)
+  input: (tp8_input header: (data_card file_code: (file_code) @tp8.input_code)
+    command: (tp8_init_tq verb: (tp8_init_verb) @tp8.verb station: (_) @tp8.station) @tp8.init))
+(tp8_procedure selection: (select_card target: (catalog_path) @tp8.selected_deck)
+  input: (tp8_input header: (data_card file_code: (file_code) @tp8.input_code)
+    command: (tp8_enable_workstation verb: (tp8_enable_verb) @tp8.verb station: (_) @tp8.station) @tp8.enable))
+(tp8_workstation_option name: (_) @tp8.option value: (tp8_boolean) @tp8.value)
+(tp8_enable_workstation continuation: (tp8_continuation) @tp8.continuation)
+[(tp8_init_tq terminator: (tp8_terminator) @tp8.end)
+ (tp8_enable_workstation terminator: (tp8_terminator) @tp8.end)]

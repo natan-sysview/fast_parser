@@ -1,0 +1,10 @@
+(activity start: (product_card target: (_) @production.target)) @production.activity
+(product_card target: (_) @production.target file_control_block: (_) @production.fcb)
+(product_card input_listing: (_) @production.input_listing)
+(product_card output_listing: (_) @production.output_listing)
+(product_card object_generation: (_) @production.object_generation)
+(product_card source_compression: (_) @production.source_compression)
+(product_card dump: (_) @production.dump)
+(product_card copy: (_) @production.copy)
+(product_card restart: (_) @production.restart)
+(product_card symbol_listing: (_) @production.symbol_listing)

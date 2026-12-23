@@ -1,0 +1,15 @@
+{
+  "grammars": [{
+    "name": "jcl_gcos8",
+    "camelcase": "JclGcos8",
+    "scope": "source.jcl.gcos8",
+    "path": ".",
+    "file-types": ["jcl"],
+    "injection-regex": "^jcl-gcos8$"
+  }],
+  "metadata": {
+    "version": "0.1.0-preview.1",
+    "description": "GCOS 8 Job Control Language"
+  },
+  "bindings": {}
+}

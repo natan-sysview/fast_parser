@@ -1,0 +1,8 @@
+(activity start: (psm_card) @psm.activity)
+(activity start: (psm_card) @psm.activity input: (psm_sort) @psm.sort)
+(activity start: (psm_card) @psm.activity input: (psm_output) @psm.output)
+(psm_input record_size: (psm_record_size characters: (integer) @psm.record_size))
+(psm_input record_format: (psm_record_format format: (_) @psm.record_format))
+(psm_input domain_size: (psm_domain_size size: (integer) @psm.domain_size))
+(psm_field type: (psm_field_type) @psm.field_type width: (integer) @psm.field_width)
+(psm_key direction: (psm_sort_direction) @psm.key_direction ordinal: (integer) @psm.key_ordinal)

@@ -736,6 +736,66 @@ Console.WriteLine(parser.LibraryPath);
 '''
 
 
+JCL_GCOS8_PROGRAM = r'''using System.Text;
+using FastParse;
+
+const string language = "jcl-gcos8";
+using var parser = new FastParseClient();
+if (parser.LanguageAvailable(language) ||
+    parser.LoadBundledLanguage(language).Language != language ||
+    !parser.LanguageAvailable(language))
+{
+    throw new InvalidOperationException("GCOS 8 JCL must load from the extension package");
+}
+
+const string job = """
+    $ IDENT SAMPLE,DEMO
+    $ OPTION CBL74,RELMEM,NOMAP
+    $ SELECT DEMO/OBJECTS/APP
+    $ EXECUTE
+    $ PRMFL A1,Q,A,/DEMO
+    $ FILE S3,SITE,200R
+    $ SYSOUT L1,ORG,,CUSTOM
+    $ ENDJOB
+    """;
+var source = Encoding.UTF8.GetBytes(job.ReplaceLineEndings("\r\n") + "\r\n");
+using var diagnostics = parser.ParseBytes(source, new ParseOptions
+{
+    Language = language,
+    Format = FastParseFormat.Diagnostics,
+}).JsonDocument();
+var diagnosticsRoot = diagnostics.RootElement;
+if (diagnosticsRoot.GetProperty("hasErrors").GetBoolean() ||
+    diagnosticsRoot.GetProperty("errorNodeCount").GetInt32() != 0 ||
+    diagnosticsRoot.GetProperty("missingNodeCount").GetInt32() != 0)
+{
+    throw new InvalidOperationException("Unexpected GCOS 8 JCL diagnostics");
+}
+
+var queryPath = Path.Combine(AppContext.BaseDirectory, "fastparse", "languages", language,
+    "queries", "open_operands.scm");
+using var queried = parser.QueryBytes(source, File.ReadAllText(queryPath), new QueryOptions
+{
+    Language = language,
+    Format = FastParseFormat.Json,
+    Fields = FastParseField.CaptureName | FastParseField.Text,
+}).JsonDocument();
+var captures = queried.RootElement.GetProperty("matches").EnumerateArray()
+    .SelectMany(match => match.GetProperty("captures").EnumerateArray())
+    .Select(capture => (capture.GetProperty("name").GetString(), capture.GetProperty("text").GetString()))
+    .ToHashSet();
+if (!captures.Contains(("sysout.position_four", "CUSTOM")) ||
+    !captures.Contains(("file.named", "SITE")) ||
+    !captures.Contains(("prmfl.unverified", "A")) ||
+    !captures.Contains(("loader.memory_release", "RELMEM")))
+{
+    throw new InvalidOperationException("GCOS 8 JCL changed a written operand or its role");
+}
+
+Console.WriteLine("FastParser language NuGet smoke OK");
+'''
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Validate a FastParser.Language.* package from local nupkgs.")
     parser.add_argument("--core-package", type=Path, required=True)
@@ -865,11 +925,13 @@ def validate_package_layout(language_package: Path, language: str, require_all_r
     if language == "dds":
         for query in ("dependencies.scm", "display-attributes.scm"):
             required.add(f"contentFiles/any/any/fastparse/languages/dds/queries/{query}")
+    if language == "jcl-gcos8":
+        required.add("contentFiles/any/any/fastparse/languages/jcl-gcos8/queries/open_operands.scm")
     introspection_name = f"contentFiles/any/any/fastparse/languages/{language}/grammar/introspection.json"
     with zipfile.ZipFile(language_package) as zf:
         names = set(zf.namelist())
         descriptor = json.loads(zf.read(introspection_name)) if introspection_name in names else None
-        if language in {"cl", "rpg", "dds"}:
+        if language in {"cl", "rpg", "dds", "jcl-gcos8"}:
             manifest_name = f"contentFiles/any/any/fastparse/languages/{language}/manifest.json"
             if manifest_name in names:
                 platforms = set(json.loads(zf.read(manifest_name))["platforms"])
@@ -948,6 +1010,8 @@ def main() -> int:
             program = RPG_PROGRAM
         elif args.language == "dds":
             program = DDS_PROGRAM
+        elif args.language == "jcl-gcos8":
+            program = JCL_GCOS8_PROGRAM
         elif args.language == "java-frameworks":
             program = JAVA_FRAMEWORKS_PROGRAM
         elif args.language == "javaswing":

@@ -1,0 +1,65 @@
+==================
+Activity and preserved undocumented operands
+==================
+
+$ IDENT SAMPLE,DEMO
+$ OPTION CBL74,RELMEM,NOMAP
+$ SELECT DEMO/OBJECTS/APP
+$ EXECUTE
+$ PRMFL A1,Q,A,/DEMO
+$ FILE S3,SITE,200R
+$ SYSOUT L1,ORG,,CUSTOM
+$ ENDJOB
+
+---
+
+(source_file
+  (job
+    header: (ident_card
+      account: (account_reference
+        user: (account_name))
+      banner: (banner))
+    (configured_activity
+      setup: (execution_setup
+        card: (option_card
+          option: (compiler_option
+            (load_language_option
+              profile: (loader_cbl74_profile)))
+          option: (compiler_option
+            (loader_memory_release))
+          option: (compiler_option
+            (load_map_option
+              policy: (load_map_disabled))))
+        card: (select_card
+          target: (catalog_path
+            part: (path_component
+              name: (path_name))
+            part: (path_component
+              name: (path_name))
+            part: (path_component
+              name: (path_name)))))
+      activity: (activity
+        start: (execute_card)
+        card: (prmfl_card
+          file_code: (file_code)
+          access: (access_mode
+            permission: (query_permission))
+          organization: (file_organization
+            kind: (unverified_prmfl_organization))
+          path: (catalog_path
+            root: (catalog_root_marker)
+            part: (path_component
+              name: (path_name))))
+        card: (file_card
+          file_code: (file_code)
+          named_allocation: (named_allocation)
+          allocation: (allocation
+            size: (integer
+              links: (file_link_count))
+            organization: (random_organization)))
+        card: (sysout_card
+          file_code: (file_code)
+          destination: (origin_output_destination)
+          option_4: (sysout_option_4
+            value: (word)))))
+    end: (endjob_card)))
