@@ -1,0 +1,186 @@
+==================
+Empty-set conditions preserve set identity and negation
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEMO-SET-TEST.
+       PROCEDURE DIVISION.
+           IF SAMPLE-SET IS EMPTY
+               DISPLAY "EMPTY".
+           IF SAMPLE-SET IS NOT EMPTY
+               FIND FIRST WITHIN SAMPLE-SET.
+           IF INPUT-TEXT IS NOT NUMERIC
+               DISPLAY "INVALID".
+           IF INPUT-TEXT IS NUMERIC
+               DISPLAY "VALID".
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (procedure_division
+      (if_header
+        condition: (expr
+          (gcos_set_empty_condition
+            set: (qualified_word
+              (WORD))
+            test: (gcos_set_empty))))
+      (display_statement
+        (string))
+      (period)
+      (if_header
+        condition: (expr
+          (gcos_set_empty_condition
+            set: (qualified_word
+              (WORD))
+            test: (gcos_set_not_empty))))
+      (gcos_find_statement
+        (gcos_find_navigation
+          position: (gcos_find_position)
+          (gcos_within_clause
+            context: (qualified_word
+              (WORD)))))
+      (period)
+      (if_header
+        condition: (expr
+          (qualified_word
+            (WORD))
+          (NOT_NUMERIC)))
+      (display_statement
+        (string))
+      (period)
+      (if_header
+        condition: (expr
+          (qualified_word
+            (WORD))
+          (NUMERIC)))
+      (display_statement
+        (string))
+      (period)
+      (stop_statement)
+      (period))))
+
+==================
+EXAMINE records the operand, pattern and replacement
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEMO-EXAMINE.
+       PROCEDURE DIVISION.
+           EXAMINE PAYLOAD REPLACING ALL SPACES BY ZEROS.
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (procedure_division
+      (gcos_examine_statement
+        target: (qualified_word
+          (WORD))
+        (ALL)
+        pattern: (SPACE)
+        replacement: (ZEROS))
+      (period)
+      (stop_statement)
+      (period))))
+
+==================
+Text immediately followed by numeric character codes
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEMO-CODE-SUFFIX.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  LABEL-FIELD PIC X(5) VALUE "NOTE"10"".
+       01  OTHER-FIELD PIC X(4) VALUE "NOTE".
+       PROCEDURE DIVISION.
+           MOVE ""35"" TO EDIT-FLAG.
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (data_division
+      (working_storage_section
+        (data_description
+          (level_number)
+          (entry_name)
+          (picture_clause
+            (picture_x))
+          (value_clause
+            (value_item
+              (gcos_mixed_character_literal))))
+        (data_description
+          (level_number)
+          (entry_name)
+          (picture_clause
+            (picture_x))
+          (value_clause
+            (value_item
+              (string))))))
+    (procedure_division
+      (move_statement
+        src: (gcos_numeric_character_literal)
+        dst: (qualified_word
+          (WORD)))
+      (period)
+      (stop_statement)
+      (period))))
+
+==================
+Observed legacy file-description spellings retain their clause nodes
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEMO-FILE-SPELLING.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  SAMPLE-FILE
+           RECORD CONTAINS 80 CHARACTERES
+           DATA RECORS IS SAMPLE-RECORD.
+       01  SAMPLE-RECORD PIC X(80).
+       PROCEDURE DIVISION.
+           STOP RUN.
+           END COBOL.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (data_division
+      (file_section
+        (file_description
+          (file_type
+            (FD))
+          (file_description_entry
+            (WORD)
+            (file_description_clause
+              (record_clause
+                num: (integer)))
+            (file_description_clause
+              (data_records_clause
+                (qualified_word
+                  (WORD)))))
+          (record_description_list
+            (data_description
+              (level_number)
+              (entry_name)
+              (picture_clause
+                (picture_x)))))))
+    (procedure_division
+      (stop_statement)
+      (period))
+    (end_program
+      (gcos_end_cobol))))

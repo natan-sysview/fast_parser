@@ -1,0 +1,111 @@
+==================
+An unpunctuated PERFORM preserves the next numeric paragraph across a comment
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PERFORM-BOUNDARY.
+       PROCEDURE DIVISION.
+           MOVE 1 TO FLAG.
+           PERFORM 3100-WRITE
+      *    ARCHIVED COMMENT
+       3100-WRITE.
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (procedure_division
+      (move_statement
+        src: (number
+          (integer))
+        dst: (qualified_word
+          (WORD)))
+      (period)
+      (perform_statement_call_proc
+        procedure: (perform_procedure
+          (label
+            (qualified_word
+              (WORD)))))
+      (comment)
+      (gcos_sentence_before_paragraph)
+      (gcos_expected_sentence_period
+        (MISSING "."))
+      (paragraph_header)
+      (stop_statement)
+      (period))))
+
+==================
+A legacy PERFORM UNTIL retains its existing paragraph boundary
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PERFORM-UNTIL-LEGACY.
+       PROCEDURE DIVISION.
+           PERFORM 3100-WRITE UNTIL FLAG = 1
+       3100-WRITE.
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (procedure_division
+      (perform_statement_call_proc
+        procedure: (perform_procedure
+          (label
+            (qualified_word
+              (WORD))))
+        option: (perform_option
+          until: (expr
+            (qualified_word
+              (WORD))
+            (eq)
+            (number
+              (integer)))))
+      (paragraph_header)
+      (stop_statement)
+      (period))))
+
+==================
+A terminated PERFORM and a continued repetition count both stay valid
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PERFORM-VALID.
+       PROCEDURE DIVISION.
+           PERFORM 3100-WRITE.
+           PERFORM 3100-WRITE
+               2 TIMES.
+       3100-WRITE.
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (procedure_division
+      (perform_statement_call_proc
+        procedure: (perform_procedure
+          (label
+            (qualified_word
+              (WORD)))))
+      (period)
+      (perform_statement_call_proc
+        procedure: (perform_procedure
+          (label
+            (qualified_word
+              (WORD))))
+        option: (perform_option
+          times: (number
+            (integer))))
+      (period)
+      (paragraph_header)
+      (stop_statement)
+      (period))))

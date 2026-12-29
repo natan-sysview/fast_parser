@@ -1,0 +1,86 @@
+==================
+An archive indicator in column 7 preserves the statements it marks
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ANNOTATED-DEMO.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+      @    SELECT INPUT-FILE ASSIGN TO DISK.
+       DATA DIVISION.
+      @FILE SECTION.
+      @FD  INPUT-FILE.
+      @01  INPUT-ROW PIC X(4).
+       PROCEDURE DIVISION.
+      @    OPEN INPUT INPUT-FILE.
+      @    READ INPUT-FILE AT END STOP RUN.
+           DISPLAY "A@B".
+           CLOSE INPUT-FILE.
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (environment_division
+      (input_output_section
+        (gcos_archive_at_indicator)
+        (select_statement
+          file_name: (WORD)
+          (assign_clause
+            to: (DISK)))))
+    (data_division
+      (gcos_archive_at_indicator)
+      (file_section
+        (gcos_archive_at_indicator)
+        (file_description
+          (file_type
+            (FD))
+          (file_description_entry
+            (WORD))
+          (gcos_archive_at_indicator)
+          (record_description_list
+            (data_description
+              (level_number)
+              (entry_name)
+              (picture_clause
+                (picture_x)))))))
+    (procedure_division
+      (gcos_archive_at_indicator)
+      (open_statement
+        (open_arg
+          mode: (INPUT)
+          file_name_list: (WORD)))
+      (period)
+      (gcos_archive_at_indicator)
+      (read_statement
+        file_name: (WORD))
+      (at_end)
+      (stop_statement)
+      (period)
+      (display_statement
+        (string))
+      (period)
+      (close_statement
+        (close_arg
+          file_handler: (WORD)))
+      (period)
+      (stop_statement)
+      (period))))
+
+==================
+An at sign in the source area is not an archive indicator
+:error
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BAD-AT-DEMO.
+       PROCEDURE DIVISION.
+           @ STOP RUN.
+
+---
+
+(ERROR)

@@ -1,0 +1,303 @@
+==================
+Fixed continuations with and without a repeated opening quote
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CONTINUATION-DEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  IMPLICIT-TEXT PIC X(40) VALUE "REPORT TITLE
+      -CONTINUED".
+       01  EXPLICIT-TEXT PIC X(40) VALUE "REPORT TITLE
+      -    "CONTINUED".
+       PROCEDURE DIVISION.
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (data_division
+      (working_storage_section
+        (data_description
+          (level_number)
+          (entry_name)
+          (picture_clause
+            (picture_x))
+          (value_clause
+            (value_item
+              (gcos_continued_character_literal))))
+        (data_description
+          (level_number)
+          (entry_name)
+          (picture_clause
+            (picture_x))
+          (value_clause
+            (value_item
+              (string))))))
+    (procedure_division
+      (stop_statement)
+      (period))))
+
+==================
+Report SOURCE without period ends before the next report level
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REPORT-DEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER-NAME PIC X(10).
+       REPORT SECTION.
+       RD  SAMPLE-REPORT.
+       01  TYPE DETAIL.
+           02 LINE IS PLUS 1.
+              03 COLUMN 1 PIC X(10) SOURCE CUSTOMER-NAME
+           02 LINE IS PLUS 1.
+              03 COLUMN 1 PIC X(10) SOURCE CUSTOMER-NAME.
+       PROCEDURE DIVISION.
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (data_division
+      (working_storage_section
+        (data_description
+          (level_number)
+          (entry_name)
+          (picture_clause
+            (picture_x))))
+      (report_section
+        (gcos_report_section
+          report: (gcos_report_description
+            name: (qualified_word
+              (WORD))
+            entry: (gcos_report_entry
+              level: (level_number)
+              (gcos_report_type_clause
+                kind: (gcos_report_group_kind)))
+            entry: (gcos_report_entry
+              level: (level_number)
+              (gcos_report_line_clause
+                position: (gcos_report_position
+                  relative: (integer))))
+            entry: (gcos_report_entry
+              level: (level_number)
+              (gcos_report_column_clause
+                position: (gcos_report_position
+                  absolute: (integer)))
+              (picture_clause
+                (picture_x))
+              (gcos_report_source_clause
+                source: (qualified_word
+                  (WORD)))
+              (gcos_report_implicit_boundary))
+            entry: (gcos_report_entry
+              level: (level_number)
+              (gcos_report_line_clause
+                position: (gcos_report_position
+                  relative: (integer))))
+            entry: (gcos_report_entry
+              level: (level_number)
+              (gcos_report_column_clause
+                position: (gcos_report_position
+                  absolute: (integer)))
+              (picture_clause
+                (picture_x))
+              (gcos_report_source_clause
+                source: (qualified_word
+                  (WORD))))))))
+    (procedure_division
+      (stop_statement)
+      (period))))
+
+==================
+Report VALUE does not absorb the next level number
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INVALID-REPORT.
+       DATA DIVISION.
+       REPORT SECTION.
+       RD  SAMPLE-REPORT.
+       01  TYPE DETAIL.
+           02 LINE PLUS 1.
+              03 COLUMN 1 PIC X(10) VALUE ALL "="
+           02 LINE PLUS 1.
+       PROCEDURE DIVISION.
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (data_division
+      (report_section
+        (gcos_report_section
+          report: (gcos_report_description
+            name: (qualified_word
+              (WORD))
+            entry: (gcos_report_entry
+              level: (level_number)
+              (gcos_report_type_clause
+                kind: (gcos_report_group_kind)))
+            entry: (gcos_report_entry
+              level: (level_number)
+              (gcos_report_line_clause
+                position: (gcos_report_position
+                  relative: (integer))))
+            entry: (gcos_report_entry
+              level: (level_number)
+              (gcos_report_column_clause
+                position: (gcos_report_position
+                  absolute: (integer)))
+              (picture_clause
+                (picture_x))
+              (gcos_report_value_clause
+                value: (ALL)
+                value: (string))
+              (gcos_report_implicit_boundary))
+            entry: (gcos_report_entry
+              level: (level_number)
+              (gcos_report_line_clause
+                position: (gcos_report_position
+                  relative: (integer))))))))
+    (procedure_division
+      (stop_statement)
+      (period))))
+
+==================
+Do not infer an entry boundary before a report keyword prefix
+:error
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INVALID-REPORT-BOUNDARY.
+       DATA DIVISION.
+       REPORT SECTION.
+       RD  SAMPLE-REPORT.
+       01  TYPE DETAIL.
+           02 LINE PLUS 1.
+              03 COLUMN 1 PIC X(10) VALUE "TITLE"
+           02 LINEAGE.
+       PROCEDURE DIVISION.
+           STOP RUN.
+
+---
+
+(ERROR)
+
+==================
+A report-entry period at column 73 is separate from the report value
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MARGIN-DEMO.
+       DATA DIVISION.
+       REPORT SECTION.
+       RD  SAMPLE-REPORT.
+       01  TYPE DETAIL.
+           02 LINE PLUS 1.
+              05 COLUMN 10 PIC X(5) VALUE "TOTAL"                       .
+       PROCEDURE DIVISION.
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (data_division
+      (report_section
+        (gcos_report_section
+          report: (gcos_report_description
+            name: (qualified_word
+              (WORD))
+            entry: (gcos_report_entry
+              level: (level_number)
+              (gcos_report_type_clause
+                kind: (gcos_report_group_kind)))
+            entry: (gcos_report_entry
+              level: (level_number)
+              (gcos_report_line_clause
+                position: (gcos_report_position
+                  relative: (integer))))
+            entry: (gcos_report_entry
+              level: (level_number)
+              (gcos_report_column_clause
+                position: (gcos_report_position
+                  absolute: (integer)))
+              (picture_clause
+                (picture_x))
+              (gcos_report_value_clause
+                value: (string))
+              (gcos_report_margin_period))))))
+    (procedure_division
+      (stop_statement)
+      (period))))
+
+==================
+CODE SET with a space preserves the FD encoding field
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CODE-SET-DEMO.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  INPUT-FILE CODE SET IS GBCD.
+       01  INPUT-ROW PIC X(4).
+       PROCEDURE DIVISION.
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (data_division
+      (file_section
+        (file_description
+          (file_type
+            (FD))
+          (file_description_entry
+            (WORD)
+            (file_description_clause
+              (code_set_clause
+                code_set: (WORD))))
+          (record_description_list
+            (data_description
+              (level_number)
+              (entry_name)
+              (picture_clause
+                (picture_x)))))))
+    (procedure_division
+      (stop_statement)
+      (period))))
+
+==================
+Do not continue a literal onto a record without the continuation indicator
+:error
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INVALID-STRING.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BAD-TEXT PIC X(40) VALUE "REPORT TITLE
+       CONTINUED".
+       PROCEDURE DIVISION.
+           STOP RUN.
+
+---
+
+(ERROR)

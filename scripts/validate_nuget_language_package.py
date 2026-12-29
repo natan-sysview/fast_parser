@@ -872,6 +872,10 @@ def smoke_framework(env: dict[str, str]) -> str:
     return "net9.0"
 
 
+def cobol_gcos8_program() -> str:
+    return Path(__file__).with_name("smoke").joinpath("cobol_gcos8.cs").read_text(encoding="utf-8")
+
+
 def prepend_introspection_check(program: str, language: str) -> str:
     using_block, separator, body = program.partition("\n\n")
     if not separator:
@@ -927,11 +931,13 @@ def validate_package_layout(language_package: Path, language: str, require_all_r
             required.add(f"contentFiles/any/any/fastparse/languages/dds/queries/{query}")
     if language == "jcl-gcos8":
         required.add("contentFiles/any/any/fastparse/languages/jcl-gcos8/queries/open_operands.scm")
+    if language == "cobol-gcos8":
+        required.add("contentFiles/any/any/fastparse/languages/cobol-gcos8/queries/gcos8.scm")
     introspection_name = f"contentFiles/any/any/fastparse/languages/{language}/grammar/introspection.json"
     with zipfile.ZipFile(language_package) as zf:
         names = set(zf.namelist())
         descriptor = json.loads(zf.read(introspection_name)) if introspection_name in names else None
-        if language in {"cl", "rpg", "dds", "jcl-gcos8"}:
+        if language in {"cl", "rpg", "dds", "jcl-gcos8", "cobol-gcos8"}:
             manifest_name = f"contentFiles/any/any/fastparse/languages/{language}/manifest.json"
             if manifest_name in names:
                 platforms = set(json.loads(zf.read(manifest_name))["platforms"])
@@ -1012,6 +1018,8 @@ def main() -> int:
             program = DDS_PROGRAM
         elif args.language == "jcl-gcos8":
             program = JCL_GCOS8_PROGRAM
+        elif args.language == "cobol-gcos8":
+            program = cobol_gcos8_program()
         elif args.language == "java-frameworks":
             program = JAVA_FRAMEWORKS_PROGRAM
         elif args.language == "javaswing":

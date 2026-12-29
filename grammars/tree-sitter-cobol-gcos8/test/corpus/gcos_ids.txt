@@ -1,0 +1,272 @@
+==================
+READY and FINISH with and without an explicit usage mode
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEMO-AREA.
+       PROCEDURE DIVISION.
+           READY AREA-ONE AREA-TWO USAGE-MODE IS RETRIEVAL
+           READY AREA-ONE USAGE-MODE UPDATE
+           READY AREA-TWO
+           MOVE 1 TO RESULT-FLAG
+           FINISH AREA-ONE
+           FINISH.
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (procedure_division
+      (gcos_ready_statement
+        area: (qualified_word
+          (WORD))
+        area: (qualified_word
+          (WORD))
+        (gcos_usage_mode_clause
+          mode: (gcos_usage_mode)))
+      (gcos_ready_statement
+        area: (qualified_word
+          (WORD))
+        (gcos_usage_mode_clause
+          mode: (gcos_usage_mode)))
+      (gcos_ready_statement
+        area: (qualified_word
+          (WORD)))
+      (move_statement
+        src: (number
+          (integer))
+        dst: (qualified_word
+          (WORD)))
+      (gcos_finish_statement
+        area: (qualified_word
+          (WORD)))
+      (gcos_finish_statement)
+      (period)
+      (stop_statement)
+      (period))))
+
+==================
+FIND navigates by position, set, field and database key
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEMO-FIND.
+       PROCEDURE DIVISION.
+           FIND ANY DEMO-REC
+           FIND NEXT DEMO-REC WITHIN DEMO-SET
+           FIND FIRST WITHIN DEMO-SET
+           FIND OWNER WITHIN DEMO-SET
+           FIND OWNER DEMO-REC WITHIN DEMO-SET
+           FIND DEMO-REC USING DEMO-KEY
+           FIND DEMO-REC DB-KEY IS DEMO-IDENTIFIER
+           FIND DB-KEY IS DEMO-IDENTIFIER
+           FIND CURRENT DEMO-REC RETAINING CURRENCY DEMO-SET
+           GET DEMO-REC
+           GET FIELD-ONE FIELD-TWO TO RESULT-RECORD
+           GET FIELD-ONE FIELD-TWO
+           DISPLAY FIELD-ONE
+           GET.
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (procedure_division
+      (gcos_find_statement
+        (gcos_find_navigation
+          position: (gcos_find_position)
+          record: (qualified_word
+            (WORD))))
+      (gcos_find_statement
+        (gcos_find_navigation
+          position: (gcos_find_position)
+          record: (qualified_word
+            (WORD))
+          (gcos_within_clause
+            context: (qualified_word
+              (WORD)))))
+      (gcos_find_statement
+        (gcos_find_navigation
+          position: (gcos_find_position)
+          (gcos_within_clause
+            context: (qualified_word
+              (WORD)))))
+      (gcos_find_statement
+        (gcos_find_owner
+          (gcos_within_clause
+            context: (qualified_word
+              (WORD)))))
+      (gcos_find_statement
+        (gcos_find_owner
+          record: (qualified_word
+            (WORD))
+          (gcos_within_clause
+            context: (qualified_word
+              (WORD)))))
+      (gcos_find_statement
+        record: (qualified_word
+          (WORD))
+        (gcos_using_key_clause
+          key: (qualified_word
+            (WORD))))
+      (gcos_find_statement
+        record: (qualified_word
+          (WORD))
+        (gcos_db_key_clause
+          key: (qualified_word
+            (WORD))))
+      (gcos_find_statement
+        (gcos_db_key_clause
+          key: (qualified_word
+            (WORD))))
+      (gcos_find_statement
+        (gcos_find_navigation
+          position: (gcos_find_position)
+          record: (qualified_word
+            (WORD)))
+        (gcos_retaining_currency_clause
+          scope: (qualified_word
+            (WORD))))
+      (gcos_get_statement
+        item: (qualified_word
+          (WORD)))
+      (gcos_get_statement
+        item: (qualified_word
+          (WORD))
+        item: (qualified_word
+          (WORD))
+        target: (qualified_word
+          (WORD)))
+      (gcos_get_statement
+        item: (qualified_word
+          (WORD))
+        item: (qualified_word
+          (WORD)))
+      (display_statement
+        (qualified_word
+          (WORD)))
+      (gcos_get_statement)
+      (period)
+      (stop_statement)
+      (period))))
+
+==================
+Record changes and set membership each have their own operands
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEMO-CHANGES.
+       PROCEDURE DIVISION.
+           STORE DEMO-REC
+           MODIFY DEMO-REC FIELD-ONE FIELD-TWO
+           MODIFY DEMO-REC ONLY FIELD-ONE
+           MODIFY DEMO-REC INCLUDING FIELD-ONE FIELD-TWO
+           CONNECT DEMO-REC TO DEMO-SET
+           DISCONNECT DEMO-REC FROM DEMO-SET
+           ERASE DEMO-REC INCLUDING ALL MEMBERS
+           ERASE DEMO-REC.
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (procedure_division
+      (gcos_store_statement
+        record: (qualified_word
+          (WORD)))
+      (gcos_modify_statement
+        record: (qualified_word
+          (WORD))
+        item: (qualified_word
+          (WORD))
+        item: (qualified_word
+          (WORD)))
+      (gcos_modify_statement
+        record: (qualified_word
+          (WORD))
+        (gcos_modify_selection
+          mode: (gcos_modify_mode)
+          item: (qualified_word
+            (WORD))))
+      (gcos_modify_statement
+        record: (qualified_word
+          (WORD))
+        (gcos_modify_selection
+          mode: (gcos_modify_mode)
+          item: (qualified_word
+            (WORD))
+          item: (qualified_word
+            (WORD))))
+      (gcos_connect_statement
+        record: (qualified_word
+          (WORD))
+        direction: (gcos_set_direction)
+        set: (qualified_word
+          (WORD)))
+      (gcos_disconnect_statement
+        record: (qualified_word
+          (WORD))
+        direction: (gcos_set_direction)
+        set: (qualified_word
+          (WORD)))
+      (gcos_erase_statement
+        record: (qualified_word
+          (WORD))
+        (gcos_erase_members_clause
+          scope: (gcos_erase_scope)))
+      (gcos_erase_statement
+        record: (qualified_word
+          (WORD)))
+      (period)
+      (stop_statement)
+      (period))))
+
+==================
+GCOS verb prefixes in identifiers do not become statements
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEMO-NAMES.
+       PROCEDURE DIVISION.
+           MOVE READY TO FINISH-FLAG
+           PERFORM READY-AREA
+           FIND NEXT-RECORD USING KEY-FIELD.
+       GET-TOTAL.
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (procedure_division
+      (move_statement
+        src: (qualified_word
+          (WORD))
+        dst: (qualified_word
+          (WORD)))
+      (perform_statement_call_proc
+        procedure: (perform_procedure
+          (label
+            (qualified_word
+              (WORD)))))
+      (gcos_find_statement
+        record: (qualified_word
+          (WORD))
+        (gcos_using_key_clause
+          key: (qualified_word
+            (WORD))))
+      (period)
+      (paragraph_header)
+      (stop_statement)
+      (period))))

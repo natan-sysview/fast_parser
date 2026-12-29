@@ -1,0 +1,62 @@
+==================
+Trailing tilde records do not consume procedure code
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEMO-EXPORT.
+       PROCEDURE DIVISION.
+           DISPLAY "DONE".
+~
+~
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (procedure_division
+      (display_statement
+        (string))
+      (period)))
+  (gcos_export_tilde_records))
+
+==================
+The final column-one star-number record is distinct from comments
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEMO-EXPORT-NUMBER.
+       PROCEDURE DIVISION.
+      *Ordinary fixed-format comment
+           DISPLAY "DONE".
+*25
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (procedure_division
+      (comment)
+      (display_statement
+        (string))
+      (period)))
+  (gcos_export_star_number))
+
+==================
+An embedded tilde does not become an export trailer
+:error
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEMO-EMBEDDED.
+       PROCEDURE DIVISION.
+           DISPLAY "FIRST".
+~
+           STOP RUN.
+
+---
+
+(ERROR)

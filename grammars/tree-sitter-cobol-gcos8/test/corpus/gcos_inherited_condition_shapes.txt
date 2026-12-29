@@ -1,0 +1,520 @@
+==================
+GCOS AST: numeric abbreviated literal tail before range tail
+==================
+       identification division.
+       program-id. a.
+       procedure division.
+           IF CDPRODVAS = 0499 OR 0500 OR > 0299 AND < 0324
+              CONTINUE
+           END-IF.
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (procedure_division
+      (if_header
+        condition: (expr
+          (expr
+            (expr
+              (qualified_word
+                (WORD))
+              (eq)
+              (number
+                (integer)))
+            (OR)
+            (expr
+              (number
+                (integer))))
+          (OR)
+          (expr
+            (gcos_abbreviated_relation
+              operator: (gt)
+              right: (number
+                (integer)))
+            (AND)
+            (gcos_abbreviated_relation
+              operator: (lt)
+              right: (number
+                (integer))))))
+      (continue_statement)
+      (END_IF)
+      (period))))
+
+==================
+GCOS AST: numeric abbreviated literal tail after line-broken or
+==================
+       identification division.
+       program-id. a.
+       procedure division.
+           IF CDPRO = 116 OR 134 OR
+                      234 OR > 125
+              CONTINUE
+           END-IF.
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (procedure_division
+      (if_header
+        condition: (expr
+          (expr
+            (expr
+              (expr
+                (qualified_word
+                  (WORD))
+                (eq)
+                (number
+                  (integer)))
+              (OR)
+              (expr
+                (number
+                  (integer))))
+            (OR)
+            (expr
+              (number
+                (integer))))
+          (OR)
+          (gcos_abbreviated_relation
+            operator: (gt)
+            right: (number
+              (integer)))))
+      (continue_statement)
+      (END_IF)
+      (period))))
+
+==================
+GCOS AST: abbreviated not equal continuation
+==================
+       identification division.
+       program-id. a.
+       procedure division.
+           IF ESTADO-ORD NOT = '01'
+              AND NOT = '14'
+              CONTINUE
+           END-IF.
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (procedure_division
+      (if_header
+        condition: (expr
+          (expr
+            (qualified_word
+              (WORD))
+            (ne)
+            (string))
+          (AND)
+          (gcos_abbreviated_relation
+            operator: (ne)
+            right: (string))))
+      (continue_statement)
+      (END_IF)
+      (period))))
+
+==================
+GCOS AST: abbreviated equality after line-broken or
+==================
+       identification division.
+       program-id. a.
+       procedure division.
+           IF COMMAREA-TRANSFER-PROG = 'SOMAS58P' OR
+                                    = 'SOMAS59P' OR
+                                    = 'SOMAS62P'
+              CONTINUE
+           END-IF.
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (procedure_division
+      (if_header
+        condition: (expr
+          (expr
+            (expr
+              (qualified_word
+                (WORD))
+              (eq)
+              (string))
+            (OR)
+            (gcos_abbreviated_relation
+              operator: (eq)
+              right: (string)))
+          (OR)
+          (gcos_abbreviated_relation
+            operator: (eq)
+            right: (string))))
+      (continue_statement)
+      (END_IF)
+      (period))))
+
+==================
+GCOS AST: abbreviated less greater without than
+==================
+       identification division.
+       program-id. a.
+       procedure division.
+           IF W-SIG-TRABAJO GREATER 20 OR LESS 19
+              CONTINUE
+           END-IF.
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (procedure_division
+      (if_header
+        condition: (expr
+          (expr
+            (qualified_word
+              (WORD))
+            (gt)
+            (number
+              (integer)))
+          (OR)
+          (gcos_abbreviated_relation
+            operator: (lt)
+            right: (number
+              (integer)))))
+      (continue_statement)
+      (END_IF)
+      (period))))
+
+==================
+GCOS AST: abbreviated less or equal split to
+==================
+       identification division.
+       program-id. a.
+       procedure division.
+           IF RGEC030-DIAS GREATER THAN CTE-30 AND LESS OR EQUAL
+              TO CTE-90
+              CONTINUE
+           END-IF.
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (procedure_division
+      (if_header
+        condition: (expr
+          (expr
+            (qualified_word
+              (WORD))
+            (gt)
+            (qualified_word
+              (WORD)))
+          (AND)
+          (gcos_abbreviated_relation
+            operator: (le)
+            right: (qualified_word
+              (WORD)))))
+      (continue_statement)
+      (END_IF)
+      (period))))
+
+==================
+GCOS AST: abbreviated operator after line-broken or
+==================
+       identification division.
+       program-id. a.
+       procedure division.
+           IF WS-VALUE < WS-MIN OR
+                              > WS-MAX
+              CONTINUE
+           END-IF.
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (procedure_division
+      (if_header
+        condition: (expr
+          (expr
+            (qualified_word
+              (WORD))
+            (lt)
+            (qualified_word
+              (WORD)))
+          (OR)
+          (gcos_abbreviated_relation
+            operator: (gt)
+            right: (qualified_word
+              (WORD)))))
+      (continue_statement)
+      (END_IF)
+      (period))))
+
+==================
+GCOS AST: abbreviated operator after line-broken and
+==================
+       identification division.
+       program-id. a.
+       procedure division.
+           IF WS-VALUE > WS-MIN AND
+                              < WS-MAX
+              CONTINUE
+           END-IF.
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (procedure_division
+      (if_header
+        condition: (expr
+          (expr
+            (qualified_word
+              (WORD))
+            (gt)
+            (qualified_word
+              (WORD)))
+          (AND)
+          (gcos_abbreviated_relation
+            operator: (lt)
+            right: (qualified_word
+              (WORD)))))
+      (continue_statement)
+      (END_IF)
+      (period))))
+
+==================
+GCOS AST: abbreviated less or equal after line-broken and
+==================
+       identification division.
+       program-id. a.
+       procedure division.
+           IF TMOP-MCFCANCEL >= WSV-FECHA-INI AND
+                             <= WSV-FECHA-FIN
+              CONTINUE
+           END-IF.
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (procedure_division
+      (if_header
+        condition: (expr
+          (expr
+            (qualified_word
+              (WORD))
+            (ge)
+            (qualified_word
+              (WORD)))
+          (AND)
+          (gcos_abbreviated_relation
+            operator: (le)
+            right: (qualified_word
+              (WORD)))))
+      (continue_statement)
+      (END_IF)
+      (period))))
+
+==================
+GCOS AST: abbreviated literal chain with mixed explicit equality
+==================
+       identification division.
+       program-id. a.
+       procedure division.
+           IF CSW-I-MAE-PROCRED = 'TM' OR 'IN' OR '99' OR
+                                  = 'PL' OR 'FI'
+              CONTINUE
+           END-IF.
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (procedure_division
+      (if_header
+        condition: (expr
+          (expr
+            (expr
+              (expr
+                (expr
+                  (qualified_word
+                    (WORD))
+                  (eq)
+                  (string))
+                (OR)
+                (expr
+                  (string)))
+              (OR)
+              (expr
+                (string)))
+            (OR)
+            (gcos_abbreviated_relation
+              operator: (eq)
+              right: (string)))
+          (OR)
+          (expr
+            (string))))
+      (continue_statement)
+      (END_IF)
+      (period))))
+
+==================
+GCOS AST: abbreviated figurative constant chain
+==================
+       identification division.
+       program-id. a.
+       procedure division.
+           IF EVA-RESOLUCI NOT EQUAL SPACES
+              AND LOW-VALUES AND ZEROES
+              CONTINUE
+           END-IF.
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (procedure_division
+      (if_header
+        condition: (expr
+          (expr
+            (expr
+              (qualified_word
+                (WORD))
+              (ne)
+              (SPACE))
+            (AND)
+            (expr
+              (LOW_VALUE)))
+          (AND)
+          (expr
+            (ZEROS))))
+      (continue_statement)
+      (END_IF)
+      (period))))
+
+==================
+GCOS AST: unbalanced outer if parenthesis before goto
+==================
+       identification division.
+       program-id. a.
+       procedure division.
+           IF (NFDTPRESCT OF MF024CFR16 NOT = WS-DATA1 OR
+              (WS-TIPO-FINAL NOT = 2 AND 5)
+              GO 070-POSICIONA-MF030.
+           IF ((W-DIGITO NOT EQUAL "N" AND "F" AND "R")
+              GO 020-READ-MF024
+           END-IF.
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (procedure_division
+      (if_header
+        condition: (unbalanced_parenthesized_condition
+          (expr
+            (expr
+              (qualified_word
+                (WORD)
+                (WORD))
+              (ne)
+              (qualified_word
+                (WORD)))
+            (OR)
+            (expr
+              (expr
+                (expr
+                  (qualified_word
+                    (WORD))
+                  (ne)
+                  (number
+                    (integer)))
+                (AND)
+                (expr
+                  (number
+                    (integer))))))))
+      (goto_statement
+        to: (label
+          (qualified_word
+            (WORD))))
+      (period)
+      (if_header
+        condition: (unbalanced_parenthesized_condition
+          (expr
+            (expr
+              (expr
+                (expr
+                  (qualified_word
+                    (WORD))
+                  (ne)
+                  (string))
+                (AND)
+                (expr
+                  (string)))
+              (AND)
+              (expr
+                (string))))))
+      (goto_statement
+        to: (label
+          (qualified_word
+            (WORD))))
+      (END_IF)
+      (period))))
+
+==================
+GCOS AST: hyphenated data name with abbreviated numeric list
+==================
+       identification division.
+       program-id. a.
+       procedure division.
+           IF CDLOC-102 NOT EQUAL 01 AND 03 AND 13 AND 20
+              MOVE "ERRO" TO WS-STATUS-VAR
+           END-IF.
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (procedure_division
+      (if_header
+        condition: (expr
+          (expr
+            (expr
+              (expr
+                (qualified_word
+                  (WORD))
+                (ne)
+                (number
+                  (integer)))
+              (AND)
+              (expr
+                (number
+                  (integer))))
+            (AND)
+            (expr
+              (number
+                (integer))))
+          (AND)
+          (expr
+            (number
+              (integer)))))
+      (move_statement
+        src: (string)
+        dst: (qualified_word
+          (WORD)))
+      (END_IF)
+      (period))))

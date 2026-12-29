@@ -19,6 +19,7 @@ set(FASTPARSE_PLSQL_GRAMMAR_DIR "" CACHE PATH "Optional tree-sitter-plsql gramma
 set(FASTPARSE_PYTHON_GRAMMAR_DIR "" CACHE PATH "Optional tree-sitter-python grammar directory for the experimental Python language extension")
 set(FASTPARSE_RPG_GRAMMAR_DIR "" CACHE PATH "Optional vendored IBM i ILE RPG grammar directory")
 set(FASTPARSE_JCL_GCOS8_GRAMMAR_DIR "" CACHE PATH "Optional vendored GCOS 8 JCL grammar directory")
+set(FASTPARSE_COBOL_GCOS8_GRAMMAR_DIR "" CACHE PATH "Optional GCOS 8 COBOL grammar directory")
 set(FASTPARSE_RUST_GRAMMAR_DIR "" CACHE PATH "Optional tree-sitter-rust grammar directory for the experimental Rust language extension")
 
 set(CMAKE_C_STANDARD 11)
@@ -206,6 +207,18 @@ if(FASTPARSE_JCL_GCOS8_GRAMMAR_DIR)
     endif()
     target_include_directories(fastparse_language_jcl_gcos8 PRIVATE "${FASTPARSE_JCL_GCOS8_GRAMMAR_DIR}/src")
     fastparse_configure_language_extension(fastparse_language_jcl_gcos8 "fastparse_language_jcl_gcos8")
+endif()
+
+if(FASTPARSE_COBOL_GCOS8_GRAMMAR_DIR)
+    add_library(fastparse_language_cobol_gcos8 SHARED
+        "${CMAKE_CURRENT_SOURCE_DIR}/extensions/cobol-gcos8/fastparse_language_cobol_gcos8.c"
+        "${FASTPARSE_COBOL_GCOS8_GRAMMAR_DIR}/src/parser.c"
+        "${FASTPARSE_COBOL_GCOS8_GRAMMAR_DIR}/src/scanner.c")
+    if(MSVC)
+        target_compile_options(fastparse_language_cobol_gcos8 PRIVATE /bigobj)
+    endif()
+    target_include_directories(fastparse_language_cobol_gcos8 PRIVATE "${FASTPARSE_COBOL_GCOS8_GRAMMAR_DIR}/src")
+    fastparse_configure_language_extension(fastparse_language_cobol_gcos8 "fastparse_language_cobol_gcos8")
 endif()
 
 if(FASTPARSE_COBOL_GRAMMAR_DIR)

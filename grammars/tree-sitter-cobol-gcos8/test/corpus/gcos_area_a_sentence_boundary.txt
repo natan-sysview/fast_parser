@@ -1,0 +1,60 @@
+==================
+An area-A paragraph starting with zero cannot become a MOVE target
+:error
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MOVED-LABEL.
+       PROCEDURE DIVISION.
+           MOVE WS-SOURCE TO WS-TARGET (WS-INDEX)
+       0515-EXIT. EXIT.
+
+---
+
+(ERROR)
+
+==================
+GET keeps its record when a following paragraph has a missing boundary
+:error
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GET-LABEL.
+       PROCEDURE DIVISION.
+           GET DB-RECORD
+      *    A comment is not a sentence terminator.
+       3170-NEXT.
+           STOP RUN.
+
+---
+
+(ERROR)
+
+==================
+A numeric-prefixed target in area B is not a paragraph
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CONTINUED-MOVE.
+       PROCEDURE DIVISION.
+           MOVE 1 TO WS-TARGET
+           3515-COUNT.
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (procedure_division
+      (move_statement
+        src: (number
+          (integer))
+        dst: (qualified_word
+          (WORD))
+        dst: (qualified_word
+          (WORD)))
+      (period)
+      (stop_statement)
+      (period))))

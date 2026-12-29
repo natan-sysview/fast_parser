@@ -1,0 +1,120 @@
+==================
+A live operand of a commented DISPLAY does not swallow the next statement
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ORPHAN-OPERAND.
+       PROCEDURE DIVISION.
+           IF STATUS-CODE = ZERO GET CURRENT-ROW
+      *        DISPLAY "OLD" ITEM-CODE
+                      " ITEM " ITEM-CODE
+           ELSE
+               MOVE 1 TO ERROR-COUNT.
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (procedure_division
+      (if_header
+        condition: (expr
+          (qualified_word
+            (WORD))
+          (eq)
+          (ZERO)))
+      (gcos_get_statement
+        item: (qualified_word
+          (WORD)))
+      (gcos_orphan_display_operands)
+      (else_header)
+      (move_statement
+        src: (number
+          (integer))
+        dst: (qualified_word
+          (WORD)))
+      (period)
+      (stop_statement)
+      (period))))
+
+==================
+A commented DISPLAY does not alter a real following DISPLAY
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ACTIVE-DISPLAY.
+       PROCEDURE DIVISION.
+           GET CURRENT-ROW
+      *        DISPLAY "OLD" ITEM-CODE
+               DISPLAY "ITEM" ITEM-CODE.
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (procedure_division
+      (gcos_get_statement
+        item: (qualified_word
+          (WORD)))
+      (comment)
+      (display_statement
+        (string)
+        (qualified_word
+          (WORD)))
+      (period)
+      (stop_statement)
+      (period))))
+
+==================
+A malformed level remains invalid but leaves later entries and statements intact
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LEADING-LEVEL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  DATA-ROW.
+           003 FILLER PIC X VALUE SPACE.
+           03 VALID-ITEM PIC X.
+       PROCEDURE DIVISION.
+           MOVE SPACE TO VALID-ITEM.
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (data_division
+      (working_storage_section
+        (data_description
+          (level_number)
+          (entry_name))
+        (data_description
+          (gcos_invalid_data_level_entry
+            invalid_level: (gcos_invalid_data_level)
+            name: (entry_name)
+            (picture_clause
+              (picture_x))
+            (value_clause
+              (value_item
+                (SPACE)))))
+        (data_description
+          (level_number)
+          (entry_name)
+          (picture_clause
+            (picture_x)))))
+    (procedure_division
+      (move_statement
+        src: (SPACE)
+        dst: (qualified_word
+          (WORD)))
+      (period)
+      (stop_statement)
+      (period))))

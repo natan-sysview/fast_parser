@@ -1,0 +1,133 @@
+==================
+Level 88 values keep the leading digits and the next declared item
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EARLY-VALUES.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  DATA-ROW.
+           02  FIRST-CODE PIC 9(9).
+               88 IS-FIRST VALUE
+                   123456789 234567890
+     345678901 456789012
+           02  SECOND-CODE PIC 9(9).
+               88 IS-SECOND VALUE 567890123.
+       PROCEDURE DIVISION.
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (data_division
+      (working_storage_section
+        (data_description
+          (level_number)
+          (entry_name))
+        (data_description
+          (level_number)
+          (entry_name)
+          (picture_clause
+            (picture_9)))
+        (data_description
+          (level_number)
+          (entry_name)
+          (value_clause
+            (value_item
+              (number
+                (integer)))
+            (value_item
+              (number
+                (integer)))
+            (value_item
+              (gcos_condition_left_margin_value))
+            (value_item
+              (number
+                (integer)))))
+        (gcos_condition_value_boundary)
+        (data_description
+          (level_number)
+          (entry_name)
+          (picture_clause
+            (picture_9)))
+        (data_description
+          (level_number)
+          (entry_name)
+          (value_clause
+            (value_item
+              (number
+                (integer)))))))
+    (procedure_division
+      (stop_statement)
+      (period))))
+
+==================
+A period inside the archived list leaves its values and boundary distinct
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LIST-PERIOD.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  DATA-ROW.
+           02  FIRST-CODE PIC 9(9).
+               88 IS-FIRST VALUE
+                   123456789 234567890.
+                   345678901 456789012
+           02  SECOND-CODE PICTURE 9(9).
+               88 IS-SECOND VALUE 567890123.
+       PROCEDURE DIVISION.
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (data_division
+      (working_storage_section
+        (data_description
+          (level_number)
+          (entry_name))
+        (data_description
+          (level_number)
+          (entry_name)
+          (picture_clause
+            (picture_9)))
+        (data_description
+          (level_number)
+          (entry_name)
+          (value_clause
+            (value_item
+              (number
+                (integer)))
+            (value_item
+              (number
+                (integer)))
+            (value_item
+              (gcos_condition_list_inner_period)
+              (number
+                (integer)))
+            (value_item
+              (number
+                (integer)))))
+        (gcos_condition_value_boundary)
+        (data_description
+          (level_number)
+          (entry_name)
+          (picture_clause
+            (picture_9)))
+        (data_description
+          (level_number)
+          (entry_name)
+          (value_clause
+            (value_item
+              (number
+                (integer)))))))
+    (procedure_division
+      (stop_statement)
+      (period))))
