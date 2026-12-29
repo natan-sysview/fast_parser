@@ -1,0 +1,74 @@
+==================
+EXIT PERFORM and EXIT PERFORM CYCLE stay inside the inline loop
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SAMPLE.
+       PROCEDURE DIVISION.
+           PERFORM UNTIL X = 1
+               EXIT PERFORM
+               EXIT PERFORM CYCLE
+               DISPLAY 'DEAD'
+           END-PERFORM
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (procedure_division
+      (perform_statement_loop
+        option: (perform_option
+          until: (expr
+            (qualified_word
+              (WORD))
+            (eq)
+            (number
+              (integer)))))
+      (exit_statement
+        (PERFORM))
+      (exit_statement
+        (PERFORM)
+        (CYCLE))
+      (display_statement
+        (string))
+      (END_PERFORM)
+      (stop_statement)
+      (period))))
+
+==================
+Plain EXIT does not take the PERFORM keyword of a following loop
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SAMPLE.
+       PROCEDURE DIVISION.
+           EXIT
+           PERFORM UNTIL X = 1
+               DISPLAY 'NEXT'
+           END-PERFORM
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (procedure_division
+      (exit_statement)
+      (perform_statement_loop
+        option: (perform_option
+          until: (expr
+            (qualified_word
+              (WORD))
+            (eq)
+            (number
+              (integer)))))
+      (display_statement
+        (string))
+      (END_PERFORM)
+      (stop_statement)
+      (period))))

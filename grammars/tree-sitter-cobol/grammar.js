@@ -38,6 +38,7 @@ module.exports = grammar({
   ],
 
   conflicts: $ => [
+    [$.exit_statement],
     [$.unbalanced_compute_expr, $._expr_compare],
     [$.disp_attr],
   ],
@@ -2561,16 +2562,11 @@ module.exports = grammar({
 
     when_other: $ => $._WHEN_OTHER,
 
-    exit_statement: $ => prec.left(seq(
+    exit_statement: $ => choice(
       $._EXIT,
-      optional(choice(
-        $.PROGRAM,
-        $.PERFORM,
-        seq($.PERFORM, $.CYCLE),
-        $.SECTION,
-        $.PARAGRAPH
-      ))
-    )),
+      seq($._EXIT, choice($.PROGRAM, $.SECTION, $.PARAGRAPH)),
+      prec.dynamic(1, seq($._EXIT, $.PERFORM, optional($.CYCLE)))
+    ),
 
     goback_statement: $ => $._GOBACK,
 
@@ -3057,10 +3053,13 @@ module.exports = grammar({
 
     legacy_trailing_sequence_digit: $ => $.integer,
 
-    perform_statement_loop: $ => prec.right(2, seq(
-      $._PERFORM,
-      field('option', optional($.perform_option)),
-    )),
+    perform_statement_loop: $ => choice(
+      prec.right(2, $._PERFORM),
+      prec.dynamic(2, prec.right(2, seq(
+        $._PERFORM,
+        field('option', $.perform_option),
+      ))),
+    ),
 
     perform_procedure: $ => seq(
       $.label,
@@ -3483,9 +3482,15 @@ module.exports = grammar({
       field('record_name', $.qualified_word),
       field('from', optional(seq($._FROM, $._id_or_lit))),
       field('lock', optional(choice($.write_lock, $.write_no_lock))),
-      field('format', optional($.write_format_clause)),
-      field('option', optional($.write_option)),
-      field('add', optional($.write_add_clause)),
+      // Only an explicit screen format can introduce a WRITE ADD clause.
+      choice(
+        seq(
+          field('format', $.write_format_clause),
+          field('option', optional($.write_option)),
+          field('add', optional($.write_add_clause)),
+        ),
+        field('option', optional($.write_option)),
+      ),
       field('indicators', optional($.indicators_clause))
     )),
 
