@@ -31,6 +31,7 @@ jobs:
   grammar:
     name: Reproduce GCOS 8 COBOL parser and run corpus
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -42,11 +43,11 @@ jobs:
           diff -r queries ../../extensions/cobol-gcos8/queries
           npm exec --yes --package tree-sitter-cli@0.25.4 -- tree-sitter generate --abi 15
           clang -Werror=constant-conversion -fsyntax-only -Isrc src/parser.c
-          npm exec --yes --package tree-sitter-cli@0.25.4 -- tree-sitter test --show-fields
+          npm exec --yes --package tree-sitter-cli@0.25.4 -- tree-sitter test --debug-build --show-fields
       - uses: actions/upload-artifact@v4
         with:
           name: cobol-gcos8-generated-parser
-          path: grammars/tree-sitter-cobol-gcos8/src/parser.c
+          path: grammars/tree-sitter-cobol-gcos8/src/
           if-no-files-found: error
           retention-days: 2
 
