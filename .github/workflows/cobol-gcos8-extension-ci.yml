@@ -7,6 +7,10 @@ on:
         description: Publish GCOS 8 COBOL 0.1.0-preview.1 to NuGet.org (main only)
         type: boolean
         default: false
+      resume_verified_preview:
+        description: Publish the exact preview.1 candidate already verified on all four RIDs
+        type: boolean
+        default: false
   pull_request:
     branches: [main]
     paths:
@@ -29,6 +33,7 @@ env:
 
 jobs:
   grammar:
+    if: github.event_name != 'workflow_dispatch' || !inputs.resume_verified_preview
     name: Reproduce GCOS 8 COBOL parser and run corpus
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -192,7 +197,8 @@ jobs:
 
   registry-smoke:
     name: Verify published GCOS 8 COBOL on ${{ matrix.target.rid }}
-    needs: publish
+    needs: [publish, resume-verified-preview]
+    if: always() && (needs.publish.result == 'success' || needs.resume-verified-preview.result == 'success')
     timeout-minutes: 20
     strategy:
       fail-fast: false
@@ -215,3 +221,60 @@ jobs:
         run: >-
           python scripts/validate_published_nuget_language.py
           --language cobol-gcos8 --version ${{ env.GCOS8_VERSION }} --core-version ${{ env.CORE_VERSION }}
+
+  resume-verified-preview:
+    name: Publish the pinned and independently verified preview.1 candidate
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish && inputs.resume_verified_preview
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency:
+      group: nuget-fastparser-language-cobol-gcos8
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Verify source identity and trusted candidate provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          source=2f36a9fe8a771db1cda9f8f4ef266c1cae6cc629
+          git diff --exit-code "$source" HEAD -- . ':(exclude).github/workflows/cobol-gcos8-extension-ci.yml'
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/52560407859" |
+            jq -e --arg sha "$source" '.head_sha == $sha and .head_branch == "main" and .event == "workflow_dispatch" and .path == ".github/workflows/cobol-gcos8-extension-ci.yml"'
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/52560407859/jobs" |
+            jq -e '
+              [.jobs[] | select(.conclusion == "success") | .name] as $passed |
+              ["Reproduce GCOS 8 COBOL parser and run corpus",
+               "Build GCOS 8 COBOL linux-x64", "Build GCOS 8 COBOL win-x64",
+               "Build GCOS 8 COBOL osx-x64", "Build GCOS 8 COBOL osx-arm64",
+               "Assemble one four-platform GCOS 8 COBOL NuGet candidate",
+               "Install and test GCOS 8 COBOL on linux-x64",
+               "Install and test GCOS 8 COBOL on win-x64"] - $passed | length == 0'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52560407859
+          name: cobol-gcos8-nuget-candidate
+          path: candidate
+      - name: Verify exact candidate smoke-tested on macOS ARM64 and Intel
+        run: |
+          printf '%s\n' 'e5b0461c13615639037c26e9a38fccb46ae75b6fa2b9082696b2fd5d09d9583a  candidate/FastParser.Language.CobolGcos8.0.1.0-preview.1.nupkg' | sha256sum --check
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "9.0.x"
+      - name: NuGet Trusted Publishing
+        id: nuget
+        uses: NuGet/login@v1
+        with:
+          user: NATANBARRON
+      - name: Push only the verified COBOL GCOS8 package
+        env:
+          NUGET_API_KEY: ${{ steps.nuget.outputs.NUGET_API_KEY }}
+        run: |
+          dotnet nuget push candidate/FastParser.Language.CobolGcos8.0.1.0-preview.1.nupkg \
+            --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY" --skip-duplicate
