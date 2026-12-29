@@ -1,0 +1,537 @@
+==================
+Abbreviated comparisons still bind AND before OR
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. V43-DEMO.
+       PROCEDURE DIVISION.
+           IF A = 1 OR > 2 AND < 4
+               CONTINUE
+           END-IF.
+           IF A IS LESS THAN 2 OR GREATER THAN 4 AND B = 8
+               CONTINUE
+           END-IF.
+           IF (A = 1 OR > 2) AND < 4
+               CONTINUE
+           END-IF.
+           IF 88-104 OR > 2 AND < 4
+               CONTINUE
+           END-IF.
+           IF A = 1 OR > 2 AND 88-104
+               CONTINUE
+           END-IF.
+           IF 88-104 OR > 2 AND B = 3 AND 88-105
+               CONTINUE
+           END-IF.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (procedure_division
+      (if_header
+        condition: (expr
+          (expr
+            (qualified_word
+              (WORD))
+            (eq)
+            (number
+              (integer)))
+          (OR)
+          (expr
+            (gcos_abbreviated_relation
+              operator: (gt)
+              right: (number
+                (integer)))
+            (AND)
+            (gcos_abbreviated_relation
+              operator: (lt)
+              right: (number
+                (integer))))))
+      (continue_statement)
+      (END_IF)
+      (period)
+      (if_header
+        condition: (expr
+          (expr
+            (qualified_word
+              (WORD))
+            (lt)
+            (number
+              (integer)))
+          (OR)
+          (expr
+            (gcos_abbreviated_relation
+              operator: (gt)
+              right: (number
+                (integer)))
+            (AND)
+            (expr
+              (qualified_word
+                (WORD))
+              (eq)
+              (number
+                (integer))))))
+      (continue_statement)
+      (END_IF)
+      (period)
+      (if_header
+        condition: (expr
+          (expr
+            (expr
+              (expr
+                (qualified_word
+                  (WORD))
+                (eq)
+                (number
+                  (integer)))
+              (OR)
+              (gcos_abbreviated_relation
+                operator: (gt)
+                right: (number
+                  (integer)))))
+          (AND)
+          (gcos_abbreviated_relation
+            operator: (lt)
+            right: (number
+              (integer)))))
+      (continue_statement)
+      (END_IF)
+      (period)
+      (if_header
+        condition: (gcos_numeric_boolean_expression
+          left: (gcos_numeric_condition_reference)
+          operator: (OR)
+          right: (expr
+            (gcos_abbreviated_relation
+              operator: (gt)
+              right: (number
+                (integer)))
+            (AND)
+            (gcos_abbreviated_relation
+              operator: (lt)
+              right: (number
+                (integer))))))
+      (continue_statement)
+      (END_IF)
+      (period)
+      (if_header
+        condition: (expr
+          (expr
+            (qualified_word
+              (WORD))
+            (eq)
+            (number
+              (integer)))
+          (OR)
+          (expr
+            (gcos_abbreviated_relation
+              operator: (gt)
+              right: (number
+                (integer)))
+            (AND)
+            (gcos_numeric_condition_reference))))
+      (continue_statement)
+      (END_IF)
+      (period)
+      (if_header
+        condition: (gcos_numeric_boolean_expression
+          left: (gcos_numeric_condition_reference)
+          operator: (OR)
+          right: (expr
+            (expr
+              (gcos_abbreviated_relation
+                operator: (gt)
+                right: (number
+                  (integer)))
+              (AND)
+              (expr
+                (qualified_word
+                  (WORD))
+                (eq)
+                (number
+                  (integer))))
+            (AND)
+            (gcos_numeric_condition_reference))))
+      (continue_statement)
+      (END_IF)
+      (period))))
+
+==================
+Overflow groups accept full names and abbreviations
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. V43-DEMO.
+       DATA DIVISION.
+       REPORT SECTION.
+       RD  R.
+       1 OVER-HEAD TYPE OVERFLOW HEADING.
+       01 OVER-FOOT TYPE OVERFLOW FOOTING.
+       01 SHORT-HEAD TYPE OH.
+       01 SHORT-FOOT TYPE OV.
+       01 PAGE-FOOT TYPE PF.
+       PROCEDURE DIVISION.
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (data_division
+      (report_section
+        (gcos_report_section
+          report: (gcos_report_description
+            name: (qualified_word
+              (WORD))
+            entry: (gcos_report_entry
+              level: (level_number)
+              name: (entry_name)
+              (gcos_report_type_clause
+                kind: (gcos_report_group_kind)))
+            entry: (gcos_report_entry
+              level: (level_number)
+              name: (entry_name)
+              (gcos_report_type_clause
+                kind: (gcos_report_group_kind)))
+            entry: (gcos_report_entry
+              level: (level_number)
+              name: (entry_name)
+              (gcos_report_type_clause
+                kind: (gcos_report_group_kind)))
+            entry: (gcos_report_entry
+              level: (level_number)
+              name: (entry_name)
+              (gcos_report_type_clause
+                kind: (gcos_report_group_kind)))
+            entry: (gcos_report_entry
+              level: (level_number)
+              name: (entry_name)
+              (gcos_report_type_clause
+                kind: (gcos_report_group_kind)))))))
+    (procedure_division
+      (stop_statement)
+      (period))))
+
+==================
+Report page has one slot per boundary and one value mode per entry
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. V43-DEMO.
+       DATA DIVISION.
+       REPORT SECTION.
+       RD R PAGE LIMIT 50 LINES HEADING 1 FIRST DETAIL 3
+             LAST DETAIL 47 FOOTING 49.
+       01 G TYPE DETAIL.
+           02 COLUMN 1 SOURCE X PIC X.
+           02 COLUMN 2 PIC X VALUE 'A'.
+       01 H TYPE CONTROL FOOTING FINAL.
+           02 COLUMN 3 PIC 9 SUM Y UPON G.
+       01 INLINE-ITEM SOURCE X TYPE DETAIL COLUMN 5 PIC X.
+       PROCEDURE DIVISION.
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (data_division
+      (report_section
+        (gcos_report_section
+          report: (gcos_report_description
+            name: (qualified_word
+              (WORD))
+            (gcos_report_page_layout
+              lines: (integer)
+              boundary: (gcos_report_page_boundary
+                kind: (gcos_report_boundary_kind)
+                line: (integer))
+              boundary: (gcos_report_page_boundary
+                kind: (gcos_report_boundary_kind)
+                line: (integer))
+              boundary: (gcos_report_page_boundary
+                kind: (gcos_report_boundary_kind)
+                line: (integer))
+              boundary: (gcos_report_page_boundary
+                kind: (gcos_report_boundary_kind)
+                line: (integer)))
+            entry: (gcos_report_entry
+              level: (level_number)
+              name: (entry_name)
+              (gcos_report_type_clause
+                kind: (gcos_report_group_kind)))
+            entry: (gcos_report_entry
+              level: (level_number)
+              (gcos_report_column_clause
+                position: (gcos_report_position
+                  absolute: (integer)))
+              (gcos_report_source_clause
+                source: (qualified_word
+                  (WORD)))
+              (picture_clause
+                (picture_x)))
+            entry: (gcos_report_entry
+              level: (level_number)
+              (gcos_report_column_clause
+                position: (gcos_report_position
+                  absolute: (integer)))
+              (picture_clause
+                (picture_x))
+              (gcos_report_value_clause
+                value: (string)))
+            entry: (gcos_report_entry
+              level: (level_number)
+              name: (entry_name)
+              (gcos_report_type_clause
+                kind: (gcos_report_group_kind)
+                control: (gcos_report_final_control)))
+            entry: (gcos_report_entry
+              level: (level_number)
+              (gcos_report_column_clause
+                position: (gcos_report_position
+                  absolute: (integer)))
+              (picture_clause
+                (picture_9))
+              (gcos_report_sum_clause
+                source: (qualified_word
+                  (WORD))
+                group: (qualified_word
+                  (WORD))))
+            entry: (gcos_report_entry
+              level: (level_number)
+              name: (entry_name)
+              (gcos_report_source_clause
+                source: (qualified_word
+                  (WORD)))
+              (gcos_report_type_clause
+                kind: (gcos_report_group_kind))
+              (gcos_report_column_clause
+                position: (gcos_report_position
+                  absolute: (integer)))
+              (picture_clause
+                (picture_x)))))))
+    (procedure_division
+      (stop_statement)
+      (period))))
+
+==================
+Report SOURCE and VALUE cannot coexist
+:error
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. V43-DEMO.
+       DATA DIVISION.
+       REPORT SECTION.
+       RD R.
+       01 G TYPE DETAIL.
+           02 COLUMN 1 SOURCE X VALUE 'A' PIC X.
+
+---
+
+(start)
+
+==================
+Report SOURCE cannot be specified twice
+:error
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. V43-DEMO.
+       DATA DIVISION.
+       REPORT SECTION.
+       RD R.
+       01 G TYPE DETAIL.
+           02 COLUMN 1 SOURCE X PIC X SOURCE Y.
+
+---
+
+(start)
+
+==================
+Report SUM and VALUE cannot coexist
+:error
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. V43-DEMO.
+       DATA DIVISION.
+       REPORT SECTION.
+       RD R.
+       01 G TYPE CONTROL FOOTING FINAL.
+           02 COLUMN 1 SUM X PIC 9 VALUE 1.
+
+---
+
+(start)
+
+==================
+Report PAGE LIMIT cannot repeat a boundary
+:error
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. V43-DEMO.
+       DATA DIVISION.
+       REPORT SECTION.
+       RD R PAGE LIMIT 50 HEADING 1 HEADING 2.
+       01 G TYPE DETAIL.
+
+---
+
+(start)
+
+==================
+Report detail level cannot declare TYPE
+:error
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. V43-DEMO.
+       DATA DIVISION.
+       REPORT SECTION.
+       RD R.
+       01 G TYPE DETAIL.
+           02 LINE 1 TYPE PAGE HEADING.
+
+---
+
+(start)
+
+==================
+Report description cannot repeat PAGE LIMIT
+:error
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. V43-DEMO.
+       DATA DIVISION.
+       REPORT SECTION.
+       RD R PAGE LIMIT 50 PAGE LIMIT 60.
+       01 G TYPE DETAIL.
+
+---
+
+(start)
+
+==================
+Report group level requires TYPE
+:error
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. V43-DEMO.
+       DATA DIVISION.
+       REPORT SECTION.
+       RD R.
+       01 G LINE 1.
+
+---
+
+(start)
+
+==================
+An omitted subject is not a standalone condition
+:error
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. V43-DEMO.
+       PROCEDURE DIVISION.
+           IF > 2
+               CONTINUE
+           END-IF.
+
+---
+
+(start)
+
+==================
+Level 88 declarations and conditional references keep the original spelling
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. V43-DEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 STATUS-CODE PIC 99.
+          88 88-2070 VALUE 10.
+          88 88-205K VALUE 20.
+       01 UNRELATED PIC 9.
+       PROCEDURE DIVISION.
+           IF 88-2070 OR 88-205K
+               CONTINUE
+           END-IF.
+           IF UNRELATED = 1
+               CONTINUE
+           END-IF.
+           IF 88-9999
+               CONTINUE
+           END-IF.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (data_division
+      (working_storage_section
+        (data_description
+          (level_number)
+          (entry_name)
+          (picture_clause
+            (picture_9)))
+        (data_description
+          (gcos_numeric_condition_declaration
+            (level_number)
+            name: (gcos_numeric_condition_name)
+            (value_clause
+              (value_item
+                (number
+                  (integer))))))
+        (data_description
+          (level_number)
+          (entry_name)
+          (value_clause
+            (value_item
+              (number
+                (integer)))))
+        (data_description
+          (level_number)
+          (entry_name)
+          (picture_clause
+            (picture_9)))))
+    (procedure_division
+      (if_header
+        condition: (gcos_numeric_boolean_expression
+          left: (gcos_numeric_condition_reference)
+          operator: (OR)
+          right: (expr
+            (qualified_word
+              (WORD)))))
+      (continue_statement)
+      (END_IF)
+      (period)
+      (if_header
+        condition: (expr
+          (qualified_word
+            (WORD))
+          (eq)
+          (number
+            (integer))))
+      (continue_statement)
+      (END_IF)
+      (period)
+      (if_header
+        condition: (gcos_numeric_condition_reference))
+      (continue_statement)
+      (END_IF)
+      (period))))

@@ -1,0 +1,92 @@
+==================
+Numeric condition names do not replace ordinary subtraction
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEMO-LEVEL-88.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  SAMPLE-AMOUNT PIC 9(6)V99.
+           88 88-104 VALUE 1469.90 1093.70.
+       PROCEDURE DIVISION.
+           IF 88-104 DISPLAY "MATCHED".
+           IF NOT 88-104 DISPLAY "NOT MATCHED".
+           IF 88 - 104 > 0 DISPLAY "POSITIVE".
+           IF (88-104 AND RESULT-FIELD = 1)
+               DISPLAY "BOTH".
+           COMPUTE RESULT-FIELD = 88 - 104.
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (data_division
+      (working_storage_section
+        (data_description
+          (level_number)
+          (entry_name)
+          (picture_clause
+            (picture_9)))
+        (data_description
+          (gcos_numeric_condition_declaration
+            (level_number)
+            name: (gcos_numeric_condition_name)
+            (value_clause
+              (value_item
+                (number
+                  (decimal)))
+              (value_item
+                (number
+                  (decimal))))))))
+    (procedure_division
+      (if_header
+        condition: (gcos_numeric_condition_reference))
+      (display_statement
+        (string))
+      (period)
+      (if_header
+        condition: (NOT)
+        condition: (gcos_numeric_condition_reference))
+      (display_statement
+        (string))
+      (period)
+      (if_header
+        condition: (expr
+          (number
+            (integer))
+          (number
+            (integer))
+          (gt)
+          (number
+            (integer))))
+      (display_statement
+        (string))
+      (period)
+      (if_header
+        condition: (gcos_numeric_boolean_expression
+          left: (gcos_numeric_condition_reference)
+          operator: (AND)
+          right: (expr
+            (qualified_word
+              (WORD))
+            (eq)
+            (number
+              (integer)))))
+      (display_statement
+        (string))
+      (period)
+      (compute_statement
+        left: (arithmetic_x
+          (qualified_word
+            (WORD)))
+        right: (expr
+          (number
+            (integer))
+          (number
+            (integer))))
+      (period)
+      (stop_statement)
+      (period))))

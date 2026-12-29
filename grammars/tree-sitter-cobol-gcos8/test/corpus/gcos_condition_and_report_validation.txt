@@ -1,0 +1,369 @@
+==================
+AND binds more tightly than OR with ordinary and numeric condition names
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PRECEDENCE-DEMO.
+       PROCEDURE DIVISION.
+           IF A = 1 OR B = 2 AND NOT C = 3
+               CONTINUE
+           END-IF.
+           IF 88-104 OR B = 2 AND C = 3
+               CONTINUE
+           END-IF.
+           IF (A = 1 OR B = 2) AND C = 3
+               CONTINUE
+           END-IF.
+           IF STATUS-FLAG = 'A' OR 'B' OR 'C' AND A = 1
+               CONTINUE
+           END-IF.
+           IF A > 1 AND < 4 OR = 9
+               CONTINUE
+           END-IF.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (procedure_division
+      (if_header
+        condition: (expr
+          (expr
+            (qualified_word
+              (WORD))
+            (eq)
+            (number
+              (integer)))
+          (OR)
+          (expr
+            (expr
+              (qualified_word
+                (WORD))
+              (eq)
+              (number
+                (integer)))
+            (AND)
+            (expr
+              (NOT)
+              (expr
+                (qualified_word
+                  (WORD))
+                (eq)
+                (number
+                  (integer)))))))
+      (continue_statement)
+      (END_IF)
+      (period)
+      (if_header
+        condition: (gcos_numeric_boolean_expression
+          left: (gcos_numeric_condition_reference)
+          operator: (OR)
+          right: (expr
+            (expr
+              (qualified_word
+                (WORD))
+              (eq)
+              (number
+                (integer)))
+            (AND)
+            (expr
+              (qualified_word
+                (WORD))
+              (eq)
+              (number
+                (integer))))))
+      (continue_statement)
+      (END_IF)
+      (period)
+      (if_header
+        condition: (expr
+          (expr
+            (expr
+              (expr
+                (qualified_word
+                  (WORD))
+                (eq)
+                (number
+                  (integer)))
+              (OR)
+              (expr
+                (qualified_word
+                  (WORD))
+                (eq)
+                (number
+                  (integer)))))
+          (AND)
+          (expr
+            (qualified_word
+              (WORD))
+            (eq)
+            (number
+              (integer)))))
+      (continue_statement)
+      (END_IF)
+      (period)
+      (if_header
+        condition: (expr
+          (expr
+            (expr
+              (qualified_word
+                (WORD))
+              (eq)
+              (string))
+            (OR)
+            (expr
+              (string)))
+          (OR)
+          (expr
+            (expr
+              (string))
+            (AND)
+            (expr
+              (qualified_word
+                (WORD))
+              (eq)
+              (number
+                (integer))))))
+      (continue_statement)
+      (END_IF)
+      (period)
+      (if_header
+        condition: (expr
+          (expr
+            (expr
+              (qualified_word
+                (WORD))
+              (gt)
+              (number
+                (integer)))
+            (AND)
+            (gcos_abbreviated_relation
+              operator: (lt)
+              right: (number
+                (integer))))
+          (OR)
+          (gcos_abbreviated_relation
+            operator: (eq)
+            right: (number
+              (integer)))))
+      (continue_statement)
+      (END_IF)
+      (period))))
+
+==================
+Word comparators after quoted left operands stay inside the condition
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. WORD-COMPARE-DEMO.
+       PROCEDURE DIVISION.
+           IF A = 1 AND "X" IS EQUAL TO CODE-X
+               CONTINUE
+           END-IF.
+           IF A = 1 OR 'Y' IS NOT EQUAL TO CODE-Y AND B = 2
+               CONTINUE
+           END-IF.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (procedure_division
+      (if_header
+        condition: (expr
+          (expr
+            (qualified_word
+              (WORD))
+            (eq)
+            (number
+              (integer)))
+          (AND)
+          (expr
+            (gcos_explicit_literal_relation
+              left: (string)
+              operator: (eq)
+              right: (qualified_word
+                (WORD))))))
+      (continue_statement)
+      (END_IF)
+      (period)
+      (if_header
+        condition: (expr
+          (expr
+            (qualified_word
+              (WORD))
+            (eq)
+            (number
+              (integer)))
+          (OR)
+          (expr
+            (expr
+              (gcos_explicit_literal_relation
+                left: (string)
+                operator: (ne)
+                right: (qualified_word
+                  (WORD))))
+            (AND)
+            (expr
+              (qualified_word
+                (WORD))
+              (eq)
+              (number
+                (integer))))))
+      (continue_statement)
+      (END_IF)
+      (period))))
+
+==================
+Selected report sources and distinct position clauses
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REPORT-DEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  RECORD-GROUP.
+           02 ITEM-FIELD PIC X.
+       REPORT SECTION.
+       RD  REPORT-ONE.
+       01 DETAIL-GROUP LINE NEXT PAGE TYPE DETAIL NEXT GROUP PLUS 3.
+           02 SELECTED-GROUP SOURCE IS SELECTED RECORD-GROUP.
+              03 COLUMN 1 PIC X.
+           02 REGULAR-GROUP SOURCE IS SELECTED-CODE.
+       PROCEDURE DIVISION.
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (data_division
+      (working_storage_section
+        (data_description
+          (level_number)
+          (entry_name))
+        (data_description
+          (level_number)
+          (entry_name)
+          (picture_clause
+            (picture_x))))
+      (report_section
+        (gcos_report_section
+          report: (gcos_report_description
+            name: (qualified_word
+              (WORD))
+            entry: (gcos_report_entry
+              level: (level_number)
+              name: (entry_name)
+              (gcos_report_line_clause
+                position: (gcos_report_position
+                  (gcos_next_page)))
+              (gcos_report_type_clause
+                kind: (gcos_report_group_kind))
+              (gcos_report_next_group_clause
+                position: (gcos_report_position
+                  relative: (integer))))
+            entry: (gcos_report_entry
+              level: (level_number)
+              name: (entry_name)
+              (gcos_report_source_clause
+                selection: (gcos_selected_source)
+                source: (qualified_word
+                  (WORD))))
+            entry: (gcos_report_entry
+              level: (level_number)
+              (gcos_report_column_clause
+                position: (gcos_report_position
+                  absolute: (integer)))
+              (picture_clause
+                (picture_x)))
+            entry: (gcos_report_entry
+              level: (level_number)
+              name: (entry_name)
+              (gcos_report_source_clause
+                source: (qualified_word
+                  (WORD))))))))
+    (procedure_division
+      (stop_statement)
+      (period))))
+
+==================
+COLUMN does not allow NEXT PAGE
+:error
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REPORT-DEMO.
+       DATA DIVISION.
+       REPORT SECTION.
+       RD  REPORT-ONE.
+       01 DETAIL-GROUP TYPE DETAIL.
+           02 COLUMN NEXT PAGE PIC X.
+       PROCEDURE DIVISION.
+           STOP RUN.
+
+---
+
+(start)
+
+==================
+COLUMN does not allow PLUS
+:error
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REPORT-DEMO.
+       DATA DIVISION.
+       REPORT SECTION.
+       RD  REPORT-ONE.
+       01 DETAIL-GROUP TYPE DETAIL.
+           02 COLUMN PLUS 3 PIC X.
+       PROCEDURE DIVISION.
+           STOP RUN.
+
+---
+
+(start)
+
+==================
+COLUMN must be nonzero
+:error
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REPORT-DEMO.
+       DATA DIVISION.
+       REPORT SECTION.
+       RD  REPORT-ONE.
+       01 DETAIL-GROUP TYPE DETAIL.
+           02 COLUMN 0 PIC X.
+       PROCEDURE DIVISION.
+           STOP RUN.
+
+---
+
+(start)
+
+==================
+A report entry cannot have two TYPE clauses
+:error
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REPORT-DEMO.
+       DATA DIVISION.
+       REPORT SECTION.
+       RD  REPORT-ONE.
+       01 DETAIL-GROUP TYPE DETAIL LINE 1 TYPE PAGE HEADING.
+       PROCEDURE DIVISION.
+           STOP RUN.
+
+---
+
+(start)

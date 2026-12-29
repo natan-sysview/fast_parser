@@ -1,0 +1,20 @@
+{
+  "extensionKind": "fastparse-language",
+  "language": "cobol-gcos8",
+  "displayName": "GCOS 8 COBOL",
+  "version": "0.1.0-preview.1",
+  "extensionAbi": 1,
+  "coreAbi": "fastparse-c-api/0.5.0",
+  "binarySchemaVersion": 1,
+  "grammar": {
+    "name": "tree-sitter-cobol-gcos8",
+    "source": "grammars/tree-sitter-cobol-gcos8"
+  },
+  "symbols": {
+    "descriptor": "fastparse_language_extension_descriptor",
+    "treeSitterLanguage": "tree_sitter_cobol_gcos8"
+  },
+  "normalization": { "default": "none", "supported": ["none"] },
+  "fileExtensions": [".cob", ".cbl"],
+  "status": "preview"
+}

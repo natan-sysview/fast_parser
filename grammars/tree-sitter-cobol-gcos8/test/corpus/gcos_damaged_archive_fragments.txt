@@ -1,0 +1,157 @@
+==================
+An interrupted PERFORM preserves foreign records and resumes at the next statement
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SPLICE-DEMO.
+       PROCEDURE DIVISION.
+           PERFORM 1000-PROCESS VARYING I FROM 1 BY 1
+                   UNTIL123456789X9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999
+123456789X9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999
+           READ INPUT-FILE.
+           STOP RUN.
+       1000-PROCESS.
+           EXIT.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (procedure_division
+      (perform_statement_call_proc
+        procedure: (perform_procedure
+          (label
+            (qualified_word
+              (WORD))))
+        option: (perform_option
+          varying: (perform_varying
+            (gcos_interrupted_perform_varying
+              control: (qualified_word
+                (WORD))
+              from: (number
+                (integer))
+              by: (number
+                (integer))
+              damaged_condition: (gcos_foreign_until_record)
+              foreign_record: (gcos_foreign_fixed_record)))))
+      (read_statement
+        file_name: (WORD))
+      (period)
+      (stop_statement)
+      (period)
+      (paragraph_header)
+      (exit_statement)
+      (period))))
+
+==================
+An isolated corrupted condition does not invent a missing foreign data record
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LONE-SPLICE-DEMO.
+       PROCEDURE DIVISION.
+           PERFORM 1000-PROCESS VARYING I FROM 1 BY 1
+                   UNTIL123456789X9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999
+           READ INPUT-FILE.
+           STOP RUN.
+       1000-PROCESS.
+           EXIT.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (procedure_division
+      (perform_statement_call_proc
+        procedure: (perform_procedure
+          (label
+            (qualified_word
+              (WORD))))
+        option: (perform_option
+          varying: (perform_varying
+            (gcos_interrupted_perform_varying
+              control: (qualified_word
+                (WORD))
+              from: (number
+                (integer))
+              by: (number
+                (integer))
+              damaged_condition: (gcos_foreign_until_record)))))
+      (read_statement
+        file_name: (WORD))
+      (period)
+      (stop_statement)
+      (period)
+      (paragraph_header)
+      (exit_statement)
+      (period))))
+
+==================
+Trailing unheaded data and procedure have a fragment node and no program identity
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FIRST-PROGRAM.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FIRST-GROUP.
+           02 CHILD-GROUP.
+              03 ITEM-NAME PIC X(4).
+       PROCEDURE DIVISION.
+           MOVE SPACE TO ITEM-NAME.
+           STOP RUN.
+
+           02 APPENDED-GROUP.
+              03 APPENDED-ITEM PIC X(4).
+       PROCEDURE DIVISION.
+           DISPLAY APPENDED-ITEM.
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (data_division
+      (working_storage_section
+        (data_description
+          (level_number)
+          (entry_name))
+        (data_description
+          (level_number)
+          (entry_name))
+        (data_description
+          (level_number)
+          (entry_name)
+          (picture_clause
+            (picture_x)))))
+    (procedure_division
+      (move_statement
+        src: (SPACE)
+        dst: (qualified_word
+          (WORD)))
+      (period)
+      (stop_statement)
+      (period))
+    (gcos_unheaded_trailing_fragment
+      (gcos_unheaded_fragment_boundary)
+      data: (data_description
+        (level_number)
+        (entry_name))
+      data: (data_description
+        (level_number)
+        (entry_name)
+        (picture_clause
+          (picture_x)))
+      procedure: (procedure_division
+        (display_statement
+          (qualified_word
+            (WORD)))
+        (period)
+        (stop_statement)
+        (period)))))

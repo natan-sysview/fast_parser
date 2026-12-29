@@ -1,0 +1,78 @@
+==================
+Revision tags retain commented code without creating executable statements
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ARCHIVE-DEMO.
+       PROCEDURE DIVISION.
+*SEP07*    DISPLAY "OLD".
+*16-99*    GO TO REMOVED-PATH.
+*CHQ***DISPLAY "OLD-2".
+*EMPTY*
+       NEXT-PARAGRAPH.
+           DISPLAY "ACTIVE".
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (procedure_division
+      (gcos_archive_revision_comment
+        tag: (gcos_archive_revision_tag)
+        text: (gcos_archive_revision_body))
+      (gcos_archive_revision_comment
+        tag: (gcos_archive_revision_tag)
+        text: (gcos_archive_revision_body))
+      (gcos_archive_revision_comment
+        tag: (gcos_archive_revision_tag)
+        text: (gcos_archive_revision_body))
+      (gcos_archive_revision_comment
+        tag: (gcos_archive_revision_tag)
+        text: (gcos_archive_revision_body))
+      (paragraph_header)
+      (display_statement
+        (string))
+      (period)
+      (stop_statement)
+      (period))))
+
+==================
+Margin comments, a sequence star, a divider and the star-number trailer stay distinct
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. STARS-DEMO.
+       PROCEDURE DIVISION.
+*******    DISPLAY "OLD".
+*     *    DISPLAY "ALSO COMMENTED".
+******MARGIN NOTE
+*          DISPLAY "ACTIVE WITH SEQUENCE STAR".
+*
+           DISPLAY "ACTIVE".
+           STOP RUN.
+*25
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (procedure_division
+      (gcos_archive_margin_comment)
+      (gcos_archive_margin_comment)
+      (gcos_archive_margin_comment)
+      (gcos_archive_star_sequence)
+      (display_statement
+        (string))
+      (period)
+      (gcos_divider_record)
+      (display_statement
+        (string))
+      (period)
+      (stop_statement)
+      (period)))
+  (gcos_export_star_number))

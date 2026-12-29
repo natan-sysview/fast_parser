@@ -1,0 +1,133 @@
+==================
+Literal subjects form independent comparisons after AND and OR
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RELATION-DEMO.
+       PROCEDURE DIVISION.
+           IF (STATUS-CODE = 7 AND "A" = STATUS-FLAG
+               AND (STATUS-FLAG < "B" OR STATUS-FLAG > "D"))
+               STOP RUN
+           END-IF.
+           IF STATUS-FLAG = 'A' OR 'C''D' <> OTHER-FLAG
+               STOP RUN
+           END-IF.
+           IF STATUS-FLAG = 'A' OR 'Z' = OTHER-FLAG OR 'Y'
+               STOP RUN
+           END-IF.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (procedure_division
+      (if_header
+        condition: (expr
+          (expr
+            (expr
+              (expr
+                (qualified_word
+                  (WORD))
+                (eq)
+                (number
+                  (integer)))
+              (AND)
+              (expr
+                (gcos_explicit_literal_relation
+                  left: (string)
+                  operator: (eq)
+                  right: (qualified_word
+                    (WORD)))))
+            (AND)
+            (expr
+              (expr
+                (expr
+                  (qualified_word
+                    (WORD))
+                  (lt)
+                  (string))
+                (OR)
+                (expr
+                  (qualified_word
+                    (WORD))
+                  (gt)
+                  (string)))))))
+      (stop_statement)
+      (END_IF)
+      (period)
+      (if_header
+        condition: (expr
+          (expr
+            (qualified_word
+              (WORD))
+            (eq)
+            (string))
+          (OR)
+          (expr
+            (gcos_explicit_literal_relation
+              left: (string)
+              operator: (ne)
+              right: (qualified_word
+                (WORD))))))
+      (stop_statement)
+      (END_IF)
+      (period)
+      (if_header
+        condition: (expr
+          (expr
+            (expr
+              (qualified_word
+                (WORD))
+              (eq)
+              (string))
+            (OR)
+            (expr
+              (gcos_explicit_literal_relation
+                left: (string)
+                operator: (eq)
+                right: (qualified_word
+                  (WORD)))))
+          (OR)
+          (expr
+            (string))))
+      (stop_statement)
+      (END_IF)
+      (period))))
+
+==================
+An abbreviated comparison still inherits its subject
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ABBREVIATED-DEMO.
+       PROCEDURE DIVISION.
+           IF STATUS-FLAG = 'A' OR 'B' OR 'C'
+               STOP RUN
+           END-IF.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (procedure_division
+      (if_header
+        condition: (expr
+          (expr
+            (expr
+              (qualified_word
+                (WORD))
+              (eq)
+              (string))
+            (OR)
+            (expr
+              (string)))
+          (OR)
+          (expr
+            (string))))
+      (stop_statement)
+      (END_IF)
+      (period))))

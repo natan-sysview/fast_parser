@@ -1,0 +1,268 @@
+==================
+Report page boundaries, group types and positions
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEMO-REPORT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER-NAME PIC X(10).
+       01  INVOICE-AMOUNT PIC 9(4).
+       01  CUSTOMER-TABLE.
+           02 CUSTOMER-ELEMENT PIC X(10) OCCURS 2 TIMES.
+       REPORT SECTION.
+       RD  SAMPLE-REPORT
+         CONTROLS ARE FINAL REGION-ID
+         PAGE LIMITS ARE 66 HEADING 1 FIRST DETAIL 8
+         LAST DETAIL 55 FOOTING 60.
+       01  TYPE IS PAGE HEADING.
+           02 LINE 1.
+              05 COLUMN 12 PIC X(10) VALUE "INVOICE".
+       01  DETAIL-LINE TYPE IS DETAIL.
+           02 LINE NUMBER PLUS 1.
+              05 COLUMN 2 PIC X(10) SOURCE IS CUSTOMER-ELEMENT (2).
+              05 COLUMN 20 PIC 9(4) SOURCE INVOICE-AMOUNT.
+              05 COLUMN 35 PIC X(6) SOURCE "TITLE".
+       01  TYPE IS CONTROL FOOTING FINAL NEXT GROUP IS NEXT PAGE.
+           02 LINE PLUS 1.
+              05 COLUMN 20 PIC 9(6) SUM INVOICE-AMOUNT
+                 RESET ON REGION-ID.
+       PROCEDURE DIVISION.
+           INITIATE SAMPLE-REPORT
+           GENERATE DETAIL-LINE
+           TERMINATE SAMPLE-REPORT
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (data_division
+      (working_storage_section
+        (data_description
+          (level_number)
+          (entry_name)
+          (picture_clause
+            (picture_x)))
+        (data_description
+          (level_number)
+          (entry_name)
+          (picture_clause
+            (picture_9)))
+        (data_description
+          (level_number)
+          (entry_name))
+        (data_description
+          (level_number)
+          (entry_name)
+          (picture_clause
+            (picture_x))
+          (occurs_clause
+            num: (integer))))
+      (report_section
+        (gcos_report_section
+          report: (gcos_report_description
+            name: (qualified_word
+              (WORD))
+            (gcos_report_controls
+              control: (gcos_report_final_control)
+              control: (qualified_word
+                (WORD)))
+            (gcos_report_page_layout
+              lines: (integer)
+              boundary: (gcos_report_page_boundary
+                kind: (gcos_report_boundary_kind)
+                line: (integer))
+              boundary: (gcos_report_page_boundary
+                kind: (gcos_report_boundary_kind)
+                line: (integer))
+              boundary: (gcos_report_page_boundary
+                kind: (gcos_report_boundary_kind)
+                line: (integer))
+              boundary: (gcos_report_page_boundary
+                kind: (gcos_report_boundary_kind)
+                line: (integer)))
+            entry: (gcos_report_entry
+              level: (level_number)
+              (gcos_report_type_clause
+                kind: (gcos_report_group_kind)))
+            entry: (gcos_report_entry
+              level: (level_number)
+              (gcos_report_line_clause
+                position: (gcos_report_position
+                  absolute: (integer))))
+            entry: (gcos_report_entry
+              level: (level_number)
+              (gcos_report_column_clause
+                position: (gcos_report_position
+                  absolute: (integer)))
+              (picture_clause
+                (picture_x))
+              (gcos_report_value_clause
+                value: (string)))
+            entry: (gcos_report_entry
+              level: (level_number)
+              name: (entry_name)
+              (gcos_report_type_clause
+                kind: (gcos_report_group_kind)))
+            entry: (gcos_report_entry
+              level: (level_number)
+              (gcos_report_line_clause
+                position: (gcos_report_position
+                  relative: (integer))))
+            entry: (gcos_report_entry
+              level: (level_number)
+              (gcos_report_column_clause
+                position: (gcos_report_position
+                  absolute: (integer)))
+              (picture_clause
+                (picture_x))
+              (gcos_report_source_clause
+                source: (qualified_word
+                  (WORD))
+                source: (subref
+                  (number
+                    (integer)))))
+            entry: (gcos_report_entry
+              level: (level_number)
+              (gcos_report_column_clause
+                position: (gcos_report_position
+                  absolute: (integer)))
+              (picture_clause
+                (picture_9))
+              (gcos_report_source_clause
+                source: (qualified_word
+                  (WORD))))
+            entry: (gcos_report_entry
+              level: (level_number)
+              (gcos_report_column_clause
+                position: (gcos_report_position
+                  absolute: (integer)))
+              (picture_clause
+                (picture_x))
+              (gcos_report_source_clause
+                source: (string)))
+            entry: (gcos_report_entry
+              level: (level_number)
+              (gcos_report_type_clause
+                kind: (gcos_report_group_kind)
+                control: (gcos_report_final_control))
+              (gcos_report_next_group_clause
+                position: (gcos_report_position
+                  (gcos_next_page))))
+            entry: (gcos_report_entry
+              level: (level_number)
+              (gcos_report_line_clause
+                position: (gcos_report_position
+                  relative: (integer))))
+            entry: (gcos_report_entry
+              level: (level_number)
+              (gcos_report_column_clause
+                position: (gcos_report_position
+                  absolute: (integer)))
+              (picture_clause
+                (picture_9))
+              (gcos_report_sum_clause
+                source: (qualified_word
+                  (WORD)))
+              (gcos_report_reset_clause
+                control: (qualified_word
+                  (WORD))))))))
+    (procedure_division
+      (gcos_initiate_report
+        report: (qualified_word
+          (WORD)))
+      (gcos_generate_report
+        group: (qualified_word
+          (WORD)))
+      (gcos_terminate_report
+        report: (qualified_word
+          (WORD)))
+      (stop_statement)
+      (period))))
+
+==================
+Compact and spaced angle brackets each form one inequality operator
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEMO-RELATION.
+       PROCEDURE DIVISION.
+           IF FLAG<>"N"
+               DISPLAY FLAG.
+           IF COUNT-A <> COUNT-B
+               DISPLAY COUNT-A.
+           IF COUNT-A NOT = COUNT-B
+               DISPLAY COUNT-B.
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (procedure_division
+      (if_header
+        condition: (expr
+          (qualified_word
+            (WORD))
+          (ne)
+          (string)))
+      (display_statement
+        (qualified_word
+          (WORD)))
+      (period)
+      (if_header
+        condition: (expr
+          (qualified_word
+            (WORD))
+          (ne)
+          (qualified_word
+            (WORD))))
+      (display_statement
+        (qualified_word
+          (WORD)))
+      (period)
+      (if_header
+        condition: (expr
+          (qualified_word
+            (WORD))
+          (ne)
+          (qualified_word
+            (WORD))))
+      (display_statement
+        (qualified_word
+          (WORD)))
+      (period)
+      (stop_statement)
+      (period))))
+
+==================
+Legacy dot-prefixed library names keep the COPY source field
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEMO-LIBRARY.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY SAMPLE-BOOK OF .L.
+       PROCEDURE DIVISION.
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (data_division
+      (working_storage_section
+        (copy_statement
+          book: (WORD)
+          lib_name: (gcos_dot_library))))
+    (procedure_division
+      (stop_statement)
+      (period))))

@@ -1,0 +1,132 @@
+==================
+The missing identification period is not recovered without PROGRAM-ID
+:error
+==================
+
+       IDENTIFICATION DIVISION
+       AUTHOR. NOT A PROGRAM HEADING.
+       PROCEDURE DIVISION.
+           STOP RUN.
+
+---
+
+(ERROR)
+
+==================
+DISPLAY does not use a numeric paragraph in area A as its operand
+:error
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EMPTY-DISPLAY-BEFORE-HEADER.
+       PROCEDURE DIVISION.
+           DISPLAY
+       9000-TERMINATE.
+           STOP RUN.
+
+---
+
+(ERROR)
+
+==================
+DISPLAY with only a period still leaves the next paragraph intact
+:error
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DISPLAY-PERIOD-BEFORE-HEADER.
+       PROCEDURE DIVISION.
+           DISPLAY .
+       9000-TERMINATE.
+           STOP RUN.
+
+---
+
+(ERROR)
+
+==================
+DISPLAY accepts a numeric-prefixed name continued in area B
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CONTINUED-DISPLAY.
+       PROCEDURE DIVISION.
+           DISPLAY
+           9000-VALUE.
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (procedure_division
+      (display_statement
+        (qualified_word
+          (WORD)))
+      (period)
+      (stop_statement)
+      (period))))
+
+==================
+An empty DISPLAY with a period retains its operand diagnostic
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EMPTY-DISPLAY-RECOVERY.
+       PROCEDURE DIVISION.
+           MOVE 1 TO X.
+           DISPLAY .
+       9000-EXIT.
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (procedure_division
+      (move_statement
+        src: (number
+          (integer))
+        dst: (qualified_word
+          (WORD)))
+      (period)
+      (display_statement
+        operand: (MISSING gcos_expected_display_literal))
+      (paragraph_header)
+      (stop_statement)
+      (period))))
+
+==================
+A report verb cannot consume the next paragraph name
+:error
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NO-SENTENCE-DOT.
+       PROCEDURE DIVISION.
+           GENERATE DETAIL-LINE
+       9000-TERMINATE.
+           STOP RUN.
+
+---
+
+(ERROR)
+
+==================
+DISPLAY requires an operand
+:error
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NO-DISPLAY-OPERAND.
+       PROCEDURE DIVISION.
+           DISPLAY .
+           STOP RUN.
+
+---
+
+(ERROR)

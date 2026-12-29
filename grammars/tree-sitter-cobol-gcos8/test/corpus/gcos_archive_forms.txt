@@ -1,0 +1,149 @@
+==================
+A divider record is not an EOF trailer or a comment body
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEMO-DIVIDER.
+       ENVIRONMENT DIVISION.
+       FILE-CONTROL.
+           SELECT INPUT-FILE ASSIGN TO R1
+             ORGANIZATION IS GFRC SEQUENTIAL WITH SSF.
+*
+       DATA DIVISION.
+       SUB-SCHEMA SECTION.
+           DB APP-SUB WITHIN APP-SCHEMA.
+       PROCEDURE DIVISION.
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (environment_division
+      (input_output_section
+        (select_statement
+          file_name: (WORD)
+          (assign_clause
+            to: (qualified_word
+              (WORD)))
+          (organization_clause
+            (gcos_file_organization
+              format: (gcos_gfrc)
+              mode: (gcos_sequential_mode)
+              ssf: (gcos_ssf_clause))))))
+    (gcos_divider_record)
+    (data_division
+      (gcos_subschema_section
+        binding: (gcos_database_binding
+          subschema: (qualified_word
+            (WORD))
+          schema: (qualified_word
+            (WORD)))))
+    (procedure_division
+      (stop_statement)
+      (period))))
+
+==================
+A subschema header can introduce an implicit data division
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEMO-SCHEMA.
+       SUB-SCHEMA SECTION.
+           DB APP-SUB WITHIN APP-SCHEMA.
+       WORKING-STORAGE SECTION.
+       01  RESULT-FLAG PIC X.
+       PROCEDURE DIVISION.
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (data_division
+      (gcos_implicit_data_header
+        (gcos_subschema_section
+          binding: (gcos_database_binding
+            subschema: (qualified_word
+              (WORD))
+            schema: (qualified_word
+              (WORD)))))
+      (working_storage_section
+        (data_description
+          (level_number)
+          (entry_name)
+          (picture_clause
+            (picture_x)))))
+    (procedure_division
+      (stop_statement)
+      (period))))
+
+==================
+Retain membership direction, implicit record and message unit
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEMO-ARCHIVE-DML.
+       PROCEDURE DIVISION.
+           FIND NEXT USING DEMO-KEY
+           CONNECT TO TARGET-SET
+           CONNECT DEMO-REC FROM TARGET-SET
+           DISCONNECT DEMO-REC WITHIN TARGET-SET
+           ERASE DEMO-REC ALL MEMBERSHIP
+           RECEIVE INPUT-PORT SEGMENT INTO MESSAGE-BUFFER
+           SEND OUTPUT-PORT FROM MESSAGE-BUFFER WHIT EGI.
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (procedure_division
+      (gcos_find_statement
+        (gcos_find_navigation
+          position: (gcos_find_position)
+          (gcos_using_key_clause
+            key: (qualified_word
+              (WORD)))))
+      (gcos_connect_statement
+        direction: (gcos_set_direction)
+        set: (qualified_word
+          (WORD)))
+      (gcos_connect_statement
+        record: (qualified_word
+          (WORD))
+        direction: (gcos_set_direction)
+        set: (qualified_word
+          (WORD)))
+      (gcos_disconnect_statement
+        record: (qualified_word
+          (WORD))
+        direction: (gcos_set_direction)
+        set: (qualified_word
+          (WORD)))
+      (gcos_erase_statement
+        record: (qualified_word
+          (WORD))
+        (gcos_erase_members_clause
+          scope: (gcos_erase_scope)))
+      (gcos_receive_statement
+        descriptor: (qualified_word
+          (WORD))
+        unit: (gcos_receive_unit)
+        target: (qualified_word
+          (WORD)))
+      (gcos_send_statement
+        descriptor: (qualified_word
+          (WORD))
+        message: (qualified_word
+          (WORD))
+        delimiter: (gcos_message_delimiter))
+      (period)
+      (stop_statement)
+      (period))))

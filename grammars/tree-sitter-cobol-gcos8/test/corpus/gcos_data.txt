@@ -1,0 +1,325 @@
+==================
+GFRC and SSF preserve the SELECT and procedure division
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEMO-FILES.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT INPUT-FILE ASSIGN TO F1-INPUT
+               ORGANIZATION IS GFRC SEQUENTIAL WITH SSF.
+           SELECT OUTPUT-FILE ASSIGN TO F2-OUTPUT
+               ORGANIZATION GFRC SEQUENTIAL.
+           SELECT REPORT-FILE ASSIGN TO F3-REPORT
+               ORGANIZATION IS GFRC SEQUENTIAL SSF.
+       PROCEDURE DIVISION.
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (environment_division
+      (input_output_section
+        (select_statement
+          file_name: (WORD)
+          (assign_clause
+            to: (qualified_word
+              (WORD)))
+          (organization_clause
+            (gcos_file_organization
+              format: (gcos_gfrc)
+              mode: (gcos_sequential_mode)
+              ssf: (gcos_ssf_clause))))
+        (select_statement
+          file_name: (WORD)
+          (assign_clause
+            to: (qualified_word
+              (WORD)))
+          (organization_clause
+            (gcos_file_organization
+              format: (gcos_gfrc)
+              mode: (gcos_sequential_mode))))
+        (select_statement
+          file_name: (WORD)
+          (assign_clause
+            to: (qualified_word
+              (WORD)))
+          (organization_clause
+            (gcos_file_organization
+              format: (gcos_gfrc)
+              mode: (gcos_sequential_mode)
+              ssf: (gcos_ssf_clause))))))
+    (procedure_division
+      (stop_statement)
+      (period))))
+
+==================
+Legacy spelling and SSF without an explicit mode
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEMO-LEGACY.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT INPUT-FILE ASSIGN TO F1-INPUT
+               ORGANIZATION IS GFRC SECUENTIAL WITH SSF.
+           SELECT OUTPUT-FILE ASSIGN TO F2-OUTPUT
+               ORGANIZATION IS GFRC WITH SSF.
+       PROCEDURE DIVISION.
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (environment_division
+      (input_output_section
+        (select_statement
+          file_name: (WORD)
+          (assign_clause
+            to: (qualified_word
+              (WORD)))
+          (organization_clause
+            (gcos_file_organization
+              format: (gcos_gfrc)
+              mode: (gcos_sequential_mode)
+              ssf: (gcos_ssf_clause))))
+        (select_statement
+          file_name: (WORD)
+          (assign_clause
+            to: (qualified_word
+              (WORD)))
+          (organization_clause
+            (gcos_file_organization
+              format: (gcos_gfrc)
+              ssf: (gcos_ssf_clause))))))
+    (procedure_division
+      (stop_statement)
+      (period))))
+
+==================
+Subschema binding before FILE SECTION
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEMO-DB-FIRST.
+       DATA DIVISION.
+       SUB-SCHEMA SECTION.
+           DB APP-SUB WITHIN APP-SCHEMA.
+       FILE SECTION.
+       FD  SAMPLE-FILE.
+       01  SAMPLE-REC PIC X(80).
+       WORKING-STORAGE SECTION.
+       01  RESULT-FLAG PIC X.
+       PROCEDURE DIVISION.
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (data_division
+      (gcos_subschema_section
+        binding: (gcos_database_binding
+          subschema: (qualified_word
+            (WORD))
+          schema: (qualified_word
+            (WORD))))
+      (file_section
+        (file_description
+          (file_type
+            (FD))
+          (file_description_entry
+            (WORD))
+          (record_description_list
+            (data_description
+              (level_number)
+              (entry_name)
+              (picture_clause
+                (picture_x))))))
+      (working_storage_section
+        (data_description
+          (level_number)
+          (entry_name)
+          (picture_clause
+            (picture_x)))))
+    (procedure_division
+      (stop_statement)
+      (period))))
+
+==================
+Subschema binding after FILE SECTION
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEMO-FILE-FIRST.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  SAMPLE-FILE.
+       01  SAMPLE-REC PIC X(80).
+       SUB-SCHEMA SECTION.
+           DB APP-SUB WITHIN APP-SCHEMA.
+       WORKING-STORAGE SECTION.
+       01  RESULT-FLAG PIC X.
+       PROCEDURE DIVISION.
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (data_division
+      (file_section
+        (file_description
+          (file_type
+            (FD))
+          (file_description_entry
+            (WORD))
+          (record_description_list
+            (data_description
+              (level_number)
+              (entry_name)
+              (picture_clause
+                (picture_x))))))
+      (gcos_subschema_section
+        binding: (gcos_database_binding
+          subschema: (qualified_word
+            (WORD))
+          schema: (qualified_word
+            (WORD))))
+      (working_storage_section
+        (data_description
+          (level_number)
+          (entry_name)
+          (picture_clause
+            (picture_x)))))
+    (procedure_division
+      (stop_statement)
+      (period))))
+
+==================
+Standard organization and DATA-BASE keep their existing rules
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEMO-STANDARD.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT INPUT-FILE ASSIGN TO F1-INPUT
+               ORGANIZATION IS SEQUENTIAL.
+       DATA DIVISION.
+       DATA-BASE SECTION.
+           DB SAMPLE-BASE.
+       PROCEDURE DIVISION.
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (environment_division
+      (input_output_section
+        (select_statement
+          file_name: (WORD)
+          (assign_clause
+            to: (qualified_word
+              (WORD)))
+          (organization_clause
+            (SEQUENTIAL)))))
+    (data_division
+      (database_section
+        (database_description
+          name: (qualified_word
+            (WORD)))))
+    (procedure_division
+      (stop_statement)
+      (period))))
+
+==================
+Subschema declaration requires its schema name
+:error
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEMO-INCOMPLETE.
+       DATA DIVISION.
+       SUB-SCHEMA SECTION.
+           DB APP-SUB WITHIN.
+       PROCEDURE DIVISION.
+           STOP RUN.
+
+---
+
+(ERROR)
+
+==================
+DB-KEY and COMP-6 distinguish GCOS storage types from ordinary usage
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEMO-GCOS-STORAGE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  DB-HANDLE USAGE IS DB-KEY.
+       01  DB-MIRROR REDEFINES DB-HANDLE COMP-6.
+       01  DB-TABLE.
+           02 DB-SLOT USAGE DB-KEY OCCURS 4 TIMES.
+       01  STANDARD-NUM PIC 9(6) COMP-3.
+       PROCEDURE DIVISION.
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (data_division
+      (working_storage_section
+        (data_description
+          (level_number)
+          (entry_name)
+          (usage_clause
+            (gcos_db_key_usage)))
+        (data_description
+          (level_number)
+          (entry_name)
+          (redefines_clause
+            (qualified_word
+              (WORD)))
+          (usage_clause
+            (gcos_comp6_usage)))
+        (data_description
+          (level_number)
+          (entry_name))
+        (data_description
+          (level_number)
+          (entry_name)
+          (usage_clause
+            (gcos_db_key_usage))
+          (occurs_clause
+            num: (integer)))
+        (data_description
+          (level_number)
+          (entry_name)
+          (picture_clause
+            (picture_9))
+          (usage_clause
+            (COMP_3)))))
+    (procedure_division
+      (stop_statement)
+      (period))))

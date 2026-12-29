@@ -1,0 +1,112 @@
+==================
+HP BRIO is a distinct computer model in source and object declarations
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MODEL-DEMO.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SOURCE-COMPUTER. HP BRIO WITH DEBUGGING MODE.
+       OBJECT-COMPUTER. hp brio.
+       PROCEDURE DIVISION.
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (environment_division
+      (configuration_section
+        (source_computer_paragraph
+          computer_name: (gcos_hp_brio_model)
+          (with_debugging_mode))
+        (object_computer_paragraph
+          computer_name: (gcos_hp_brio_model))))
+    (procedure_division
+      (stop_statement)
+      (period))))
+
+==================
+File labels retain fixed beginning and ending names
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LABEL-DEMO.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  INPUT-FILE
+           LABEL RECORDS ARE BEGINNING-FILE-LABEL ENDING-FILE-LABEL
+           BEGINNING-TAPE-LABEL ENDING-TAPE-LABEL
+           DATA RECORD IS INPUT-ROW.
+       01  INPUT-ROW PIC X(4).
+       FD  OUTPUT-FILE LABEL RECORD IS STANDARD.
+       01  OUTPUT-ROW PIC X(4).
+       PROCEDURE DIVISION.
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (data_division
+      (file_section
+        (file_description
+          (file_type
+            (FD))
+          (file_description_entry
+            (WORD)
+            (file_description_clause
+              (label_records_clause
+                label: (gcos_file_label_name)
+                label: (gcos_file_label_name)
+                label: (gcos_file_label_name)
+                label: (gcos_file_label_name)))
+            (file_description_clause
+              (data_records_clause
+                (qualified_word
+                  (WORD)))))
+          (record_description_list
+            (data_description
+              (level_number)
+              (entry_name)
+              (picture_clause
+                (picture_x)))))
+        (file_description
+          (file_type
+            (FD))
+          (file_description_entry
+            (WORD)
+            (file_description_clause
+              (label_records_clause
+                (STANDARD))))
+          (record_description_list
+            (data_description
+              (level_number)
+              (entry_name)
+              (picture_clause
+                (picture_x)))))))
+    (procedure_division
+      (stop_statement)
+      (period))))
+
+==================
+An arbitrary encoding name is not a fixed file label
+:error
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INVALID-LABEL.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  INPUT-FILE CODE-SET IS GBCD LABEL RECORD IS UNKNOWN-LABEL.
+       01  INPUT-ROW PIC X(4).
+       PROCEDURE DIVISION.
+           STOP RUN.
+
+---
+
+(ERROR)

@@ -1,0 +1,323 @@
+==================
+A COPY supplies FILE-CONTROL before local SELECT entries
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEMO-COPY.
+       ENVIRONMENT DIVISION.
+       COPY ENV-DEFAULTS.
+       SELECT IN-FILE ASSIGN TO R1
+           ORGANIZATION IS GFRC SEQUENTIAL WITH SSF.
+       PROCEDURE DIVISION.
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (environment_division
+      (gcos_copy_file_control
+        copy: (gcos_file_control_copy
+          (copy_statement
+            book: (WORD)))
+        select: (select_statement
+          file_name: (WORD)
+          (assign_clause
+            to: (qualified_word
+              (WORD)))
+          (organization_clause
+            (gcos_file_organization
+              format: (gcos_gfrc)
+              mode: (gcos_sequential_mode)
+              ssf: (gcos_ssf_clause))))))
+    (procedure_division
+      (stop_statement)
+      (period))))
+
+==================
+A standalone COPY between divisions is still valid
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEMO-PLAIN-COPY.
+       ENVIRONMENT DIVISION.
+       COPY ENV-DEFAULTS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  COUNTER PIC 9.
+       PROCEDURE DIVISION.
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (environment_division)
+    (copy_statement
+      book: (WORD))
+    (data_division
+      (working_storage_section
+        (data_description
+          (level_number)
+          (entry_name)
+          (picture_clause
+            (picture_9)))))
+    (procedure_division
+      (stop_statement)
+      (period))))
+
+==================
+Honeywell series and model are independent fields
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEMO-MODEL.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SOURCE-COMPUTER. HIS-SERIES-60 LEVEL-66-ASCII.
+       OBJECT-COMPUTER. HIS-SERIES-60 LEVEL-66-ASCII.
+       PROCEDURE DIVISION.
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (environment_division
+      (configuration_section
+        (source_computer_paragraph
+          computer_name: (gcos_computer_model
+            series: (gcos_computer_series)
+            level: (gcos_computer_level)))
+        (object_computer_paragraph
+          computer_name: (gcos_computer_model
+            series: (gcos_computer_series)
+            level: (gcos_computer_level)))))
+    (procedure_division
+      (stop_statement)
+      (period))))
+
+==================
+TP8 descriptors drive typed receive and send messages
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEMO-TP8.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  MESSAGE-IN PIC X(80).
+       01  MESSAGE-OUT PIC X(80).
+       COMMUNICATION SECTION.
+       CD  INPUT-PORT FOR INPUT
+           TEXT LENGTH IS LENGTH-IN
+           STATUS KEY IS STATUS-IN.
+       CD  OUTPUT-PORT FOR OUTPUT
+           DESTINATION COUNT IS DEST-COUNT
+           TEXT LENGTH IS LENGTH-OUT
+           STATUS KEY IS STATUS-OUT
+           DESTINATION IS DEST-NAME.
+       PROCEDURE DIVISION.
+           RECEIVE INPUT-PORT MESSAGE INTO MESSAGE-IN
+           SEND OUTPUT-PORT FROM MESSAGE-OUT WITH EGI
+           SEND OUTPUT-PORT FROM MESSAGE-OUT EMI
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (data_division
+      (linkage_section
+        (data_description
+          (level_number)
+          (entry_name)
+          (picture_clause
+            (picture_x)))
+        (data_description
+          (level_number)
+          (entry_name)
+          (picture_clause
+            (picture_x))))
+      (gcos_communication_section
+        descriptor: (gcos_communication_descriptor
+          name: (qualified_word
+            (WORD))
+          direction: (gcos_communication_direction)
+          (gcos_text_length_clause
+            target: (qualified_word
+              (WORD)))
+          (gcos_status_key_clause
+            target: (qualified_word
+              (WORD))))
+        descriptor: (gcos_communication_descriptor
+          name: (qualified_word
+            (WORD))
+          direction: (gcos_communication_direction)
+          (gcos_destination_count_clause
+            target: (qualified_word
+              (WORD)))
+          (gcos_text_length_clause
+            target: (qualified_word
+              (WORD)))
+          (gcos_status_key_clause
+            target: (qualified_word
+              (WORD)))
+          (gcos_destination_clause
+            target: (qualified_word
+              (WORD))))))
+    (procedure_division
+      (gcos_receive_statement
+        descriptor: (qualified_word
+          (WORD))
+        unit: (gcos_receive_unit)
+        target: (qualified_word
+          (WORD)))
+      (gcos_send_statement
+        descriptor: (qualified_word
+          (WORD))
+        message: (qualified_word
+          (WORD))
+        delimiter: (gcos_message_delimiter))
+      (gcos_send_statement
+        descriptor: (qualified_word
+          (WORD))
+        message: (qualified_word
+          (WORD))
+        delimiter: (gcos_message_delimiter))
+      (stop_statement)
+      (period))))
+
+==================
+Numeric character notation and ordinary quoted data stay distinct
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEMO-CHARACTERS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  SINGLE-CODE PIC X VALUE ""10"".
+       01  CODE-LIST PIC X(3) VALUE ""28, 79, 20"".
+       01  ORDINARY-LITERAL PIC X(2) VALUE "10".
+       01  EMPTY-LITERAL PIC X VALUE "".
+       PROCEDURE DIVISION.
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (data_division
+      (working_storage_section
+        (data_description
+          (level_number)
+          (entry_name)
+          (picture_clause
+            (picture_x))
+          (value_clause
+            (value_item
+              (gcos_numeric_character_literal))))
+        (data_description
+          (level_number)
+          (entry_name)
+          (picture_clause
+            (picture_x))
+          (value_clause
+            (value_item
+              (gcos_numeric_character_literal))))
+        (data_description
+          (level_number)
+          (entry_name)
+          (picture_clause
+            (picture_x))
+          (value_clause
+            (value_item
+              (string))))
+        (data_description
+          (level_number)
+          (entry_name)
+          (picture_clause
+            (picture_x))
+          (value_clause
+            (value_item
+              (string))))))
+    (procedure_division
+      (stop_statement)
+      (period))))
+
+==================
+TP8 copy, no-data handler and UNSTRING delimiters retain their roles
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEMO-TP8-COPY.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  PAYLOAD PIC X(80).
+       COMMUNICATION SECTION. COPY TP8-DESCRIPTORS.
+       PROCEDURE DIVISION.
+           RECEIVE INPUT-PORT MESSAGE INTO PAYLOAD
+               NO DATA MOVE "N" TO RESULT-FLAG.
+           UNSTRING PAYLOAD DELIMITED BY ""10"" OR ""4""
+               INTO FIELD-ONE FIELD-TWO.
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (data_division
+      (linkage_section
+        (data_description
+          (level_number)
+          (entry_name)
+          (picture_clause
+            (picture_x))))
+      (gcos_communication_section
+        copy: (gcos_communication_copy
+          (copy_statement
+            book: (WORD)))))
+    (procedure_division
+      (gcos_receive_statement
+        descriptor: (qualified_word
+          (WORD))
+        unit: (gcos_receive_unit)
+        target: (qualified_word
+          (WORD))
+        no_data: (gcos_receive_no_data
+          body: (move_statement
+            src: (string)
+            dst: (qualified_word
+              (WORD)))))
+      (period)
+      (unstring_statement
+        x: (qualified_word
+          (WORD))
+        (unstring_delimited
+          (unstring_delimited_item
+            x: (gcos_numeric_character_literal))
+          (unstring_delimited_item
+            x: (qualified_word
+              (WORD)))
+          (unstring_delimited_item
+            x: (gcos_numeric_character_literal)))
+        (unstring_into_item
+          x: (qualified_word
+            (WORD)))
+        (unstring_into_item
+          x: (qualified_word
+            (WORD))))
+      (period)
+      (stop_statement)
+      (period))))

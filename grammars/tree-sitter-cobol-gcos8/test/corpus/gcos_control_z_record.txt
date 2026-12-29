@@ -1,0 +1,36 @@
+==================
+A physical end-of-file byte is retained as archive metadata
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EXPORT-END.
+       PROCEDURE DIVISION.
+           STOP RUN.
+
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (procedure_division
+      (stop_statement)
+      (period)))
+  (gcos_export_control_z))
+
+==================
+An embedded end-of-file byte cannot hide the next statement
+:error
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INVALID-END.
+       PROCEDURE DIVISION.
+           CONTINUE.
+
+           STOP RUN.
+
+---
+
+(ERROR)

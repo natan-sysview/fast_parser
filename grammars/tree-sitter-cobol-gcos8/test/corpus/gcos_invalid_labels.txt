@@ -1,0 +1,107 @@
+==================
+Malformed LABEL RECORDS remain explicit without losing later records or statements
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BAD-LABEL-RECOVERY.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  FIRST-FILE
+           LABEL RECOD IS STANDARD
+           DATA RECORD IS FIRST-ROW.
+       01  FIRST-ROW PIC X(4).
+       FD  SECOND-FILE CODE-SET IS GBCD
+           LABEL RECORD IS GBCD
+           DATA RECORD IS SECOND-ROW.
+       01  SECOND-ROW PIC X(4).
+       FD  THIRD-FILE
+           LABEL RECORD SRTANDARD
+           DATA RECORD IS THIRD-ROW.
+       01  THIRD-ROW PIC X(4).
+       PROCEDURE DIVISION.
+           MOVE FIRST-ROW TO SECOND-ROW.
+           WRITE SECOND-ROW.
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (data_division
+      (file_section
+        (file_description
+          (file_type
+            (FD))
+          (file_description_entry
+            (WORD)
+            (file_description_clause
+              (label_records_clause
+                (gcos_invalid_label_records
+                  invalid: (gcos_label_keyword_typo)
+                  mode: (STANDARD))))
+            (file_description_clause
+              (data_records_clause
+                (qualified_word
+                  (WORD)))))
+          (record_description_list
+            (data_description
+              (level_number)
+              (entry_name)
+              (picture_clause
+                (picture_x)))))
+        (file_description
+          (file_type
+            (FD))
+          (file_description_entry
+            (WORD)
+            (file_description_clause
+              (code_set_clause
+                code_set: (WORD)))
+            (file_description_clause
+              (label_records_clause
+                (gcos_invalid_label_records
+                  invalid: (gcos_invalid_label_mode))))
+            (file_description_clause
+              (data_records_clause
+                (qualified_word
+                  (WORD)))))
+          (record_description_list
+            (data_description
+              (level_number)
+              (entry_name)
+              (picture_clause
+                (picture_x)))))
+        (file_description
+          (file_type
+            (FD))
+          (file_description_entry
+            (WORD)
+            (file_description_clause
+              (label_records_clause
+                (gcos_invalid_label_records
+                  invalid: (gcos_invalid_label_mode))))
+            (file_description_clause
+              (data_records_clause
+                (qualified_word
+                  (WORD)))))
+          (record_description_list
+            (data_description
+              (level_number)
+              (entry_name)
+              (picture_clause
+                (picture_x)))))))
+    (procedure_division
+      (move_statement
+        src: (qualified_word
+          (WORD))
+        dst: (qualified_word
+          (WORD)))
+      (period)
+      (write_statement
+        record_name: (qualified_word
+          (WORD)))
+      (period)
+      (stop_statement)
+      (period))))

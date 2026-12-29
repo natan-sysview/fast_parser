@@ -1,0 +1,98 @@
+==================
+Exit PERFORM and EXIT PERFORM CYCLE stay inside the inline loop
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FP-EXIT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 X PIC 9 VALUE 0.
+       PROCEDURE DIVISION.
+           PERFORM UNTIL X = 1
+               EXIT PERFORM
+               DISPLAY 'BODY'
+           END-PERFORM
+           PERFORM UNTIL X = 2
+               EXIT PERFORM CYCLE
+               DISPLAY 'BODY'
+           END-PERFORM
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (data_division
+      (working_storage_section
+        (data_description
+          (level_number)
+          (entry_name)
+          (picture_clause
+            (picture_9))
+          (value_clause
+            (value_item
+              (number
+                (integer)))))))
+    (procedure_division
+      (perform_statement_loop
+        option: (perform_option
+          until: (expr
+            (qualified_word
+              (WORD))
+            (eq)
+            (number
+              (integer)))))
+      (exit_statement
+        (gcos_exit_perform_phrase))
+      (display_statement
+        (string))
+      (END_PERFORM)
+      (perform_statement_loop
+        option: (perform_option
+          until: (expr
+            (qualified_word
+              (WORD))
+            (eq)
+            (number
+              (integer)))))
+      (exit_statement
+        (gcos_exit_perform_phrase)
+        (CYCLE))
+      (display_statement
+        (string))
+      (END_PERFORM)
+      (stop_statement)
+      (period))))
+
+==================
+An independent PERFORM with options is not an EXIT qualifier
+==================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FP-SEPARATE.
+       PROCEDURE DIVISION.
+           EXIT
+           PERFORM 1 TIMES
+               DISPLAY 'BODY'
+           END-PERFORM
+           STOP RUN.
+
+---
+
+(start
+  (program_definition
+    (identification_division
+      (program_name))
+    (procedure_division
+      (exit_statement)
+      (perform_statement_loop
+        option: (perform_option
+          times: (number
+            (integer))))
+      (display_statement
+        (string))
+      (END_PERFORM)
+      (stop_statement)
+      (period))))

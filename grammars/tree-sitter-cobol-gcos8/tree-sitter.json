@@ -1,0 +1,17 @@
+{
+  "grammars": [
+    {
+      "name": "cobol_gcos8",
+      "camelcase": "CobolGcos8",
+      "scope": "source.cobol.gcos8",
+      "path": ".",
+      "file-types": ["cob", "cbl"]
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "license": "MIT",
+    "description": "Experimental GCOS 8 overlay for the COBOL grammar"
+  },
+  "bindings": {}
+}
